@@ -953,3 +953,25 @@ are valid; both probes repeat STEP/COMPARE bytes exactly with isolated profiles.
 All 209 module checks pass. Independent extrusion workbench comparison, GUI
 acceptance and hardware attachment remain open. Evidence is under framework
 `modules/mech/custom/reference/extrusion-profiles/native/` and `bracket-slot-fit/`.
+
+
+### Exact source-profile requirement in assembly checks
+
+Inner-bracket slot features now carry `mate_axes.source_profile`, generated
+from the pinned bracket tuple: E2020t / E4040t. A generic fit-check function
+checks these cited axis requirements against the opposing instance's variant;
+key/role catalogue lookup remains unchanged. A different identity fails the
+source requirement, and absent identity is unassessed with a warning. This is
+not a claim that every unlisted profile physically interferes, nor that a
+matching identity establishes placement or load capacity.
+
+The named mfx-1 fit analysis now exposes eight conflicts: four source-profile
+mismatches and four existing fastening-mode conflicts. Tests cover both joint
+orientations, missing identity, the 40-series distinction, and selecting the
+matching 20-series profile clearing only the profile failures. Original fixture
+and desk selections remain intact. Comparison matrices retain historical
+measured inputs and report the current constraint-bearing feature-row changes.
+
+Verification: all 216 module checks pass; manifest conforms. The three updated
+comparison matrices repeat byte-for-byte. Missing-profile assembly controls
+produce warnings, and no acceptance gate is relaxed.
