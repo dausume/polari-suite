@@ -692,3 +692,27 @@ for this pinned runtime/M4 fixture; the previous numerical diff is explicitly
 historical. All 206 mech checks and manifest conformance pass. Threaded-detail,
 physical fixture fastening, independent bracket equivalence and GUI acceptance
 remain separate open requirements.
+
+## Native Gridfinity lip and isolated volume comparison (2026-11-04, CX-035)
+
+mfx-2 now includes a native spreadsheet-driven lip built from concentric rounded
+Sketcher sections, lofts and booleans. It follows the sharp catalogue polygon:
+0.7-mm lower chamfer, 1.8-mm vertical section, 1.9-mm upper chamfer, 2.6-mm radial
+depth and 1.2-mm support. Its 0.6-mm finishing fillet remains explicitly missing.
+The bin is a valid single solid, 83.5×83.5×46.4 mm, including the 4.4-mm lip
+above the 42-mm nominal body. Editing nominal height to 49 gives 53.4 mm overall.
+All 32 pocket checks, native BOM and constrained-sketch checks still pass.
+
+The actual workbench comparison now isolates the lip by toggling only that
+property. Without lips, WB volume is 52307.04427430077 mm³ versus native
+52116.41825002987 mm³ (0.364% difference). Adding the lips gives native
+55364.574476782545 mm³ versus WB 55842.30776417622 mm³, a 0.856% difference.
+This passes the 1% volume-only gate for the bin. It does not establish complete
+shape equivalence: the WB's 0.4-mm top ledge reduces its top chamfer to 1.5 mm
+and total lip rise to 4.0 mm, while the catalogue polygon rises 4.4 mm. Both
+values and their source distinction are recorded, without silently changing rows.
+
+Independent clean-profile native and actual-workbench STEP/COMPARE files repeat
+exactly. Actual WB save/reopen checks pass. All 206 mech checks and manifest
+conformance pass. Lip finishing, plate magnet support, physical fixture seating,
+GUI verification and the other C acceptance rows remain open.
