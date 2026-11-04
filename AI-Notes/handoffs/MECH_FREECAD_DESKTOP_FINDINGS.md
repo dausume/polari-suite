@@ -645,3 +645,28 @@ does manifest conformance. The regenerated named-analysis snapshot still agrees
 with the native pilot frames, and clean-profile STEP/COMPARE repeat exactly.
 The original mfx-1 remains a legacy clamp fixture with four reported conflicts;
 its physical replacement and desk hardware integration are not yet complete.
+
+## mfx-1 native bracket integration (2026-11-04, CX-035)
+
+mfx1.py now uses the source-derived native bracket helper and current catalogue
+rows. Each bracket is a valid 25×26×10-mm body, volume 1610.2819316056582 mm³.
+The actual saved fixture reopens, edits both bracket lengths from 26 to 28 mm,
+and restores their volumes; all sketches remain fully constrained. Its native
+11-part BOM still equals the Polari fixture rows. COMPARE now includes the four
+Polari fastening-mode conflicts, alongside world-space gaps/intersections. Those
+rows remain an unaccepted legacy cap-screw/T-nut layout, not a corrected physical
+corner assembly.
+
+The old M4/M5 clearance control is now a separately saved native 10×10×4.7-mm
+coupon with a 4.5-mm hole. M4 clears; M5 intersects by 17.534013997848028 mm³.
+Its dimensions/clearance are explicit control knobs. It is not labeled as the
+current inner-bracket solid or evidence of cross-engine equivalence for the
+threaded bracket. The earlier combined record is superseded and remains in git
+history; the current combined record distinguishes coupon geometry from the
+actual fixture's fastening conflicts.
+
+COMPARE repeats byte-for-byte. Strict STEP byte equality still fails on the
+previous native-screw numerical residue (~1e-16-mm positions/~1e-32 directions);
+the diff is preserved and geometry text is not rounded. All 206 mech checks and
+manifest conformance pass. Physical fixture repair, grub seating, independent
+volume equivalence, strict STEP reproducibility and GUI gates remain open.
