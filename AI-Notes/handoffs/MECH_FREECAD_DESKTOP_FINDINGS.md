@@ -16,7 +16,7 @@ that the desktop handoff has been accepted.
 | B — fixtures | Three native models and STEP; repeatable headless builds; all 515 saved identities resolve and survive reopen | GUI-saved STEP equivalence; specified solved-rank DOF report unavailable in pinned build |
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
 | D — Gridfinity | Three bin sizes/two plates measured; every requested constant compared; 3×2 plate dimensions reported; pinned WB has no lid generator | GUI acceptance; generator-style differences remain explicit |
-| E — desk | Parametric model, CUT/PRINT/PANEL lists and parameter contract; width/grid/material/runner edits, capture and interference controls | Frame brackets/T-nuts, physical mounting, stops and fabrication verification; requested profile/hidden-bracket combination is inconsistent with cited parts |
+| E — desk | Parametric model, CUT/PRINT/PANEL/HARDWARE lists; 16 angle-bracket sets, 32 M4 stacks; all five fit cases clear; parameter edits and capture controls | Candidate differs from requested hidden brackets; desktop/cassette mounting, stops, capacity and fabrication verification remain open |
 | F — MathShapes | Required two-probe report; pad agreement, actual threaded WB comparison and field discretization/profile divergence explained | GUI acceptance; field is not silently relabeled ISO-conforming |
 | G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
 
@@ -1162,3 +1162,28 @@ correction changes no existing fixture geometry or acceptance verdict.
 This makes the candidate usable by catalogue identity; the desk still needs
 hardware integration and a full fit rerun. D-astra-12 remains the recommendation,
 with the 4.5 mm washer operation explicitly separate from ISO7089 catalogue data.
+
+### CX-035 continuation: desk frame hardware candidate integrated
+
+Added 16 seven-solid angle-bracket sets to the native desk: 16 catalogue
+bracket-corner-20, 32 hammer M4 nuts, 32 ISO4762 M4×8 screws, and 32 ISO7089 M4
+blanks with the separately documented 4.5 mm bore operation. Catalogue rows
+come through named AnalysisDefinition calls. Source-derived native bracket/nut
+features and pinned Fasteners proxies remain editable; expressions place the
+sets at all rail ends and follow width/depth/height and the 2020/2040 selector.
+HARDWARE_LIST carries quantities and the washer operation; the exporter rejects
+quantities inconsistent with modeled seven-solid sets.
+
+All five full solid-pair cases clear at 1e-7 mm³: default and 2040 each 160 solids /
+12720 pairs; runner 166 / 13695; combined runner 153 / 11628; combined bearing
+149 / 11026. Lowering the desktop by 1 mm detects eight overlaps; restoration
+recovers the baseline. Thirteen invalid-export controls preserve existing CSVs.
+STEP roundtrip retains 160 valid solids with maximum sorted per-solid volume
+error 1.845e-6 mm³ against 1e-5 tolerance. Clean-profile STEP, COMPARE and all
+four manufacturing CSVs repeat exactly. 225 Polari checks and conformance pass.
+
+This advances D-astra-12's alternative candidate. It does not satisfy the literal
+hidden-inner-bracket requirement or resolve the cited E2020/inner-bracket mismatch.
+No preload, strength, tool/insertion access, racking or fabrication acceptance is
+claimed. Desktop/cassette attachment, runner stops and bearing internals remain
+unresolved; GUI acceptance remains blocked by the locked desktop.
