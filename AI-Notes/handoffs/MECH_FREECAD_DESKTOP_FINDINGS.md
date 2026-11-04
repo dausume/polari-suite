@@ -486,3 +486,25 @@ COMPARE, CUT_LIST and PRINT_LIST are byte-identical. All 198 mech checks and
 manifest conformance pass. The parameter contract now includes this selector;
 hardware, runner/slide details, full panel lists, remaining coupled validation,
 and GUI review still prevent full E acceptance.
+
+## Desk export validation checkpoint (2026-11-04, CX-035)
+
+The explicit manufacturing-list export now validates finite inputs, documented
+ranges, integer counts, selectors and fixed catalogue dimensions. Coupled checks
+cover cassette width/height, slide and drawer depth, bin-to-next-floor clearance,
+wall width and adjacent plate-pocket mouths. BaseClearance is limited to 0.25 mm
+per side for the 0.5-mm cell gap. Final manufacturing shapes must be non-null and
+valid; positive print quantities must match their modeled solid counts.
+
+The saved-model integration probe rejects six bad parameter combinations, a null
+manufacturing shape and a deliberately mismatched print quantity. Both existing
+CSVs remain byte-identical after each refusal, and restoring the model permits
+an identical valid export. Evidence: `custom/reference/desk/VALIDATION.json`;
+reproduction script: `custom/freecad/desk_validation_probe.py`. Spreadsheet edits
+alone do not run export validation. These dimensional checks do not certify loads,
+fastenings, runner capture or all physical assembly fits.
+
+The eight valid build/edit scenarios still pass. Separate clean-profile rebuilds
+produce identical STEP, COMPARE and both list files. All 198 mech self-checks and
+manifest conformance pass. Hardware, detailed slides/runners, full panel lists,
+physical fit verification and GUI review remain open; E is still partial.
