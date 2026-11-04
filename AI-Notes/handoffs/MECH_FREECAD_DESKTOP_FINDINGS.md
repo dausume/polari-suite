@@ -939,3 +939,17 @@ zero measured overlap (runner: 54 solids/1431 pairs; combined runner: 41 solids/
 820 pairs). The deliberate lowered-desktop control still detects eight
 collisions; restoration recovers the baseline. Fit reports repeat exactly.
 All 206 module checks and manifest conformance pass.
+
+
+### E2020t native face recess checkpoint
+
+The optional native extrusion recess now follows the pinned source's four
+face cuts. Catalogue L300/L500 remove 600/1000 mm³ within 1e-6 mm³; a half-depth
+control removes 300 mm³ and restoration recovers the baseline. Existing E2020
+and E2040 measured volumes remain unchanged. The bracket comparison includes
+these recesses: E2020t remains clear, while both E2020 controls still interfere.
+No desk profile has been substituted. Native/reopened solids and STEP imports
+are valid; both probes repeat STEP/COMPARE bytes exactly with isolated profiles.
+All 209 module checks pass. Independent extrusion workbench comparison, GUI
+acceptance and hardware attachment remain open. Evidence is under framework
+`modules/mech/custom/reference/extrusion-profiles/native/` and `bracket-slot-fit/`.
