@@ -508,3 +508,27 @@ The eight valid build/edit scenarios still pass. Separate clean-profile rebuilds
 produce identical STEP, COMPARE and both list files. All 198 mech self-checks and
 manifest conformance pass. Hardware, detailed slides/runners, full panel lists,
 physical fit verification and GUI review remain open; E is still partial.
+
+## mfx-2 screw-pocket correction (2026-11-04, CX-035)
+
+The native bin generator filtered feature kind `screw`, but catalogue screw
+pockets have kind `counterbore`; it omitted all 16. It now generates all 16
+counterbores and 16 magnet pockets using row origins, diameters, depths and
+inward depth opposite the outward socket axis. Feature identity is retained on
+each cylinder. Checks prove every tool intersects uncut material, every resulting
+pocket has residual material below 1e-7 mm³, and no catalogue pocket is missing.
+The corrected bin is one valid solid, 83.5×83.5×42 mm, volume
+52116.41825002987 mm³. Added screw cuts remove 520.247743 mm³, consistent with
+16 cylinders of diameter 3 and extra depth 7−2.4 mm beyond the magnet recesses.
+
+The actual Gridfinity Workbench catalogue-configured comparison now explicitly
+uses screw depth 7 mm from the fixture rows, instead of its 6-mm default. Its
+volume is 55842.30776417622 mm³. The corrected native bin is 6.672% smaller;
+the 1% volume gate still fails. The native model's absent stacking lip and
+incomplete workbench profile/fillets remain known differences. This supersedes
+the earlier 5.931% comparison; it does not justify changing catalogue dimensions.
+
+Both native and actual-workbench runs reproduce timestamp-normalized STEP and
+COMPARE bytes in independent clean profiles. Native BOM, height edit, constrained
+sketches and pocket checks pass; actual-workbench save/reopen checks pass. All
+198 mech checks and manifest conformance pass. No GUI acceptance is claimed.
