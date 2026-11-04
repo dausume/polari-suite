@@ -109,3 +109,35 @@ Further decisions and the corrected-row list will be added with fixture evidence
 **D-astra-3 (recommend):** make STEP reproducibility compare timestamp-normalized
 files, while preserving raw hashes. Keep geometry and DATA entity equality as
 hard gates; do not equate metadata-normalized equality with GUI acceptance.
+
+## MathShapes thread probe (67fc95b6)
+
+A native Part::Helix → Part::Sweep → Part::Common model now reproduces the
+actual rectangular helical band in `demo-m5-internal-thread`, over 40 mm.
+The saved tree includes the row and anchor identities. Model, STEP, input,
+comparison, provenance and clean-profile reproduction evidence are under
+`custom/reference/mathshapes-thread/`; `reference/mathshapes/COMPARE.json`
+indexes both probes.
+
+- Pitch measured at successive helix y=0 crossings: 0.8000000000000007 mm
+  versus seed 0.8 mm.
+- Minor diameter from the swept solid's planar section: 4.1339608894861435 mm
+  versus seed 4.134 mm. Major diameter: 5.000028190466811 versus 5 mm.
+- Removed volume: FreeCAD 124.26293553902039 mm³; analytic rectangular band
+  124.25068059986003 mm³ (0.00986% difference).
+- Polari `ms-offset-sample`: N=48 gives 111.1111 mm³, N=64 gives 132.8125,
+  N=80 gives 135.0. These diverge by 10.58%, 6.88%, 8.64%. At N=80 the
+  whole-cylinder grid has 0.25×0.25×0.5 mm cells, versus a groove only 0.4 mm
+  wide axially and 0.433 mm deep radially. This is undersampling, not a
+  converged volume estimate; the verdicts remain `diverges`.
+- The seed defines rectangular flanks with a 50% axial duty cycle. Matching
+  its M5 pitch and diameters does **not** validate an ISO 68-1 flank profile.
+  No claim is made that this model is a standards-compliant threaded part.
+- Clean-profile normalized STEP and comparison JSON are byte-identical.
+  STEP re-import volume differs by 1.18e-6 mm³; desktop observation is pending.
+
+**D-astra-4 (recommend):** retain the current generic rectangular helical-band
+example, but label its profile explicitly and add a distinct standards-profile
+row before advertising ISO thread geometry (plan section 8.5). Sampling should
+use feature-scale bounds and refinement or a specialized integral; increasing
+whole-parent N within the current cap of 80 does not resolve this groove.
