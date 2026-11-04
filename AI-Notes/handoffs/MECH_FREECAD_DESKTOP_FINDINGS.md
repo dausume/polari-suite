@@ -693,6 +693,30 @@ historical. All 206 mech checks and manifest conformance pass. Threaded-detail,
 physical fixture fastening, independent bracket equivalence and GUI acceptance
 remain separate open requirements.
 
+## Drawer-fixture travel fit comparison (2026-11-04, CX-035)
+
+`custom/freecad/mfx3_fit_probe.py` reopens the saved mfx-3 model and uses native
+Assembly Motion to sample 0–250 mm travel at 10-mm increments. All ten part
+pairs are measured at each of 26 positions. Three native-solid pairs overlap
+at every position: baseplate/cabinet (~108.167713 mm³), baseplate/drawer shell
+(~98.655000 mm³), and cabinet/drawer shell (5685.561439 mm³ closed,
+1259.938007 mm³ at 250 mm). Two additional overlaps involve the right slide's
+simplified envelope and are classified separately. Five pairs have no measured
+overlap. Results, CSV, hashes and repeat evidence are in `reference/mfx-3/fit`.
+
+The named Polari assembly fit analysis still reports zero conflicts. The six-row
+matrix therefore now marks mfx-3 fit **diverges**, supported by non-slide native
+solids rather than envelope overlap alone. This supports D-astra-5: local part
+frames and explicit mates need definition before the fixture can be physically
+accepted. Blank seed mates and the drawer generator's dimensional/frame knobs
+remain visible; no existing placements or source dimensions were silently moved.
+
+Two isolated user-profile runs reproduce COMPARE and all 260 pair samples
+byte-for-byte. The matrix checks the measurement hash and its saved-model hash.
+All 206 module checks and manifest conformance pass. This is sampled motion,
+not continuous swept-volume, remaining-DOF or GUI evidence. The source model
+and its established three-formula motion comparison are unchanged.
+
 ## Native Gridfinity lip and isolated volume comparison (2026-11-04, CX-035)
 
 mfx-2 now includes a native spreadsheet-driven lip built from concentric rounded
