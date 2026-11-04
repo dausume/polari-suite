@@ -1187,3 +1187,58 @@ hidden-inner-bracket requirement or resolve the cited E2020/inner-bracket mismat
 No preload, strength, tool/insertion access, racking or fabrication acceptance is
 claimed. Desktop/cassette attachment, runner stops and bearing internals remain
 unresolved; GUI acceptance remains blocked by the locked desktop.
+
+## Handoff requirement audit — 2026-11-04, after frame-hardware integration
+
+This audit uses the original handoff §2 acceptance text. The preceding turn made
+progress (desk hardware, repeatable exports and full fit evidence). The goal is
+not complete. Desktop wake on this audit again showed the lock screen; no FreeCAD
+GUI observation or GUI-saved STEP comparison can be claimed.
+
+| Requirement | Evidence inspected | Disposition |
+|---|---|---|
+| A(a), native versus property-built Simulation | relay/property dumps and source audit described in A | Solver properties compared; actual editor equivalence remains unverified |
+| A(b), frame indexing | relay-restore REFERENCE before/after restoration and original CSV | Headless timing established; GUI animation observation missing |
+| A(c), LengthMax and Distance | relay-restore REFERENCE; motion-grammar SOURCE_AUDIT | Runtime and source explain ignored limits; no fabricated GUI observation |
+| A(d), grammar | motion-grammar runtime/source artifacts | Supported/unsupported functions documented, including derivative failures |
+| B, three row-driven native models, spreadsheets and joints | mfx-1/2/3 scripts, FCStd, STEP and REFERENCE; fixture-identity | Present; all 515 identities resolve and survive reopen |
+| B, STEP reimport/rebuild | fixture COMPARE/REPRODUCTION and native geometry records | Headless results recorded; GUI-saved STEP equality missing |
+| B, solved remaining DOF 0/0/1 | pinned Assembly source and D-astra-9 | Unavailable as specified; solve success and mobility counts are not substitutes |
+| C1, DOF comparison | comparison/mfx-1/2/3 | Rows present with null FreeCAD solved rank and explicit limitation |
+| C2, baseline fit and deliberate M5/M4 failure | comparison plus threaded-bracket-negative | Conflicts/divergences named; actual negative control measured, no false all-clear |
+| C3, three prescribed formulas | mfx-3 motion CSVs and comparison | All three agree within 1e-9 mm; force cases explicitly no-freecad-form |
+| C4, shell mass versus aggregate load | mfx-3/shell-load and comparison | Derived shell case agrees; original 1.2/2.64 kg aggregate remains separate scope |
+| C5, native BOM versus composition | three fixture COMPARE files and comparison | Part quantities match |
+| C6, screw/extrusion/bin workbench geometry | fasteners, extrusion-workbench, gridfinity and comparison | All selected volume differences below 1%; differing shape details remain named |
+| C, corrected rows through importer | catalogue history and selftests | Source geometry fields corrected through regeneration, with records in findings |
+| D, bins/plates and every requested constant | gridfinity COMPARE/REFERENCE/REPRODUCTION | Required sizes measured; differences named; no unsupported lid generator invented |
+| E, parameter contract and model/list edits | desk DESK_PARAMETERS, COMPARE, VALIDATION, REPRODUCTION | Eleven edit scenarios, cut sums and four CSVs verified; 13 invalid-export controls |
+| E, literal extrusions + hidden inner brackets + T-nuts | bracket-slot-fit, bracket-grub-contact, corner-hardware, D-astra-10/11/12 | Not met: cited hidden bracket is a tapped grub-screw component and conflicts with selected profile/stack. Angle candidate is explicitly a different part |
+| E, slide-family selector | desk and runner-capture | Both requested choices selectable; native runner capture measured; bearing slide uses catalogue envelope |
+| F, exactly two bridge comparisons | mathshapes COMPARE/REFERENCE | Pad within 2%; thread divergence quantified and explained by profile/discretization; no acceptance redefinition |
+| G, findings, proposed fields, corrected numbers and decisions | this findings file and plan sections 2/4 | Present and updated; no external decision assumed |
+| Loop, pinned engine and source provenance | selected primary REFERENCE/SOURCE files | FreeCAD 1.1.4/revision recorded; primary artifact hashes verified in this audit |
+| Loop, tests and manifest | latest 63/96/41/25 checks; manifest conform | 225 pass; conformance ok |
+| Loop, replies after A–C and at end | handoff §3.6 | Pending; neither milestone has been declared accepted |
+
+Do not expand the remaining task into a fabrication certification programme:
+strength, preload, insertion access, additional fastenings and end-stop design
+are disclosed limitations, not additional acceptance gates invented here. The
+literal hidden-bracket selection still requires resolution, and the desktop and
+solved-rank gates remain genuine blockers. Recommendations already recorded in
+D-astra-9/10/11/12 identify the required decisions without making them for Dustin.
+
+End-of-run disposition: the remaining lock-screen/GUI, solved-rank and literal
+hardware gates have persisted across the last three goal turns. Independent
+headless implementation and evidence corrections are now exhausted for this
+handoff; changing the requested components or accepting a substitute rank
+method requires the recorded decision. No active build/test process remains.
+The goal is blocked, not achieved. An end-of-run report is being placed in the
+authorized local `~/collab/codex-outbox/` channel under CX-035; delivery to another
+session is not inferred from creating the file.
+
+This audit also repaired the corner-feature probe's REFERENCE contract: the
+script now emits FreeCAD runtime, date, machine, helper/script hashes, and
+resolvable per-file paths. Canonical and clean-profile comparison bytes repeat
+exactly; both new reference manifests resolve and verify. No geometry conclusion
+changed.
