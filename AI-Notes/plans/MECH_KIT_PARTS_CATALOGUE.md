@@ -273,3 +273,10 @@ with E2020 even after adapting for its thicker slot lip. The coarse `slot-B6/20`
 key therefore does not establish inner-bracket compatibility. Evidence and
 representation limits are in framework `custom/reference/bracket-slot-fit`;
 no existing extrusion identity has been silently substituted.
+
+E2020t is now available as distinct generated `extrusion-2020t-L300/L500`
+variants. The extrusion family's source_profile selector preserves exact source
+identity alongside the coarse slot key. Existing dimensions and features are
+unchanged; E2020 remains selected by existing fixtures and the desk. Catalogue
+counts are now 25 families, 403 variants and 1293 features. The named-analysis
+snapshot is in framework `custom/reference/extrusion-profiles/CATALOGUE.json`.

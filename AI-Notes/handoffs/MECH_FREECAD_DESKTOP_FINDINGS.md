@@ -877,6 +877,33 @@ prototype's selected geometric controls, not load capacity or an end stop.
 Desk integration, fastening, friction, UHMWPE process and GUI acceptance remain
 open; the existing desk model has not yet been substituted with this geometry.
 
+## Source-distinct E2020t catalogue choice (2026-11-04, CX-035)
+
+The importer now seeds E2020t at L300/L500 as distinct variants, following the
+existing D-astra-11 recommendation. Its 6.2-mm slot opening, 11-mm channel,
+1.8-mm lip, 1.5-mm spar, 7.8-mm central square, 5-mm central bore and 7.2×0.5-mm
+face recess come from the pinned source tuple. The extrusion family adds a
+source_profile axis, so E2020t and E2020 remain distinguishable despite the same
+rounded B6/20 lookup key. The desk and all fixtures retain their current choices.
+
+Audit against framework a353baaf confirms all 401 existing variant dimensions
+and all 1277 existing feature rows are unchanged. The only existing variant
+change is the explicit source_profile axis on the 16 extrusion rows. Two new
+variants and 16 features bring totals to 403/1293. Regeneration is byte-identical;
+all 209 module checks and manifest conformance pass. The named-analysis snapshot
+and source/baseline hashes are in `custom/reference/extrusion-profiles`.
+
+Comparison matrices now distinguish full snapshot metadata from geometry inputs.
+mfx-1/3 report the axis_values_json change explicitly; all three fixtures retain
+matching dimensions and feature rows. Historical inputs are preserved. Adding
+the catalogue choice is not physical fit acceptance: native E2020t recess detail,
+exact-profile mating constraints and desk hardware selection remain to be done.
+
+The alternate GUI path was checked too: Xvfb is absent, apt download fails DNS
+resolution, and xdpyinfo cannot open the shell's display :1. The connected
+desktop remains password-locked. No system package or desktop configuration
+was changed; GUI evidence remains unavailable.
+
 ## Desk runner integration (2026-11-04, CX-035)
 
 The desk SlideFamily selector now switches between the bearing-envelope array
