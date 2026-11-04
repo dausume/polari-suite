@@ -819,3 +819,37 @@ The saved model is unchanged. This closes the static pairwise-overlap check
 for these current layouts, not the missing bracket/T-nut mountings, bearing
 internals, captured runners, swept motion, solver DOF or fabrication acceptance.
 The desktop screenshot remains black; GUI verification is still unavailable.
+
+## Actual metric thread counterpart and combined F report (2026-11-04, CX-035)
+
+The pinned Fasteners workbench now generates its actual threaded M5 `ScrewTap`
+over 40 mm. A native Boolean subtracts the minor bore, measuring the groove alone
+on the same scope as the anchored-offset field. Groove volume is 107.903981 mm³;
+the existing native rectangular seed-field sweep is 124.262936 mm³. Polari's
+N=48/64/80 samples give 111.111111/132.812500/135.000000 mm³, or
+2.9722%/23.0840%/25.1112% error against the workbench groove. All exceed 2%.
+The reasons are distinct: rectangular versus sloping/rounded profiles, and
+coarse whole-parent grid sampling. This supports D-astra-4; no seed is relabeled
+as ISO geometry or changed to force agreement.
+
+Measured minor diameter is 4.133973 mm versus seed 4.134 mm; 47 geometric pitch
+intervals measure 0.799998818–0.799998836 mm versus 0.8 mm. The workbench's
+rounded cutter tip reaches 5.057803 mm versus the seed's 5 mm major diameter,
+as expected from its pinned CreateInnerThreadCutter implementation. This is
+the workbench geometry, not an ISO gauge certification. Both dimensional values,
+tolerances and verdicts are in the combined report.
+
+The updated `custom/reference/mathshapes/COMPARE.json` supplies the requested two-probe
+deliverable, linking and checking hashes for the pad, rectangular-thread and
+actual-workbench measurements. Pad delta remains 2000 mm³; the side-2-cm probe
+override remains explicit. Native workbench FCStd, STEP, source manifest and
+reproduction evidence are in `reference/mathshapes-iso-thread`. Two isolated
+profile runs give identical STEP/COMPARE bytes. Saved-model volume is preserved.
+STEP reimport is valid, with 0.011944 mm³ (0.011069%) volume change, explicitly
+reported under a separate 0.1% round-trip verification knob; it is not exact
+volume equality. All 206 module checks and manifest conformance pass.
+
+Desktop access was rechecked: waking the screen shows a password prompt, not
+FreeCAD. Evidence is outside the repositories at
+`~/collab/mech-freecad/shots/cx035-locked-20261104T155356Z.png`. No password was
+entered. GUI equivalence remains unverified.

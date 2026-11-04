@@ -306,6 +306,15 @@ BOM CSV, motion CSV) live under `modules/mech/custom/upstream/<fixture>/SOURCE.j
 
 ## 8. MathShapes ↔ FreeCAD parametric (his direction, 2026-11-03)
 
+CX-035 measured probe update (2026-11-04): framework
+`custom/reference/mathshapes/COMPARE.json` combines the native planar-pad match
+and the actual pinned Fasteners metric M5 thread comparison. The seed's
+rectangular groove differs from the workbench's sloping/rounded profile; its
+N=48/64/80 samples miss the 2% volume target, with both profile and sampling
+reasons recorded. Minor diameter and pitch match the probe tolerances; the
+workbench cutter tip extends beyond nominal major diameter. This is headless
+reference evidence, not mxc-3b round-trip or GUI acceptance.
+
 > "We do not want to replicate CAD, the purpose of mathshapes is to be customized to the physicist and mathematician. It is to allow
 > interchange between them, where the mathshape is defined by math equations and/or no-code for math and programming logic. While the
 > FreeCAD is defined via parametric logic."
