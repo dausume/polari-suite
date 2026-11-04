@@ -462,3 +462,27 @@ CUT_LIST and PRINT_LIST byte-for-byte. All 198 mech checks and manifest conformi
 remain green. Desk contract/reproduction docs are updated. Remaining E work
 includes the 2040 selector, brackets/T-nuts and actual mounting details, resolved
 slides/runners, complete panel lists, coupled design validation, and GUI review.
+
+## E increment — native 2020/2040 frame selector (2026-11-04)
+
+FrameFamily now selects all twelve frame members between catalogue 2020 and
+2040 cross sections. Each of three cut lengths has two hidden native profile
+templates; App::Link.LinkedObject expressions choose the actual geometry.
+No custom proxy or script rerun is needed to switch the saved model. Profile
+labels in CUT_LIST use the same sheet expression. Both profiles use 20 mm along
+the legs' desk-width direction; 2040 uses 40 mm along desk depth. Cross-rail cut
+length is D−2*FrameDepth, and upper rails align with the leg tops according to
+their vertical section dimensions.
+
+The default 2020 frame has 9808 mm of profile; 2040 has 9648 mm. Both sums are
+checked against the selected native geometry. Both preserve the requested
+1200×600×732-mm frame envelope beneath the 18-mm top. All eight spreadsheet
+edit scenarios pass; the earlier bin clearance and quantity checks remain.
+
+After save/reopen, combined FrameFamily=2040 and W=1400 edits select twelve
+20×40-mm profiles, update every cut-list label, preserve a 1400×600×732-mm frame,
+and produce the geometry-matched cut total 10448 mm. Clean-profile STEP,
+COMPARE, CUT_LIST and PRINT_LIST are byte-identical. All 198 mech checks and
+manifest conformance pass. The parameter contract now includes this selector;
+hardware, runner/slide details, full panel lists, remaining coupled validation,
+and GUI review still prevent full E acceptance.
