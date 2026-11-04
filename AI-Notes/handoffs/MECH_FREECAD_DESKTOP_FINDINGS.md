@@ -716,3 +716,36 @@ Independent clean-profile native and actual-workbench STEP/COMPARE files repeat
 exactly. Actual WB save/reopen checks pass. All 206 mech checks and manifest
 conformance pass. Lip finishing, plate magnet support, physical fixture seating,
 GUI verification and the other C acceptance rows remain open.
+
+## Six-row fixture matrices (2026-11-04, CX-035)
+
+`custom/reference/comparison/mfx-{1,2,3}/COMPARE.json` now supplies the six
+explicit C rows per fixture: FreeCAD and Polari values, tolerance, verdict,
+reason and hashed evidence. `custom/freecad/comparison_matrix.py` rebuilds them
+from measured artifacts and current named static analyses. It verifies source
+comparison/CSV hashes and records that current variant snapshots equal all three
+measured inputs. Two runs produce identical matrix bytes; manifest conformance
+passes. These fill the reporting structure without claiming acceptance.
+
+BOMs match for all three. The three mfx-3 prescribed-motion formulas match over
+16 frames each; force cases explicitly have no FreeCAD form. Required solved-rank
+DOF remains unavailable, mfx-1/2 fit discrepancies remain visible, mfx-3 envelope
+fit remains unresolved, and the extrusion workbench counterpart is missing.
+Mass is explicitly different-scope: 0.22043232-kg derived PLA shell versus
+2.64-kg loaded resultant, including the 1.2-kg aggregate box/front/baseplate knob.
+Static fixtures have no declared load or motion counterpart. No unverified row
+is converted to a passing value merely to complete the table.
+
+Corrected catalogue rows to date (all through catalog_import.py + regeneration;
+source evidence in framework `custom/reference/inner-brackets/REFERENCE.json`):
+
+| Rows | Correction |
+|---|---|
+| MechPartFamily bracket-inner; variants bracket-inner-20/40 | integrated-grub mechanism, actual T-section dimensions and threaded depth; removed clearance-hole interpretation |
+| bracket-inner-20:hole:0 / hole:1 | thread/female M4×0.7, 3.3-mm pilot; entry origins (13.5,−0.8,0) / (−0.8,13.5,0), inward axes −Y / −X |
+| bracket-inner-40:hole:0 / hole:1 | thread/female M6×1, 5-mm pilot; entry origins (10.4,−2.1,0) / (−2.1,14.4,0), inward axes −Y / −X |
+| bracket-inner-20/40:leg:0 / leg:1 | source-derived perpendicular rider frames and lengths, explicit corresponding fastener_feature mappings |
+
+Those feature frames/pilots are derived from pinned source and verified against
+native geometry. Gridfinity source differences have not been silently corrected
+to workbench defaults; the matrix records their distinct generators and profiles.
