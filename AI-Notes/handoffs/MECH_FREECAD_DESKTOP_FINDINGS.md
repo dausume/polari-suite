@@ -1004,3 +1004,27 @@ exactly. Evidence: `custom/reference/mfx-3/shell-load/`; the six-row matrix
 includes this shell-only match alongside the existing different-scope aggregate
 comparison. All 220 module checks and manifest conformance pass. Desktop access
 was rechecked and remains at the lock screen; no GUI acceptance is claimed.
+
+
+### Independent extrusion workbench comparator found and measured
+
+The bundled BIM `ArchProfile._ProfileTSLOT` provides the independent generator
+missing from the earlier matrices. Its default 20×20 preset is a different
+profile: at L300, 50594.130993728 mm³ versus native E2020 57574.375814769 mm³
+(13.7966% relative difference). Mapping the catalogue dimensions into the BIM
+proxy gives 57831.898018692 mm³: 0.4453% difference, passing the required 1%
+volume gate. All tight bounding boxes are 20×20×300 mm.
+
+The remaining 257.522203923-mm³ delta equals the four missing R1 outside
+corner fillets, `4*(1-pi/4)*f²*L`, within 1e-7 mm³. BIM source leaves those
+fillets as a TODO; changing FilletRadius and TnutSlotDepth has no geometric
+effect in this revision. These are generator-detail differences, not bad
+catalogue dimensions. No catalogue row is changed. Evidence, source hashes,
+valid two-solid STEP import, save/reopen and exact isolated-profile repeats
+are in `custom/reference/extrusion-workbench/`.
+
+All three selected independent workbench volume checks now pass, and the
+six-row matrices report geometry `match` with detail limitations explicit.
+Matrix generation repeats byte-for-byte and manifest conforms. This closes
+the previously missing headless extrusion comparator; GUI equivalence,
+solved-rank DOF and physical fixture fits remain open.

@@ -75,6 +75,14 @@ CX-035 pinned-source audit resolves Motion limits: `AssemblyObject.cpp` omits li
 
 CX-035 also verified Stu142 Gridfinity WB 0.12.4 at `6caeb02812bf3b389110c205c6fd48638353e957` headlessly on 1.1.4: three bins and two plain plates save/reopen; normalized STEP and comparisons repeat exactly (`reference/gridfinity/REPRODUCTION.json`). WB defaults differ from Gridfinity-rebuilt: wall 1 vs 0.95, magnet diameter 6.2 vs 6.5, plain plate height 4.25 vs 4.75 mm; bin envelope includes a 4-mm lip above nominal height. No universal catalogue correction or GUI equivalence is claimed. See findings D-astra-7.
 
+CX-035 independent extrusion comparison now uses the bundled BIM TSLOT proxy:
+E2020 catalogue parameters give 57831.898018692 mm³ versus native
+57574.375814769 mm³ at L300 (0.4453%, within the 1% volume gate). The complete
+delta matches BIM's omitted four R1 corner fillets. Its default 20×20 preset
+is a different profile and differs by 13.7966%. `reference/extrusion-workbench/`
+records property controls, source hashes, valid STEP/reopen and exact headless
+repeats; no exact-shape or GUI equivalence is claimed.
+
 Open standard-part + Gridfinity sources (licence-checked, sizes measured — `data/sources.json`):
 - FreeCAD Fasteners WB (GPL-2.0, 0.21 MB of CSV tables) · NopSCADlib (GPL-3.0, 0.92 MB of variant tuples) · BOLTS (LGPL-2.1+ data) · FrameForge (LGPL-3.0) ·
   FreeCAD-library (CC-BY-3.0, fetch the 92 MB kit subset only) · BOSL2 (BSD-2).
