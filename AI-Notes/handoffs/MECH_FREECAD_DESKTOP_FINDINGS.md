@@ -670,3 +670,25 @@ previous native-screw numerical residue (~1e-16-mm positions/~1e-32 directions);
 the diff is preserved and geometry text is not rounded. All 206 mech checks and
 manifest conformance pass. Physical fixture repair, grub seating, independent
 volume equivalence, strict STEP reproducibility and GUI gates remain open.
+
+## mfx-1 strict STEP reproducibility correction (2026-11-04, CX-035)
+
+The native smooth-screw builder now represents its profile with analytic native
+cylinders, cones and toroidal fillets instead of a solved sketch. Socket geometry
+is unchanged. The prior sketch implementation is retained as a comparison
+reference. No exported geometry text is rounded or masked.
+
+The two constructions have zero directional Boolean difference at M4×10 and
+M4×12. Volumes are 257.81868910049417 and 282.95143032921266 mm³; envelopes are
+7×7×14 and 7×7×16 mm. Save/reopen and an L=14 edit produce height 18 mm. Relative
+volume error against the pinned actual smooth Fasteners WB part is 7.13e-12.
+Evidence and reproduction script are under `custom/reference/screw-reproduction`
+and `custom/freecad/screw_reproduction_probe.py`.
+
+Both dedicated clean-profile probes have identical STEP/COMPARE bytes. Three
+complete mfx-1 clean-profile builds also match byte-for-byte, with only STEP
+FILE_NAME timestamps normalized. This closes the observed strict STEP byte gate
+for this pinned runtime/M4 fixture; the previous numerical diff is explicitly
+historical. All 206 mech checks and manifest conformance pass. Threaded-detail,
+physical fixture fastening, independent bracket equivalence and GUI acceptance
+remain separate open requirements.
