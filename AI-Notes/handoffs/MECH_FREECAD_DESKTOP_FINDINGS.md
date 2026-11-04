@@ -327,3 +327,40 @@ verification and C's geometry equivalence remain open.
 Preserve source-specific wall/magnet defaults as parameters. Select a plain,
 magnetic or screw-mount plate explicitly before deriving dimensions/features;
 do not apply the workbench's plain-plate thickness to all existing variants.
+
+## C screw geometry — actual Fasteners workbench (2026-11-04)
+
+The approved Fasteners WB is installed at
+`~/.local/share/FreeCAD/v1-1/Mod/Fasteners`, pinned to the catalogue's own revision
+`fddd07af422b7d3a69098b32333711c5eeae184c`. All 495 installed runtime Python,
+CSV, SVG, UI, package and licence files were retrieved through the GitHub
+connector and verified against Git blob hashes. No upstream code changed;
+`reference/fasteners/SOURCE.json` records file hashes and the root GPL-2.0 licence.
+
+`custom/freecad/fasteners_workbench.py` constructs the actual `FSScrewObject`
+proxy for ISO4762 M4×10 with Thread off/on. Both are valid single solids and
+save/reopen correctly. STEP and comparison JSON match byte-for-byte in a second
+clean-profile run (timestamp normalization only). The manifest remains conformant.
+
+| M4×10 representation | Volume mm³ | Native probe relative error |
+|---|---:|---:|
+| Native parameter-driven smooth probe | 263.3835152277397 | — |
+| Workbench, Thread=False | 257.81868909865705 | +2.1584% |
+| Workbench, Thread=True | 234.04911574913376 | +12.5334% |
+
+C's 1% volume gate is not met. The native probe lacks head rounding, shank fillet
+and chamfers, and its thread is cosmetic. Both use the catalogue's 3.06-mm socket
+width. The dimension table is recorded alongside the imported dimensions;
+**corrected catalogue rows: none**. Missing model geometry is not a reason to
+change valid imported dimensions.
+
+The ordinary OpenCascade bounding box is conservative for these curved shapes:
+head width reports about 7.5767 mm. `optimalBoundingBox()` instead gives the
+actual 7×7×14-mm envelope (threaded axial bound has 1e-7 mm tolerance). Reporting
+the ordinary bound as a head-diameter mismatch would falsely blame the catalogue.
+Both measurements are preserved in COMPARE, with the distinction explicit.
+
+**D-astra-8 (recommend, plan §§5/8):** include bounding-box method and tolerance
+in geometry comparison evidence. Keep `thread_representation` explicit
+(cosmetic vs modelled) and compare equivalent generator detail levels before
+using volume differences to propose catalogue corrections.
