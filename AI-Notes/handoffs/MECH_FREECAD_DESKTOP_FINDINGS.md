@@ -206,3 +206,45 @@ open; no acceptance claim is made.
 baseplate variants and define the mating datum separately from the pocket's
 entry face (plan section 3.2 / mxc-1). Joint frames built directly from the
 current magnet feature origins do not establish physical seating.
+
+## mfx-3 and the motion/negative controls (4d9d45b3)
+
+`custom/freecad/mfx3.py` builds a native 2040 extrusion, two slide envelopes,
+a drawer shell and the copied native mfx-2 baseplate tree. All five are valid
+single solids. The combined document has one spreadsheet and native assembly
+joints. The BOM equals the composition node. Evidence is in `reference/mfx-3/`.
+The slide's internal raceway geometry is not in its catalogue row, so no mass
+or detailed collision inference is made from its solid envelope.
+
+Drawer parameters are explicit: wall 3 mm (handoff knob), width 90 mm (84-mm
+plate plus two walls), height 45 mm (knob from the slide envelope), depth
+300 mm (assembly parameter). The chosen local frame is width X, height Y,
+depth/travel Z. This does not resolve the seed's placement/frame inconsistencies,
+and no physically fitted cassette is claimed. Pairwise gaps and overlaps are
+recorded. Blank feature references use explicit joint connector frames, not
+invented face mates. Native remaining-DOF reporting is still unverified.
+
+Shell volume is 177768 mm³. The `pla` material row supplies density 1240 kg/m³
+(textbook prior), giving a derived 0.22043232 kg shell mass. Polari's 1.2 kg
+knob includes box/front/baseplate; its loaded resultant is 2.64 kg. The shell
+measurement has different scope, so it does not overwrite that aggregate load.
+
+`compare_fixture_motion.py` runs `mech-motion-run` then `mech-freecad-compare`
+through named AnalysisDefinitions on the real seed set in an offline manager.
+Each formula compares 16 samples (plus a separately recorded pre-motion frame):
+
+- `100*time`: maximum absolute error 2.842170943040401e-14 mm.
+- `50*sin(time)`: 7.105427357601002e-15 mm.
+- `10*time+20*time^2`: 1.4210854715202004e-14 mm.
+
+All pass the 1e-9 mm requirement. Force/friction cases explicitly carry
+`no-freecad-form`; Polari results are preserved alongside the reason.
+Clean-profile runs reproduce normalized STEP, geometry comparison JSON and
+all three raw CSVs byte-for-byte.
+
+The local negative fit control uses the actual mfx-1 bracket solid, isolating
+its clearance hole from that fixture's existing world-placement errors.
+A 4-mm shaft has zero interference; a 5-mm shaft has 17.534013997848025 mm³
+interference in the 4.5-mm clearance hole. Substituting only screw-1's Polari
+variant to M5x10 produces three fit conflicts. Both sides catch this control;
+see `reference/mfx-1/negative/COMBINED.json` for the measurements and scope.
