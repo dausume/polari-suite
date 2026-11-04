@@ -775,3 +775,23 @@ profile STEP/COMPARE outputs are byte-identical. Updated six-row comparison
 matrices repeat exactly and carry these controls. All 206 module checks and
 manifest conformance pass. Physical fixture/desk hardware and GUI acceptance
 remain open.
+
+## Desk solid-pair fit evidence (2026-11-04, CX-035)
+
+`custom/freecad/desk_fit_probe.py` reopens the saved desk and checks all pairs
+of final solids, including pairs within arrays. Disjoint bounding boxes are
+excluded; other pairs use native BRep common volume at a 1e-7 mm³ threshold.
+The default, 2040 frame and runner-envelope cases each contain 48 solids and
+1128 pairs; a combined width-1400/2040/3×2-grid/plywood/two-row edit has 37 solids
+and 666 pairs. All four show zero measured overlaps. Lowering the desktop 1 mm
+detects eight collisions: four legs (~191.915 mm³ each), two upper long rails
+(~15742.124 mm³ each) and two upper cross rails (~7599.646 mm³ each). Restoring
+the expression exactly recovers the default result.
+
+Two isolated user-profile runs give identical COMPARE bytes. Input model,
+script, pinned workbench source and result hashes are recorded under framework
+`custom/reference/desk/fit`. All 206 module checks and manifest conformance pass.
+The saved model is unchanged. This closes the static pairwise-overlap check
+for these current layouts, not the missing bracket/T-nut mountings, bearing
+internals, captured runners, swept motion, solver DOF or fabrication acceptance.
+The desktop screenshot remains black; GUI verification is still unavailable.
