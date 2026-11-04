@@ -409,3 +409,29 @@ build mark the solver-report gate unavailable, or authorize a separately named
 geometric rank method; do not pass it using the GUI's placeholder count. Keep
 upstream diagnostics/error propagation as a proposed follow-up, not an automatic
 change to FreeCAD or a message sent on Dustin's behalf.
+
+## C screw geometry gap closed; STEP byte gate still open (2026-11-04)
+
+`custom/freecad/native_screws.py` replaces mfx-1's simplified screw with a fully
+constrained native Sketcher profile, Part revolution, and prism/cone socket
+booleans. The catalogue's existing dimensions drive head rounding, shank fillet,
+end/head chamfers and drilled socket. Source attribution is in mfx-1/SOURCE;
+no workbench proxy or imported solid is needed to edit the saved screw.
+
+The regenerated smooth native screw volume is **257.8186891004943 mm³** vs
+Fasteners WB **257.81868909865705 mm³**, relative error **7.126e-12**, comfortably
+inside C's 1% gate. Both envelopes are 7×7×14 mm. All four screws save/reopen and
+regenerate correctly after spreadsheet shank length 10→12 mm, producing valid
+16-mm-high solids with fully constrained sketches. The threaded WB comparison
+still differs by 10.1558%, because this native representation remains cosmetic-
+threaded; equivalence to modeled threads is not claimed. Catalogue corrections
+remain none. Negative M5 shaft/hole interference was regenerated and still passes.
+
+The improved sketch/Boolean geometry introduces tiny nondeterministic STEP
+residue: near-zero circle coordinates vary around 1e-16 mm, direction components
+around 1e-32. Native COMPARE repeats byte-for-byte, but mfx-1 STEP does not.
+`REBUILD_DIFF.txt` and `REPRODUCTION.json` preserve this failure. No additional
+coordinate rounding was used to claim success. Thus the smooth-screw geometry
+comparison now passes while the full fixture byte-reproduction gate is open.
+The separate workbench STEP/COMPARE still repeat exactly. All 198 required mech
+checks and manifest conformance pass after this increment.
