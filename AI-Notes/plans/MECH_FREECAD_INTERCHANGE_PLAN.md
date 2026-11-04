@@ -71,6 +71,8 @@ FreeCAD (release 1.1.4, 2026; AppImage 820 MB; isle-core has it installed, econ 
   unverified. The GUI source labels frame time as frame×step (one frame ahead of the measured time). Formula probes also return zero
   frames for exp/arctan despite the editor help advertising them. See `MECH_FREECAD_DESKTOP_FINDINGS.md` for evidence and limitations.
 
+CX-035 also verified Stu142 Gridfinity WB 0.12.4 at `6caeb02812bf3b389110c205c6fd48638353e957` headlessly on 1.1.4: three bins and two plain plates save/reopen; normalized STEP and comparisons repeat exactly (`reference/gridfinity/REPRODUCTION.json`). WB defaults differ from Gridfinity-rebuilt: wall 1 vs 0.95, magnet diameter 6.2 vs 6.5, plain plate height 4.25 vs 4.75 mm; bin envelope includes a 4-mm lip above nominal height. No universal catalogue correction or GUI equivalence is claimed. See findings D-astra-7.
+
 Open standard-part + Gridfinity sources (licence-checked, sizes measured — `data/sources.json`):
 - FreeCAD Fasteners WB (GPL-2.0, 0.21 MB of CSV tables) · NopSCADlib (GPL-3.0, 0.92 MB of variant tuples) · BOLTS (LGPL-2.1+ data) · FrameForge (LGPL-3.0) ·
   FreeCAD-library (CC-BY-3.0, fetch the 92 MB kit subset only) · BOSL2 (BSD-2).

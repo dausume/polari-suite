@@ -281,3 +281,49 @@ The desk model also reopened in a fresh profile and regenerated W=1400 / GridX=3
 correctly (cut sum 10608 mm, plate width 126 mm). A second clean-profile build
 matched the normalized STEP, both CSVs and COMPARE byte-for-byte; hashes and
 normalization scope are in `desk/REPRODUCTION.json`. Framework commit `10a780c2`.
+
+## D and C geometry — actual Gridfinity workbench (2026-11-04)
+
+The GitHub connector provided a working source-download path despite shell DNS
+failure. Stu142's LGPL-2.1 workbench is now installed in the user profile at
+`~/.local/share/FreeCAD/v1-1/Mod/Gridfinity`, pinned to commit
+`6caeb02812bf3b389110c205c6fd48638353e957` / version 0.12.4. All 34 runtime source,
+icon, package and licence files retain exact upstream bytes and verified Git blob
+hashes. `reference/gridfinity/SOURCE.json` carries the hashes and licence source.
+The screen was rechecked and remains locked; no GUI acceptance is claimed.
+
+`custom/freecad/gridfinity_workbench.py` generated the requested 1×1×3, 2×2×6,
+3×2×6 bins and 2×2, 3×2 plain baseplates, plus a magnetic baseplate and a
+catalogue-configured bin for controlled comparison. Every part is a valid single
+solid. All seven save/reopen with their actual workbench proxies. STEP reimports
+as seven valid solids (total volume differs from source by 0.0000135 mm³).
+A second clean-profile build matched normalized STEP and COMPARE byte-for-byte.
+
+Measured differences, alongside all matching constants in COMPARE:
+
+- Workbench wall 1 mm vs Gridfinity-rebuilt/catalogue 0.95 mm.
+- Default magnet diameter 6.2 vs 6.5 mm; both socket depths 2.4 mm. Catalogue 2 mm
+  refers to the magnet thickness, not the socket depth.
+- Bin nominal heights 21/42 mm match the catalogue. Actual workbench bounding-box
+  heights are 25/46 mm because its stacking lip extends another 4 mm.
+- Plain plate uses a distinct 0.7/1.8/1.75 mating profile, total 4.25 mm, vs the
+  catalogue's 4.75-mm bin-profile-derived thin plate. Magnetic plate is 7.05 mm.
+- Missing 3×2 plain plate measures 126×84×4.25 mm, volume 7580.533256951724 mm³.
+  These are derived measurements for that particular workbench generator.
+- No lid class/command exists at this pinned commit. The hand-derived catalogue
+  lid therefore remains unverified; substituting a bin base would not prove it.
+
+Applying catalogue wall/magnet/screw settings to the workbench gives a 2×2×6 bin
+volume of 55955.40509970549 mm³. Our native mfx-2 bin is 52636.665993 mm³,
+**5.931% lower**, outside C's 1% gate. The native probe lacks the stacking lip and
+complete workbench topology. This comparison does not justify overwriting a
+correctly imported wall or hole dimension. **Corrected catalogue rows: none.**
+The importer needs explicit generator/profile choices rather than an undifferentiated
+“Gridfinity” geometry promise. D's numerical measurements are now present; GUI
+verification and C's geometry equivalence remain open.
+
+**D-astra-7 (recommend, plan §§3/5 and mxc-3/5):** carry `generator_ref`,
+`profile_style`, `nominal_height_mm`, and derived `envelope_height_mm` separately.
+Preserve source-specific wall/magnet defaults as parameters. Select a plain,
+magnetic or screw-mount plate explicitly before deriving dimensions/features;
+do not apply the workbench's plain-plate thickness to all existing variants.
