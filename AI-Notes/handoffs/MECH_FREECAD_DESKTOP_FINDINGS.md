@@ -532,3 +532,27 @@ Both native and actual-workbench runs reproduce timestamp-normalized STEP and
 COMPARE bytes in independent clean profiles. Native BOM, height edit, constrained
 sketches and pocket checks pass; actual-workbench save/reopen checks pass. All
 198 mech checks and manifest conformance pass. No GUI acceptance is claimed.
+
+## Desk panel-blank list checkpoint (2026-11-04, CX-035)
+
+The explicit exporter now also writes PANEL_LIST.csv from native box dimensions
+and current spreadsheet selections. It lists the desktop in birch plywood or
+MDF, two cassette sides, and five plywood panels per drawer when BoxMaterial=1.
+Cassette-side birch plywood is an explicit prototype material choice; its
+thickness remains the CassetteMargin knob. Drawer fronts remain printed for
+both shell choices. Panel layouts use a full-footprint bottom, full-depth sides
+above it, and ends between the sides; no kerf, grain or joinery allowance is added.
+
+Default panel blanks are a 1200×600×18-mm desktop and two 300×209.25×10-mm
+cassette sides. Plywood drawers produce three 97×139×6-mm bottoms, six
+139×46.75×6-mm sides and six 85×46.75×6-mm ends. Their total 619686 mm³
+matches the three native shell solids; export refuses a volume mismatch. The
+MDF edit updates the desktop material entry. Nine independent parameter-edit
+scenarios pass, followed by exact restoration of the default report.
+
+Independent clean-profile builds have identical STEP, COMPARE, CUT_LIST,
+PRINT_LIST and PANEL_LIST bytes. The saved-model negative/recovery probe now
+preserves all three CSVs through all eight refused exports. All 198 mech checks
+and manifest conformance pass. A fresh desktop screenshot is still black; no
+GUI acceptance is claimed. Hardware and detailed slide/runner/joint design
+remain required before E acceptance or a fabrication-ready list.
