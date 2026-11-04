@@ -435,3 +435,30 @@ coordinate rounding was used to claim success. Thus the smooth-screw geometry
 comparison now passes while the full fixture byte-reproduction gate is open.
 The separate workbench STEP/COMPARE still repeat exactly. All 198 required mech
 checks and manifest conformance pass after this increment.
+
+## E increment — actual bins and checked print quantities (2026-11-04)
+
+The desk now includes actual 1×1 `SimpleStorageBin` objects from the pinned
+Gridfinity WB, arrayed across GridX/GridY and cassette rows. HeightUnits controls
+the bin height; wall, magnet diameter/depth, and screw diameter/depth come from
+exported catalogue rows. Screw pockets are recorded by those rows as
+`counterbore` features (Ø3 × 7); the generator reads that feature kind explicitly.
+The model uses the approved WB proxy plus the bundled Draft array, not a new
+project-specific document proxy. The workbench install is now a documented
+reopen/edit dependency, with its source manifest hash recorded in desk/REFERENCE.
+
+Default model and PRINT_LIST both contain 18 bins. A 1×2 grid gives six; two
+cassette rows give twelve. Three height units give a 25-mm envelope including
+the WB lip; six units give 46 mm. All seven edit scenarios pass checks that
+modeled bin solids equal print quantity, bin/plate and bin/shell intersection
+volumes are ≤1e-7 mm³ (measured zero), and vertical bin-to-next-row clearance is
+nonnegative (about 23.75 mm in these cases). Those are narrow geometry checks;
+frame, slide/runner and mounting fits remain unfinished.
+
+The saved model reopens with its workbench dependency and handles a combined
+GridX=1, GridY=2, CassetteRows=2, HeightUnits=3 edit: four valid bins and CSV
+quantity four. A second clean-profile build matches normalized STEP, COMPARE,
+CUT_LIST and PRINT_LIST byte-for-byte. All 198 mech checks and manifest conformity
+remain green. Desk contract/reproduction docs are updated. Remaining E work
+includes the 2040 selector, brackets/T-nuts and actual mounting details, resolved
+slides/runners, complete panel lists, coupled design validation, and GUI review.
