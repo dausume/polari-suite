@@ -749,3 +749,29 @@ source evidence in framework `custom/reference/inner-brackets/REFERENCE.json`):
 Those feature frames/pilots are derived from pinned source and verified against
 native geometry. Gridfinity source differences have not been silently corrected
 to workbench defaults; the matrix records their distinct generators and profiles.
+
+## Inner-bracket profile compatibility (2026-11-04, CX-035)
+
+The pinned NopSCADlib `tests/extrusion_brackets.scad` corner example now supplies
+the relative placements for three native fit controls. Its default E2020t
+profile gives zero measured bracket overlap with either member. Substituting
+the catalogue E2020 gives 16.8000 and 15.2026 mm³ overlap. Adapting the bracket
+offset for E2020's 2-mm lip instead of E2020t's 1.8 mm still gives 9.9201 and
+12.8384 mm³. The profiles also differ in spar thickness and channel geometry.
+The two beams do not overlap in any case.
+
+**D-astra-11 — recommendation:** require exact profile compatibility evidence for
+integrated inner brackets; `slot-B6/20` alone is insufficient. Preserve E2020t
+as a distinct source identity if added to the catalogue. Do not silently replace
+the current E2020 row or desk members to obtain a clear fit. These controls are
+native source-derived geometry, not independent OpenSCAD/workbench equivalence;
+the extrusion helper omits recess and corner-hole details. No screw preload,
+capacity or solved Assembly DOF is established.
+
+Evidence is in framework `custom/reference/bracket-slot-fit`: editable FCStd,
+nine-solid STEP, measurements, source hashes and reproduction record. All nine
+bodies are valid; STEP reimport and saved-model volume checks pass. Two clean
+profile STEP/COMPARE outputs are byte-identical. Updated six-row comparison
+matrices repeat exactly and carry these controls. All 206 module checks and
+manifest conformance pass. Physical fixture/desk hardware and GUI acceptance
+remain open.

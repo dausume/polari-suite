@@ -266,3 +266,10 @@ Its earlier clearance/engagement control remains historical evidence; it is not
 physical validation of this corrected threaded bracket. Native geometry and row
 cylinder agreement are recorded in `custom/reference/inner-brackets` in the
 framework. Fixture and desk hardware integration remain incomplete.
+
+The source bracket's default profile is E2020t, distinct from seeded E2020.
+Native source-layout controls find no bracket overlap with E2020t, but overlap
+with E2020 even after adapting for its thicker slot lip. The coarse `slot-B6/20`
+key therefore does not establish inner-bracket compatibility. Evidence and
+representation limits are in framework `custom/reference/bracket-slot-fit`;
+no existing extrusion identity has been silently substituted.
