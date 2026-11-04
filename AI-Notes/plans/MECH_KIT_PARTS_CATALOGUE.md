@@ -246,3 +246,23 @@ Machine-readable files are in `data/`. Regenerate them with `python3 data/build_
 - `measured_*.json`: the raw GitHub git-tree measurements.
 - `materials_registry.json` / `.csv` (from `build_materials.py`): 51 materials (elastomers, plastics, metals, fibres, coatings, additives). Each has its feedstocks with IARC class, end of life, a bio-based option, caveats, and a status: `polari_preferred` / `polari_acceptable` / `legacy_harmful`. Legacy rows name what replaces them (`replaced_by`).
 - `part_material_roles.json` / `.csv`: for each part family, the Polari default material(s), the acceptable alternatives, and the legacy/harmful materials found in existing kits, kept for comparison.
+
+### CX-035 source correction: inner brackets (2026-11-04)
+
+Pinned NopSCADlib geometry inspection corrects `bracket-inner-20/40`: their legs
+contain female M4/M6 threads for grub screws. The sliding-nut tuple describes
+integrated T-shaped leg geometry, not separate nuts. Tap pilots are 3.3/5 mm;
+`screw_d` remains the nominal 4/6 mm thread diameter. The importer now records
+`fastening_mode=integrated-grub`, cross-section dimensions and thread depth.
+Hole offsets are measured from source leg ends and transformed into the native
+body frame. Hole features keep their stable names but change from bore/socket
+to thread/female. The 20-series entry origins are (13.5,−0.8,0) and
+(−0.8,13.5,0), with inward axes −Y and −X. Slot riders follow their actual
+perpendicular leg lengths and axes. These are derived from pinned source,
+not a kit-size substitution or a new tolerance knob.
+
+The old mfx-1 screw-plus-T-nut fixture now reports four fastening-mode conflicts.
+Its earlier clearance/engagement control remains historical evidence; it is not
+physical validation of this corrected threaded bracket. Native geometry and row
+cylinder agreement are recorded in `custom/reference/inner-brackets` in the
+framework. Fixture and desk hardware integration remain incomplete.

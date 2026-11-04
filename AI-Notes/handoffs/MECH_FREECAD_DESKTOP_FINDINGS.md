@@ -597,3 +597,27 @@ This is a pre-tap body reconstruction, without modelled helical threads or grub
 screws. Independent OpenSCAD/workbench volume equivalence and GUI checks remain
 unproven. Catalogue feature frames, fixture fasteners/placements and desk hardware
 still need coordinated integration; the old mfx-1 model is not silently replaced.
+
+## Inner-bracket catalogue correction (2026-11-04, CX-035)
+
+`catalog_import.py` now regenerates correct thread/female hole features for the
+pinned inner brackets, including pilot diameters, inward entry frames and actual
+leg lengths/axes. It records the integrated-grub fastening mode and native
+cross-section dimensions. Generated seed rows were changed through the importer,
+not hand-edited. Fit parameter normalization no longer invents nominal+0.5-mm
+clearance holes for this threaded part. Existing separate screw/nut stacks are
+explicitly rejected as the wrong fastening mode.
+
+Named catalogue-analysis snapshots for both sizes are preserved in CATALOGUE.json
+and reproduced by `export_fixture_rows --inner-brackets`. Their hole cylinders
+coincide in full volume with independently source-derived native pilot cylinders,
+with zero remaining material. Native STEP and COMPARE still repeat exactly.
+The new catalogue test accepts M4 grub/thread pairing and rejects M5 in that M4
+thread. All 199 checks pass (55 catalogue, 82 assembly, 37 motion, 25 analysis),
+including assertions that the legacy mfx-1 now exposes four real fastening
+conflicts. Analysis `ok` means the call executed, not that its conflicts vanish.
+
+This corrects source rows, not the legacy fixture itself: mfx-1 integration,
+direct grub engagement, physical placement and desk hardware remain open. The
+historic native mfx-1 artifact is not evidence for these corrected rows. The
+parts catalogue companion now documents the changed fields and current gap.
