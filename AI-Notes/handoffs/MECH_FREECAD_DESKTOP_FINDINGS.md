@@ -141,3 +141,35 @@ example, but label its profile explicitly and add a distinct standards-profile
 row before advertising ISO thread geometry (plan section 8.5). Sampling should
 use feature-scale bounds and refinement or a specialized integral; increasing
 whole-parent N within the current cap of 80 does not resolve this groove.
+
+## mfx-1 native model: initial geometry evidence
+
+`custom/freecad/mfx1.py` builds 11 native part trees, one parameter spreadsheet,
+Assembly joints, and a native Assembly BOM. Outputs and inputs are under
+`custom/reference/mfx-1/`. The 2020 extrusion is reconstructed from the open
+NopSCADlib cross-section; SOURCE.json records attribution and the limitation
+that the geometry-source revision was not pinned during web inspection.
+Screw threads are cosmetic and finishing chamfers/fillets remain simplified.
+This is a partial fixture, not accepted workbench-equivalent geometry.
+
+- The extrusion is one valid solid, bounding box 20×20×300 mm. Changing the
+  length spreadsheet cell to 350 mm regenerates that length.
+- Assembly.solve returns 0 and preserves all initial row placements. No
+  exposed remaining-DOF API was found; this return value is not a DOF report.
+- The native BOM, mapped through each part's PolariVariant, equals the
+  composition node: one beam, two brackets, four T-nuts, four screws.
+- Geometric distance from beam to bracket-1 is 40.0122 mm and to bracket-2
+  240.0021 mm. The extrusion's axis is Z, but the seed places brackets along
+  X. Two screw/T-nut pairs also overlap by about 76.1023 mm³ with the seeded
+  rotations. Polari's fit analysis reports no conflicts because it tests
+  feature compatibility rather than world-space solids.
+- Normalized STEP and comparison JSON reproduce with a clean profile. STEP
+  re-import preserves the sum of part volumes. Desktop inspection, exact
+  upstream part comparison and remaining-DOF verification remain open.
+
+**D-astra-5 (recommend):** define and validate each catalogue generator's
+local coordinate frame against MechFeature origins/axes, then transform those
+frames through each instance placement before declaring an assembly fitted
+(plan section 3.2 / mxc-3). The current fixed-joint graph can solve with parts
+physically separated. Preserve this negative fixture evidence when revising
+placements; do not silently reinterpret the existing row axes.
