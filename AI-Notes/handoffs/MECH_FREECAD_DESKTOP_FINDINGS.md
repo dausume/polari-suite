@@ -575,3 +575,25 @@ approximate control but does not verify the upstream bracket; BOM equality to
 Polari rows does not resolve that physical mismatch. Do not propagate the current
 flat-L approximation into the desk hardware. This audit narrows the correction
 required; bracket and desk-hardware acceptance remain open.
+
+## Native source-derived inner-bracket bodies (2026-11-04, CX-035)
+
+`native_brackets.py` and `bracket_probe.py` now reconstruct the pinned source's
+stepped/chamfered T-shaped legs, connecting blocks and placement transforms as
+fully constrained spreadsheet-driven sketches, native extrusions and booleans.
+The probe reads pinned tuple data and screw tap radii; no document proxy is needed.
+The 20-series body is 25×26×10 mm and 1610.2819316056582 mm³; 40-series is
+31×38×18.6 mm and 6228.340780556084 mm³. Each is one valid solid. The pilot
+holes are 3.3 and 5 mm, respectively, not the former clearance-hole approximation.
+
+Per-leg volume removal matches pi*r²*thickness within 1e-7 mm³. Source-derived
+hole-axis probes contain zero residual material. Increasing size_x by 2 mm
+regenerates the corresponding envelope by 2 mm; restoring and reopening preserve
+volumes. Independent clean-profile STEP and COMPARE bytes match. Evidence and
+editable models are under `custom/reference/inner-brackets`. All 198 mech checks
+and manifest conformance pass.
+
+This is a pre-tap body reconstruction, without modelled helical threads or grub
+screws. Independent OpenSCAD/workbench volume equivalence and GUI checks remain
+unproven. Catalogue feature frames, fixture fasteners/placements and desk hardware
+still need coordinated integration; the old mfx-1 model is not silently replaced.
