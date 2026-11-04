@@ -975,3 +975,18 @@ measured inputs and report the current constraint-bearing feature-row changes.
 Verification: all 216 module checks pass; manifest conforms. The three updated
 comparison matrices repeat byte-for-byte. Missing-profile assembly controls
 produce warnings, and no acceptance gate is relaxed.
+
+
+### Inner-bracket grub contact checkpoint
+
+Actual pinned Fasteners WB ISO4026 M4×6 screws now seat against the native
+E2020t core at the source-derived 6.1-mm depth. Both tips have gap below 1e-7 mm
+and zero measured penetration. A 1-mm over-insertion produces 9.473865 mm³
+penetration per screw; withdrawal produces a 1-mm gap. Spreadsheet restoration
+recovers the baseline. Smooth screw/pilot overlap is separately reported and
+is not misclassified as physical thread interference. Five-solid STEP import,
+saved-model volume restoration and two isolated-profile STEP/COMPARE repeats
+pass. Evidence: `custom/reference/bracket-grub-contact/`. Manifest conforms.
+This verifies seating geometry only: preload, capacity, GUI acceptance and desk
+hardware remain open. The current desk still requests E2020/2040, so this
+E2020t reference corner is not silently substituted into it.
