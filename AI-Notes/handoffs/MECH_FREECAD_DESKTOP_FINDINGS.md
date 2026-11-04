@@ -556,3 +556,22 @@ preserves all three CSVs through all eight refused exports. All 198 mech checks
 and manifest conformance pass. A fresh desktop screenshot is still black; no
 GUI acceptance is claimed. Hardware and detailed slide/runner/joint design
 remain required before E acceptance or a fabrication-ready list.
+
+## Pinned inner-bracket source audit (2026-11-04, CX-035)
+
+Pinned NopSCADlib geometry files now accompany the tuple files under the existing
+upstream directory, with URLs, hashes and licensing. The source contradicts the
+current inner-bracket interpretation: two stepped T-shaped legs, tapped holes
+and grub screws, rather than a flat L plate with clearance holes and separate
+T-nuts. Both catalogue hole origins also use offset_a, while source offsets differ
+and are measured from leg ends before placement transforms. See the detailed
+`custom/reference/mfx-1/BRACKET_SOURCE_AUDIT.md`.
+
+**D-astra-10 (recommend, mxc-1/2/3/5):** retain the cited NopSCADlib inner-bracket
+identity and correct the importer, native geometry and fixture fasteners/frames
+together. A clearance-hole/M5 negative control should remain explicitly separate
+from this threaded part. The current local collision result is valid for the
+approximate control but does not verify the upstream bracket; BOM equality to
+Polari rows does not resolve that physical mismatch. Do not propagate the current
+flat-L approximation into the desk hardware. This audit narrows the correction
+required; bracket and desk-hardware acceptance remain open.
