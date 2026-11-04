@@ -173,3 +173,36 @@ frames through each instance placement before declaring an assembly fitted
 (plan section 3.2 / mxc-3). The current fixed-joint graph can solve with parts
 physically separated. Preserve this negative fixture evidence when revising
 placements; do not silently reinterpret the existing row axes.
+
+## mfx-2 native model: initial seating evidence (f58ec91f)
+
+`custom/freecad/mfx2.py` builds the bin and skeleton baseplate using fully
+constrained native rounded sketches, ruled base-profile lofts and booleans.
+`native_profiles.py` leaves no Python proxy dependency in saved documents.
+All shapes are valid single solids; dimensions are 83.5×83.5×42 mm for the
+bin body and 84×84×4.75 mm for the plate. The 0.8 / 1.8 / 2.15 mm base
+profile comes from the vendored standard.scad. Clearance 0.25 mm per side
+is explicitly a knob. Bin magnet/screw cuts use catalogue features.
+
+The fixture remains partial: the stacking lip is not generated, and the
+4.75-mm skeleton plate does not have a floor to support its listed magnet
+sockets. No floor thickness is supplied by that variant. Workbench comparison
+must resolve the intended baseplate form before calling it equivalent.
+
+Four native fixed joints use the actual catalogue magnet feature origins:
+plate socket z=4.75 mm and bin socket z=0. The solver returns 0 and places
+the bin at z=4.75 mm, leaving a 2.2627416998 mm minimum separation between
+the reconstructed shapes (zero interference). This is not seated geometry.
+Polari's compatibility check does not detect this world-space gap.
+
+The native BOM matches one plate plus one bin. Changing the Height cell
+42 → 49 mm regenerates the bin body. A clean-profile run produces identical
+normalized STEP and comparison JSON. `reference/mfx-2/` carries the model,
+STEP, inputs, measurements, provenance and reproduction record. Remaining
+DOF reporting, GUI validation, lip geometry and plate magnet support remain
+open; no acceptance claim is made.
+
+**D-astra-6 (recommend):** distinguish skeleton, magnetic and screw-mount
+baseplate variants and define the mating datum separately from the pocket's
+entry face (plan section 3.2 / mxc-1). Joint frames built directly from the
+current magnet feature origins do not establish physical seating.
