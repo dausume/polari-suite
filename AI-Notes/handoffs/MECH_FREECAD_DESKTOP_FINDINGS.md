@@ -1028,3 +1028,27 @@ six-row matrices report geometry `match` with detail limitations explicit.
 Matrix generation repeats byte-for-byte and manifest conforms. This closes
 the previously missing headless extrusion comparator; GUI equivalence,
 solved-rank DOF and physical fixture fits remain open.
+
+
+### Persisted identity audit and full fixture rebuild repairs
+
+A new audit resolves every saved PolariRow/Variant/Feature against its fixture
+input and compares the values after FreeCAD reopen/recompute. It found eight
+mfx-1 helper constraints naming nonexistent synthetic MechJoint rows; these now
+reference their owning joint and separately carry PolariFastener. Nine copied
+support objects in mfx-3 still named assembly mfx-2; they now name the owning
+mfx-3-drawer-cassette assembly. All 515 objects (255/131/129) now resolve and
+preserve the three fields in the Polari property group. Two isolated audit
+reports repeat exactly (`custom/reference/fixture-identity/`).
+
+Full mfx-3 rebuilding also caught an integration regression after optional
+extrusion recess support: the caller forwarded zero-valued recess fields as
+cutter expressions. It now supplies those options only for positive source
+recess dimensions. Two full builds pass. mfx-1 and mfx-3 retain their previous
+STEP bytes; mfx-3 also retains all three motion CSVs and geometry report bytes.
+mfx-1's report now includes the current eight fit conflicts. Repeated travel-fit
+measurements are unchanged; only the input-model hash changes. Derived shell
+mass/centroid and independent extrusion reference dependencies were refreshed.
+All 220 module checks and manifest conformance pass; matrices repeat exactly.
+These repairs establish persisted identity validity, not GUI equivalence,
+solved-rank DOF or accepted physical fixtures.
