@@ -853,3 +853,26 @@ Desktop access was rechecked: waking the screen shows a password prompt, not
 FreeCAD. Evidence is outside the repositories at
 `~/collab/mech-freecad/shots/cx035-locked-20261104T155356Z.png`. No password was
 entered. GUI equivalence remains unverified.
+
+## Native runner capture prototype (2026-11-04, CX-035)
+
+`native_runner.py` and `runner_capture_probe.py` now provide an editable T-shaped
+rider against the actual E2020 native profile, as the next input to desk runner
+integration. The rail keeps the seeded E2020 geometry. The rider uses an
+8×1-mm head, a 5-mm stem through the 6-mm slot, and a 14×2.5-mm outer shoe,
+with 0.5-mm face/lateral clearances. These are explicit design knobs; the
+133-mm rider length is derived from the default drawer depth.
+
+At 0/125/250-mm travel the measured gap is 0.5 mm with zero overlap. Outward,
+inward and lateral 1-mm displacements give 133/532/133 mm³ interference. The
+outward control at 250-mm travel still gives 50 mm³ interference, corresponding
+to the remaining 50-mm rail engagement. Reducing clearance to 0.25 mm changes
+the measured gap to 0.25 mm without overlap; restoration recovers the baseline.
+Evidence is in framework `custom/reference/runner-capture`.
+
+Both solids are valid, STEP reimports as two valid solids, saved-model volume
+is preserved, and two isolated-profile STEP/COMPARE outputs are byte-identical.
+All 206 module checks and manifest conformance pass. This establishes the
+prototype's selected geometric controls, not load capacity or an end stop.
+Desk integration, fastening, friction, UHMWPE process and GUI acceptance remain
+open; the existing desk model has not yet been substituted with this geometry.
