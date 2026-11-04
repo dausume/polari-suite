@@ -990,3 +990,17 @@ pass. Evidence: `custom/reference/bracket-grub-contact/`. Manifest conforms.
 This verifies seating geometry only: preload, capacity, GUI acceptance and desk
 hardware remain open. The current desk still requests E2020/2040, so this
 E2020t reference corner is not silently substituted into it.
+
+
+### Derived shell mass retained as a Polari load case
+
+`MechLoadCase:mfx-3-shell-derived` now carries the 0.22043232-kg shell with
+basis `derived`, reference path/hash, volume formula and the PLA density prior.
+The original 1.2-kg aggregate and 2.64-kg loaded cases remain unchanged. The
+subtracted-solid centroid is (-150, 0, 13.747873633) mm in the load frame; a
+new FreeCAD probe verifies both mass (1e-12 kg tolerance) and mapped centroid
+(1e-7 mm tolerance) against the saved native solid. Two isolated reports repeat
+exactly. Evidence: `custom/reference/mfx-3/shell-load/`; the six-row matrix
+includes this shell-only match alongside the existing different-scope aggregate
+comparison. All 220 module checks and manifest conformance pass. Desktop access
+was rechecked and remains at the lock screen; no GUI acceptance is claimed.
