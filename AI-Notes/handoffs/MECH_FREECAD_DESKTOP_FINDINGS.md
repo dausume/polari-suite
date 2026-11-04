@@ -621,3 +621,27 @@ This corrects source rows, not the legacy fixture itself: mfx-1 integration,
 direct grub engagement, physical placement and desk hardware remain open. The
 historic native mfx-1 artifact is not evidence for these corrected rows. The
 parts catalogue companion now documents the changed fields and current gap.
+
+## Direct grub-fastener checking (2026-11-04, CX-035)
+
+The fit checker no longer silently skips integrated bracket threads when the
+joint has a screw but no separate nut. Catalogue slot riders explicitly name
+their `fastener_feature`; the checker resolves that same-body female thread,
+checks the ISO 4026 mechanism and thread key, then uses the bracket's material
+row for engagement. Unknown materials remain unassessed warnings. Missing or
+invalid hole mappings are conflicts, rather than an arbitrary first-hole choice.
+Separate screw/nut stacks remain rejected for these integrated legs.
+
+Seven new real-catalogue controls cover matching M4 in steel, M5 into M4,
+headed-screw misuse, aluminium engagement shortfall, unknown material, missing
+mapping and the threaded body appearing on either joint side. Aluminium has at
+most 4.7 mm available versus the existing 2*d=8-mm advisory requirement; steel's
+1*d=4-mm control passes. Available engagement is only the upper bound
+min(screw length, threaded leg depth); seating/contact still needs geometry.
+No default material or threshold was changed to make the bracket pass.
+
+All 206 mech checks pass (55 catalogue, 89 assembly, 37 motion, 25 analysis), as
+does manifest conformance. The regenerated named-analysis snapshot still agrees
+with the native pilot frames, and clean-profile STEP/COMPARE repeat exactly.
+The original mfx-1 remains a legacy clamp fixture with four reported conflicts;
+its physical replacement and desk hardware integration are not yet complete.
