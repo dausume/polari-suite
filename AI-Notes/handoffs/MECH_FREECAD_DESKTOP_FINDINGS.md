@@ -876,3 +876,39 @@ All 206 module checks and manifest conformance pass. This establishes the
 prototype's selected geometric controls, not load capacity or an end stop.
 Desk integration, fastening, friction, UHMWPE process and GUI acceptance remain
 open; the existing desk model has not yet been substituted with this geometry.
+
+## Desk runner integration (2026-11-04, CX-035)
+
+The desk SlideFamily selector now switches between the bearing-envelope array
+and actual mirrored native E2020 rail/T-rider pairs. Each cassette row gets two
+300-mm rails and two drawer-depth riders. RunnerWidth is now derived as rail
+width + clearance + shoe thickness (23 mm by default); RunnerHeight is the
+20-mm rail section. The former 6×8-mm runner envelope is superseded. The rail
+profile stays E2020 even when the desk frame selector is 2040. Parameter domains
+and design-knob bases are explicit in the updated DESK_PARAMETERS.md.
+
+Default three-row runner selection gives six rails and six riders, adding
+1800 mm to the 9808-mm frame cut total: 11608 mm across 18 members. The combined
+2040/plywood/3×2/two-row edit gives 10848 mm across 16 members. Both mirrored
+riders show 0.5-mm gaps with zero overlap; editing RunnerClearance to 0.25 mm
+gives 0.25-mm gaps. Positive cut/print quantities are checked against actual
+solid counts, and runner cut lengths against the oriented native rails.
+
+Saved-model selection and export are covered by desk_validation_probe.py,
+including invalid dimensions and quantities that must preserve existing CSVs.
+The expanded pairwise fit probe covers all solids in five layouts, including
+the runner and combined runner cases. Manufacturing attachments, axial end
+stops, bearing raceways, friction, UHMWPE processing and GUI acceptance remain
+open; this closes the former envelope-only runner geometry gap, not those
+remaining requirements.
+
+Integration verification: two isolated-profile builds have identical STEP,
+COMPARE and all three CSV files. The default bearing STEP and frame cut list
+also retain their preceding hashes. Reopening and selecting runners gives
+18 cut members, 12 rail/rider solids and the expected two 0.5-mm gaps. Twelve
+invalid-export controls preserve existing CSVs, including negative rider print
+quantity and mismatched rail cut quantity. All five full-model fit cases have
+zero measured overlap (runner: 54 solids/1431 pairs; combined runner: 41 solids/
+820 pairs). The deliberate lowered-desktop control still detects eight
+collisions; restoration recovers the baseline. Fit reports repeat exactly.
+All 206 module checks and manifest conformance pass.
