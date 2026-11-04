@@ -29,13 +29,15 @@ an output directory. The original econ reference is preserved.
   z=300.0000000000001 mm at 3 s. Distance remains 0 mm. This persists after
   repairing the references and reopening the saved model, so the missing
   enable flag and the invalid reference do not explain this result. It is
-  not yet established whether upstream intends limits to constrain Motion.
+  now established from pinned source that upstream deliberately omits limits
+  during Motion (`motions.empty()` guard); see the source audit below.
 - **Formula language:** 100*time, 50*sin(time), and 10*time+20*time^2 generate
   32 frames each. min(100*time,250), max(time,0), arctan(time), and exp(time)
   return zero frames with generateSimulation return code 0 in these probes.
   The native editor's `setupHelpSection` (lines 534–595) advertises polynomial,
   sine, exponential and arctangent examples. Its help is not a reliable list
-  of supported functions in this binary; parser/source investigation remains.
+  of usable motion functions in this binary; the pinned source and expanded
+  runtime investigation below distinguish syntax from missing derivatives.
 - **Persistence defect repaired:** the original relay used one subelement in
   each joint reference. `UtilsAssembly.isRefValid(ref, 2)` rejects both;
   `findPlacement` returns identity and overwrites the intended connector
@@ -53,7 +55,7 @@ cannot create a GL context. Desktop tool access works; the desktop launcher
 search currently finds an older 1.0.0 AppImage, not the pinned installation.
 No desktop screenshot is being claimed as model validation.
 
-## B–F. Remaining work
+## B–F. Initial scope (subsequent progress recorded below)
 
 Fixtures, six-axis comparison matrix, workbench geometry, desk model/lists,
 and the MathShapes thread probe remain open. The square-pad headless probe
@@ -364,3 +366,46 @@ Both measurements are preserved in COMPARE, with the distinction explicit.
 in geometry comparison evidence. Keep `thread_representation` explicit
 (cosmetic vs modelled) and compare equivalent generator detail levels before
 using volume differences to propose catalogue corrections.
+
+## A and B/C solver gates — pinned source audit (2026-11-04)
+
+`reference/motion-grammar/SOURCE_AUDIT.md` and SOURCE.json trace the installed
+FreeCAD commit `4fd3bf320d9566a27e60069fc8387448aaa3a094` to its OndselSolver
+gitlink `30e9b64e8bf881d438d4b88834f9ba3674865418`. Source URLs, hashes and
+licence locations are recorded. This is source evidence, not desktop observation.
+The 18-case runtime probe repeats identically on a clean profile.
+
+**LengthMax resolved:** `AssemblyObject.cpp:1366–1421` builds limits only if
+`motions.empty()`, explicitly omitting them during simulation to avoid clashes.
+Thus the measured 300-mm travel on a 0–250-mm joint is intentional in this path,
+not an unchecked enable flag. Frame updates write part placements and redraw
+joints; Distance is not a trajectory readout.
+
+**Formula grammar resolved more precisely:** the parser recognizes abs,
+asin/arcsin, arctan, cos, sin, spline, integral, rampstep, piecewise, functions,
+transitions, numeric constants/pi and arithmetic. This is not a runtime support
+promise. exp/min/max/sqrt/tan have no parser branch. ArcTan/ArcSine do evaluate
+constants but inherit an unimplemented derivative method. Runtime confirms
+arctan(0)/asin(0) work and their time-dependent counterparts fail. Ordinary
+arithmetic, powers, sine and cosine pass. Every failed probe still returns native
+0 with no frames. `ASMTAssembly::runKINEMATIC` silently catches
+SimulationStoppingError, allowing FreeCAD to return 0. The relay's explicit
+empty-frame rejection remains required; no upstream message was sent.
+
+**DOF gate cannot be proved through the pinned solver report:** the private
+`lastDoF` is initialized and assigned `numberOfComponents()*6` before solve,
+with no post-solve assignment. Its C++ getter feeds the GUI status text but is
+not exposed by the Python interface. The GUI task source explicitly notes that
+the application is not reporting solver status yet; its selection actions are
+commented out. Ondsel's FreeCAD callback hooks are also commented out. Therefore
+neither solve return 0 nor this GUI status supplies the requested solved-rank
+0/0/1 evidence. Null DOF values in the fixture references remain honest. A
+perturbation experiment or independent Jacobian rank would be additional
+analysis, not the specified FreeCAD report.
+
+**D-astra-9 (recommend, plan §4 mxc-3 acceptance):** explicitly distinguish
+`solver_status`, `remaining_dof_reported`, and `mobility_count`. For this pinned
+build mark the solver-report gate unavailable, or authorize a separately named
+geometric rank method; do not pass it using the GUI's placeholder count. Keep
+upstream diagnostics/error propagation as a proposed follow-up, not an automatic
+change to FreeCAD or a message sent on Dustin's behalf.
