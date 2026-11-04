@@ -1139,3 +1139,26 @@ carry the 4.5-mm washer-bore machining operation explicitly in its hardware list
 Keep its part identity distinct from the incompatible hidden inner bracket.
 Do not rename it or silently substitute E2020t to satisfy a fit check. Validate
 both frame selectors and full desk interference before calling E complete.
+
+### CX-035 continuation: source angle-bracket catalogue frames
+
+Corrected `bracket-corner-20/40` in the importer and regenerated catalogue:
+positive-XY gusseted angle geometry, Z-centred width, outer X/Y seating faces,
+inner-flange entry points (2,19.5,0)/(19.5,2,0), axes -X/-Y. Source screws.scad
+provides 4.4/8.4 mm capsule diameters and extrusion_bracket.scad provides 3 mm
+travel. Nominal thread lookup keys remain M4/M8; they no longer masquerade as
+physical bore diameters. Removed the fit adapter's unsupported +0.5 mm clearance
+fallback; missing physical clearance stays unknown.
+
+Named-analysis hardware snapshot and native FreeCAD frame probe are under
+`reference/corner-hardware/CATALOGUE_INPUT.json` and `feature-frames/`.
+Both source-sized brackets pass 12 clearance samples and reject all 12 oversize
+controls. Extended rays along the old hole:0 orientation intersect gussets
+(57.7071/251.3081 mm³); the corrected axes clear. Saved solids reopen valid.
+225 Polari checks pass (63 catalogue, 96 assembly, 41 motion, 25 analysis), and
+manifest conformance passes. Current fixture matrices were refreshed; this
+correction changes no existing fixture geometry or acceptance verdict.
+
+This makes the candidate usable by catalogue identity; the desk still needs
+hardware integration and a full fit rerun. D-astra-12 remains the recommendation,
+with the 4.5 mm washer operation explicitly separate from ISO7089 catalogue data.
