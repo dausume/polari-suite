@@ -1093,3 +1093,23 @@ analysis inputs, saved M5 model/reopen, five valid STEP solids and exact isolate
 STEP/COMPARE repeats. The mfx-1 matrix now embeds this actual-bracket control;
 all three matrices repeat exactly and manifest conforms. Baseline fixture fits,
 GUI and solved-rank DOF gates remain unaccepted.
+
+
+### Desk angle-bracket hardware candidate, not a hidden-bracket substitution
+
+The separate cited E20_corner_bracket is now modeled with its two slotted
+flanges and triangular gussets, two source-derived M4 sliding T-nuts, and actual
+WB ISO4762 M4×8 / ISO7089 M4 fasteners. Two profile controls each contain nine
+valid solids and 36 measured pairs. On the specified desk E2020 profile, each
+sliding T-nut overlaps by 5.168888861 mm³. With source-default E2020t, those
+interferences disappear. Both cases retain 0.001428901 mm³ washer/screw-neck
+interference per side; no tolerance was relaxed to hide it. All other pairs
+have overlap below 1e-7 mm³. These assemblies are candidates, not accepted
+fabrication designs or replacements for the requested hidden brackets.
+
+Evidence: `custom/reference/corner-hardware/`, with two native models, valid
+nine-solid STEP imports, save/reopen volume preservation, source/licence hashes
+and two exact isolated-profile STEP/COMPARE repeats per case. Manifest conforms.
+The results extend D-astra-11's exact-profile concern to the cited M4 sliding
+T-nut. The desk's current profiles remain unchanged; selection of a compatible
+fastening system, detailed washer seating and capacity remain open.
