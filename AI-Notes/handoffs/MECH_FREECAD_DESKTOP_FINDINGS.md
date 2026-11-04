@@ -4,6 +4,28 @@ Task MECH-FREECAD-20261103. Branch `codex/mech-freecad-desktop` in framework and
 Evidence recorded on 2026-11-04 with FreeCAD 1.1.4, revision 20260928,
 commit 4fd3bf320d9566a27e60069fc8387448aaa3a094. A–G are not yet accepted.
 
+## Current acceptance checkpoint
+
+The chronological notes below retain earlier measurements and superseded gaps.
+This table is the current scope assessment; green headless checks do not imply
+that the desktop handoff has been accepted.
+
+| Part | Current evidence | Remaining requirement |
+|---|---|---|
+| A — relay | Save/reopen, timing, limits and formula source/runtime evidence recorded | Desktop editor/animation observations and screenshots |
+| B — fixtures | Three native models and STEP; repeatable headless builds; all 515 saved identities resolve and survive reopen | GUI-saved STEP equivalence; specified solved-rank DOF report unavailable in pinned build |
+| C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
+| D — Gridfinity | Three bin sizes/two plates measured; every requested constant compared; 3×2 plate dimensions reported; pinned WB has no lid generator | GUI acceptance; generator-style differences remain explicit |
+| E — desk | Parametric model, CUT/PRINT/PANEL lists and parameter contract; width/grid/material/runner edits, capture and interference controls | Frame brackets/T-nuts, physical mounting, stops and fabrication verification; requested profile/hidden-bracket combination is inconsistent with cited parts |
+| F — MathShapes | Required two-probe report; pad agreement, actual threaded WB comparison and field discretization/profile divergence explained | GUI acceptance; field is not silently relabeled ISO-conforming |
+| G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
+
+Current data is under framework `modules/mech/custom/reference/`: `comparison`,
+`fixture-identity`, `threaded-bracket-negative`, `gridfinity`, `desk`, and
+`mathshapes`. The audited primary REFERENCE file hashes all match their artifacts.
+Neither A–C nor A–G is declared complete. Desktop access remains at the lock
+screen; solver-report and hardware decisions are D-astra-9/10/11 below.
+
 ## A. Relay verification
 
 Framework `modules/mech/custom/reference/relay/REFERENCE.json` records seven
@@ -1052,3 +1074,22 @@ mass/centroid and independent extrusion reference dependencies were refreshed.
 All 220 module checks and manifest conformance pass; matrices repeat exactly.
 These repairs establish persisted identity validity, not GUI equivalence,
 solved-rank DOF or accepted physical fixtures.
+
+
+### Actual threaded-bracket M5 negative control
+
+The C2 negative control now uses the actual source-derived M4 inner bracket and
+actual pinned WB ISO4026 M4×6/M5×6 screws. Named `mech-pairing` accepts the M4
+thread identity and refuses M5x0.8 against M4x0.7; the separate M4 aluminium
+engagement knob still fails 4.7 versus 8 mm. FreeCAD generates valid solids for
+both and detects nominal screw/pre-tap-pilot overlap for both (18.725070313 vs
+51.912069707 mm³). Thus raw geometric interference cannot distinguish correct
+thread engagement from the wrong thread key in this representation. This is
+the requested report of what each system catches, not a claimed thread-flank
+solver. The old clearance coupon remains a separately named historical control.
+
+Evidence: `custom/reference/threaded-bracket-negative/`, including actual named
+analysis inputs, saved M5 model/reopen, five valid STEP solids and exact isolated
+STEP/COMPARE repeats. The mfx-1 matrix now embeds this actual-bracket control;
+all three matrices repeat exactly and manifest conforms. Baseline fixture fits,
+GUI and solved-rank DOF gates remain unaccepted.
