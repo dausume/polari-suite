@@ -1113,3 +1113,29 @@ and two exact isolated-profile STEP/COMPARE repeats per case. Manifest conforms.
 The results extend D-astra-11's exact-profile concern to the cited M4 sliding
 T-nut. The desk's current profiles remain unchanged; selection of a compatible
 fastening system, detailed washer seating and capacity remain open.
+
+
+### E2020 candidate clears with cited hammer nuts and explicit washer finishing
+
+The source M4 hammer nut (5.5-mm length, 4.5-mm total height, 3.25-mm tab)
+clears E2020 where the longer sliding nut interferes. Its opposite stem corner
+reliefs include the pinned source's fillet definition and 1/128-mm CSG epsilon;
+the utility files are stored verbatim with verified Git blobs and GPL provenance.
+With unchanged ISO7089 M4 washers, only the two washer/screw overlaps remain.
+A separately labeled prototype washer, machined from that blank to a 4.5-mm
+bore, removes both: all 36 pairs are below the 1e-7-mm³ overlap tolerance.
+The bore is a declared machining knob, not an ISO7089 default or catalogue edit.
+
+On reopening, changing the bore spreadsheet cell back to 4.3 mm restores the
+overlap; returning to 4.5 mm clears it. Both new nine-solid cases preserve saved
+volumes, import valid STEP solids and repeat STEP/COMPARE exactly. Evidence is
+`custom/reference/corner-hardware/e2020-hammer{,-relieved}/`, with the combined
+four-case report alongside. Manifest conforms. This establishes a local nominal
+fit candidate; preload, capacity, insertion access and desk-wide fit are open.
+
+**D-astra-12 — recommendation (plan §4 mxc-5):** use the catalogue's separate
+angle bracket with cited M4 hammer nuts as the next E2020 desk mounting candidate;
+carry the 4.5-mm washer-bore machining operation explicitly in its hardware list.
+Keep its part identity distinct from the incompatible hidden inner bracket.
+Do not rename it or silently substitute E2020t to satisfy a fit check. Validate
+both frame selectors and full desk interference before calling E complete.
