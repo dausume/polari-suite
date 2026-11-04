@@ -56,7 +56,8 @@ No desktop screenshot is being claimed as model validation.
 ## B–F. Remaining work
 
 Fixtures, six-axis comparison matrix, workbench geometry, desk model/lists,
-and MathShapes probes remain open. No catalogue numbers have been corrected.
+and the MathShapes thread probe remain open. The square-pad headless probe
+is recorded below; its desktop observation remains open. No catalogue numbers have been corrected.
 The existing mfx-3 rows have an unparameterized drawer box and a 2×2 baseplate
 stand-in although assembly parameters describe 3×2. These gaps must be made
 explicit in the generator, rather than silently inventing row dimensions.
@@ -72,3 +73,39 @@ explicit in the generator, rather than silently inventing row dimensions.
   Solver-property equivalence alone does not prove editor equivalence.
 
 Further decisions and the corrected-row list will be added with fixture evidence.
+
+## Subsequent verified increments
+
+- **Composition seed repair (58ab29cc):** the combined manifest seed path
+  previously omitted all fixture composition nodes/components/interfaces.
+  It now derives the splice from the same assembly instances and joints,
+  including node-mfx-3. Regression checks resolve every reference and verify
+  BOM quantities 11 / 2 / 5 and the slider interface's five removed axes.
+  This fixes the missing BOM rows; it does not supply drawer geometry.
+- **MathShapes square pad (600147e1):** `custom/freecad/mathshapes_pad.py`
+  exports the real seed manager's `ms-offset-result` and `ms-offset-sample`
+  analyses, then builds native sketches and PartDesign Pads. The seed has
+  side 1 cm, whereas handoff F requests side 2 cm: a separate probe row
+  explicitly overrides that knob. The original row is preserved in INPUT.json.
+  Length conversion is 10 mm/cm. Added volume: Polari 2000 mm³, FreeCAD
+  2000.0000000000018 mm³. The N=72 sampled total differs from the analytic
+  FreeCAD total by about 0.244%, attributable to the cylinder sampling.
+  Spreadsheet side 20 → 10 mm changes added volume to 500 mm³; STEP
+  re-import changes volume by less than 2e-12 mm³. Evidence is under
+  `custom/reference/mathshapes-pad/` (INPUT, COMPARE, REFERENCE, REPRODUCTION,
+  FCStd and STEP). All 198 mech checks and 53 anchor checks pass.
+- **Reproducibility limitation:** OpenCASCADE writes the current time in
+  STEP's FILE_NAME header. The pad exporter replaces only that timestamp
+  with 2000-01-01T00:00:00; DATA entities are unchanged. Two runs, including
+  a clean FreeCAD user/system profile, produce identical normalized STEP
+  and comparison JSON. Raw STEP hashes are retained in REPRODUCTION.json.
+  This does not establish raw GUI-export SHA equality or FCStd byte equality.
+- **Current environment:** the desktop session is locked. The shell cannot
+  resolve github.com, so the approved Fasteners/Gridfinity workbenches have
+  not been installed. Web source inspection works, but is not evidence of a
+  locally runnable workbench. Work that does not require those dependencies
+  continues headless.
+
+**D-astra-3 (recommend):** make STEP reproducibility compare timestamp-normalized
+files, while preserving raw hashes. Keep geometry and DATA entity equality as
+hard gates; do not equate metadata-normalized equality with GUI acceptance.
