@@ -1450,3 +1450,22 @@ It does not close exact GUI/headless STEP bytes, native solver rank reporting,
 the literal hidden-inner-bracket choice, or missing manufacturing details.
 The print list has quantities/materials, not a complete dimensional part contract.
 No fabrication or strength acceptance is claimed.
+
+
+### STEP export-path isolation — 2026-11-05 UTC
+
+Framework 70686148 records reference/flat-step-parity. The same Part.export
+geometry-only procedure runs in fresh GUI and FreeCADCmd profiles after opening
+and recomputing the canonical fixtures. Every selected part is its unique finished
+feature transformed by the instance placement. All three raw STEP pairs differ;
+all three pairs match after replacing only FILE_NAME timestamps. Both runtimes
+produce valid 11/2/5-solid models. Files, input models, versions and probe hashes
+are recorded; comparison verifies actual artifact hashes before equality checks.
+
+This narrows the discrepancy to export/rebuild paths rather than GUI runtime
+alone. It is not a replacement for native colored Std_Export evidence or proof
+of fresh-builder versus GUI-saved STEP equality. Reopened exports also differ
+from builder exports (observed tiny coordinate values and exporter-generated
+product names); no coordinate/style/identity normalization was applied to force
+agreement. Raw files are retained. The strict byte gate remains open.
+All 225 mech checks and manifest conformance pass for this increment.
