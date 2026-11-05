@@ -18,7 +18,7 @@ that the desktop handoff has been accepted.
 | D — Gridfinity | Five sizes match fresh headless builds, native GUI generation and regenerated GUI saves in properties, geometry and raw STEP bytes; combined seven-part STEP also matches | Constants/style differences and absent lid generator are documented; no remaining STEP-byte gap for these outputs |
 | E — desk | Parametric model; dimensioned CUT/PRINT/PANEL/HARDWARE lists; five GUI/reopened-headless cases with exact STEP and four CSV lists; 14 CSV and seven rotation refusal controls; 16 angle-bracket sets and 32 M4 stacks | Candidate differs from requested hidden brackets. Mounting/process limits remain documented; no new fabrication-certification gate is imposed |
 | F — MathShapes | Native Pad task and Fasteners tap/cut commands verified; fresh builds, GUI exports and regenerated GUI saves match raw STEP bytes; pad agreement retained | Thread profile/discretization divergence remains explained; field is not silently relabeled ISO-conforming |
-| G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
+| G — findings | Proposed fields/decisions, corrected-row history, plan updates and blocked handoff report recorded | Await the native solver-report and hardware/profile decisions below |
 
 Current data is under framework `modules/mech/custom/reference/`: `comparison`,
 `fixture-identity`, `threaded-bracket-negative`, `gridfinity`, `desk`, and
@@ -1794,3 +1794,38 @@ Completion remains unproven: B/C require the unavailable native solved-rank
 report, and E's literal hidden bracket/profile/fastening combination requires
 the D-astra-10/11/12 selection decision. A substitute angle bracket or independent
 rank method cannot close those requirements without revising the contract.
+
+
+## Blocked handoff disposition — 2026-11-05, after current-evidence audit
+
+The last three goal turns made verified progress: saved fixture structure, current
+comparison reproduction and pinned-source integrity are now checked directly.
+The same acceptance blockers remained throughout, and the latest inbox review
+contains no revised CX-035 decision. Current audit hashes verify 257 indexed
+artifacts and all cited evidence/documents; tracked worktrees were clean before
+this disposition. All required STEP workflows and desk CSV edit comparisons
+have measured byte equality. Latest checks remain 225/225 plus manifest OK.
+
+The remaining impasse is specific:
+
+1. **B/C native remaining-DOF report (D-astra-9):** the pinned build does not
+   expose a post-solve geometric-rank result. A reported mobility count, solve
+   return zero or new independent rank method would not satisfy the named gate.
+   Resolution requires an explicit revised acceptance method or an upstream
+   reporting implementation with a new pinned verification run.
+2. **E literal hidden bracket + selected profiles/fastening (D-astra-10/11/12):**
+   the cited inner bracket uses integrated grub screws and does not fit the
+   selected E2020 profile/legacy cap-screw/T-nut stack. The measured angle-bracket
+   candidate is a different part. Resolution requires an explicit compatible
+   profile/fastening selection or acceptance of that distinct candidate; neither
+   is silently substituted into the requested prototype.
+
+The GUI lock is no longer a blocker because native private-display observations
+and saved-model/headless reproductions are complete for the tested workflows.
+Fit divergences, source/workbench differences, native proxy restoration failure
+and physical prototype limits remain disclosed findings; they are not converted
+into fabricated passes or extra fabrication-certification gates. No active
+FreeCAD job remains to wait on. Further repetition of the same passing checks
+cannot resolve these two requirements. CX-035 is therefore handed back **blocked,
+not complete**, with its original A–G scope intact. Authorized report:
+`~/collab/codex-outbox/2026-11-05-CX-035-current-blocked-handoff.txt`.
