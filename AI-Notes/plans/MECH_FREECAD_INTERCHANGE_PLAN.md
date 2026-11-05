@@ -552,3 +552,12 @@ mathshapes' CAD import worker; core `simulations/` time-series store.
 - **Confirmations, not a new comparison row.** The bench topology arc keeps a simulated run's confirmation (sim | hardware | person) keyed to the
   sha256 of its reproducible initial conditions and voids it when the build changes. `MechMotionRun` mirrors that (`inputs_sha256`,
   `confirmation_json` with the arc's keys — added in mxc-4); mxc-7's "measured run beside the sim vectors" is that confirmation, not a new row.
+
+
+CX-035 desk evidence update (2026-11-05, framework 2a33fa23): canonical headless
+saves now carry native GUI visibility for all 35 finished desk objects. Separate
+GUI/FreeCADCmd Spreadsheet API edit runs reproduce four CSVs byte-for-byte across
+default, width, grid, runner and restored cases; physical profile-length sums match
+cut lists (desk-gui-edits/COMPARE.json). This is not human keyboard testing or
+fabrication acceptance. The hidden-bracket decision, complete manufacturing
+contract and exact GUI/headless STEP serialization remain open; see findings.

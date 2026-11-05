@@ -1418,3 +1418,35 @@ The exact GUI/headless STEP byte gate remains open. An exploratory use of the sa
 Import exporter showed that headless output still omits GUI styles and changes
 some floating-point direction serialization; this is not accepted as equality.
 No styling or coordinates were stripped to manufacture a passing comparison.
+
+
+### Desk GUI/headless Spreadsheet edit parity — 2026-11-05 UTC
+
+Framework 2a33fa23 extends the common native GUI metadata save path to the desk's
+ManufacturingFinal objects. The prior canonical file opened with finished objects
+hidden; the rebuilt canonical file opens with all 35 final objects visible.
+Independent GUI and FreeCADCmd runs edit actual Spreadsheet cells and export all
+four existing CSV lists. This is programmatic Spreadsheet.set in a native GUI
+process, not simulated human typing. External screenshots and their hashes are
+recorded under desk-gui-edits; no screenshots enter the repository.
+
+Five cases (default, width 1400 mm, grid 3×2, runner, restored) have identical GUI
+and headless CSV bytes, parameters, drawer dimensions and solid counts. Grid
+swaps the default 2×3 layout: drawer dimensions change from 91×133 to 133×91 mm,
+while cell counts and current list quantities remain equal. Geometry-derived cut
+lengths independently equal the CSV sums: 9808/10608/9808/11608/9808 mm. Solids
+are 160 except runner 166. No invalid objects or hidden final objects were found.
+
+Evidence: reference/desk-gui-edits/COMPARE.json, desk-headless-edits/REFERENCE.json,
+desk/GUI_METADATA_REBUILD.json and the four-document gui-state-audit. The rebuild
+preserves prior STEP, eleven-scenario COMPARE and CSV bytes. Prior full fit/refusal
+suites remain historical and were not rerun. Refreshed STEP_CHECK confirms 160
+valid solids with maximum sorted per-solid volume error 1.845e-6 mm³, below 1e-5.
+All 225 mech checks and manifest conformance pass; current provenance hashes were
+checked against the scripts/model and external screenshots.
+
+This closes the desk visibility and tested Spreadsheet edit/list parity gap.
+It does not close exact GUI/headless STEP bytes, native solver rank reporting,
+the literal hidden-inner-bracket choice, or missing manufacturing details.
+The print list has quantities/materials, not a complete dimensional part contract.
+No fabrication or strength acceptance is claimed.
