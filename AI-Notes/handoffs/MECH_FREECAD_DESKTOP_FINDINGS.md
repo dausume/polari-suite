@@ -1770,3 +1770,27 @@ from historical failing probes. DESK_PARAMETERS documents the shared native
 STEP export and static generator-rotation parameters; manually repositioning
 parts is outside its supported spreadsheet-input contract. All 225 mech checks
 and manifest conformance pass after the audit change.
+
+
+## Current comparison and solver-source audit — 2026-11-05
+
+Rebuilding all three six-row matrices through the current named Polari analyses
+reproduces their committed COMPARE.json files byte-for-byte. The handoff audit
+now checks this directly on every run. All rows retain their paired values,
+tolerances and reasons; static-fixture motion/mass and force-driven motion are
+explicit no-counterpart cases. The derived 0.22043232-kg shell remains separate
+from the 2.64-kg loaded aggregate. Fit divergences remain findings, not hidden
+passes or a reason to silently alter the input fixtures.
+
+All 21 files in `motion-grammar/SOURCE.json` were rehashed and copied from the
+original temporary source cache to `~/collab/mech-freecad/pinned-source/`. The
+audit now validates their recorded hashes and sizes. Direct inspection again
+finds lastDoF initialized and set only to component-count times six; native GUI
+source says solver status reporting is unimplemented. The requested native
+solved-rank result remains unavailable, rather than an untested inference from
+solve return zero. This source check is not a rebuild of the pinned binary.
+
+Completion remains unproven: B/C require the unavailable native solved-rank
+report, and E's literal hidden bracket/profile/fastening combination requires
+the D-astra-10/11/12 selection decision. A substitute angle bracket or independent
+rank method cannot close those requirements without revising the contract.
