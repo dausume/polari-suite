@@ -1300,3 +1300,28 @@ reproduces GUI-created motion headlessly. It does not prove physical-desktop
 operation, GUI STEP equivalence, solved-rank availability or the literal bracket
 selection. All 225 checks and manifest conformance pass; source/artifact hashes
 verified. The full handoff remains incomplete.
+
+
+### Native fixture export baseline — 2026-11-05 UTC
+
+Framework cb91badf corrects the recent screenshot-storage mistake: current-tree
+screenshots have been removed from Git and regenerated under the handoff's
+`~/collab/mech-freecad/shots/gui-relay/` and `gui-editor/` paths. References retain
+absolute paths and hashes. GUI probes and independent restoration were rerun;
+kinematic results and failed proxy restoration are unchanged. Older commits
+still contain the inadvertently committed screenshots; history was not rewritten.
+
+Framework 47962a65 then exercises actual Std_Export dialogs for all three fixture
+files, selecting their instance App::Parts and STEP with colors, with Export
+invisible objects disabled. `reference/gui-step/` is explicitly a failing
+baseline, not new canonical STEP geometry. GUI exports contain 0/0/0 solids
+versus headless 11/2/5, with null GUI volumes; raw and timestamp-normalized hashes
+both differ. Screenshots are in `~/collab/mech-freecad/shots/gui-step/`.
+
+The selected parts open hidden. GUI recomputation also exposes 12/4/4 joint
+object errors: redrawJointPlacements is called on an int view-provider proxy.
+This contradicts native GUI readiness, despite valid headless shapes. Source
+FCStd documents were not modified. Native initialization/visibility and joint
+view-provider setup need repair, followed by a new GUI export comparison. The
+225 passing checks and manifest do not cover these GUI failures. Do not claim
+B accepted or substitute exporting construction history for finished parts.
