@@ -582,3 +582,12 @@ headless-regeneration evidence in mathshapes-gui. Pad delta matches Polari at
 2000 mm³; thread geometry matches the prior workbench reference while field
 profile/discretization divergence remains explicit. Raw STEP byte equality is
 not established; tiny pad coordinate serialization differences remain unmodified.
+
+CX-035 acceptance checkpoint: reference/handoff-audit records scoped requirement
+statuses and current artifact/dependency hashes, with the existing 225 checks and
+manifest result. Exact STEP bytes, native solved-rank report and literal hidden
+brackets remain unmet/unavailable. Native GUI work is possible on private Xvfb;
+the physical lock screen is not a current blocker. Prototype limitations are
+recorded without adding a fabrication-certification requirement to the handoff.
+MathShapes aggregate now includes scoped GUI-command/regeneration evidence while
+retaining its field divergence and unmet raw-byte gate.

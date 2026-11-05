@@ -1,7 +1,7 @@
 # CX-035 — FreeCAD desktop findings (in progress)
 
 Task MECH-FREECAD-20261103. Branch `codex/mech-freecad-desktop` in framework and suite.
-Evidence recorded on 2026-11-04 with FreeCAD 1.1.4, revision 20260928,
+Evidence recorded on 2026-11-04–05 with FreeCAD 1.1.4, revision 20260928,
 commit 4fd3bf320d9566a27e60069fc8387448aaa3a094. A–G are not yet accepted.
 
 ## Current acceptance checkpoint
@@ -12,19 +12,21 @@ that the desktop handoff has been accepted.
 
 | Part | Current evidence | Remaining requirement |
 |---|---|---|
-| A — relay | Save/reopen, timing, limits and formula source/runtime evidence recorded | Desktop editor/animation observations and screenshots |
+| A — relay | Native task/editor/playback, save/reopen, frame offset, ignored enabled limits and formula evidence recorded; headless kinematics reproduce | Native Python proxy restoration fails headlessly; limitation recorded, not hidden |
 | B — fixtures | Three native models and STEP; repeatable headless builds; all 515 saved identities resolve and survive reopen | GUI-saved STEP equivalence; specified solved-rank DOF report unavailable in pinned build |
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
 | D — Gridfinity | Required five sizes generated through native GUI commands; saved native proxies regenerate headlessly; geometry/properties match original headless measurements; constants and absent lid generator documented | Strict raw STEP-byte gate remains; generator-style differences remain explicit |
-| E — desk | Parametric model, CUT/PRINT/PANEL/HARDWARE lists; 16 angle-bracket sets, 32 M4 stacks; all five fit cases clear; parameter edits and capture controls | Candidate differs from requested hidden brackets; desktop/cassette mounting, stops, capacity and fabrication verification remain open |
+| E — desk | Parametric model; dimensioned CUT/PRINT/PANEL/HARDWARE lists; GUI/headless edit parity; 14 refusal controls; 16 angle-bracket sets and 32 M4 stacks | Candidate differs from requested hidden brackets. Mounting/process limits remain documented; no new fabrication-certification gate is imposed |
 | F — MathShapes | Native Pad task and Fasteners tap/cut commands verified; GUI saves regenerate headlessly; pad agreement and thread profile/discretization divergence retained | Strict STEP-byte gate remains; field is not silently relabeled ISO-conforming |
 | G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
 
 Current data is under framework `modules/mech/custom/reference/`: `comparison`,
 `fixture-identity`, `threaded-bracket-negative`, `gridfinity`, `desk`, and
 `mathshapes`. The audited primary REFERENCE file hashes all match their artifacts.
-Neither A–C nor A–G is declared complete. Desktop access remains at the lock
-screen; solver-report and hardware decisions are D-astra-9/10/11 below.
+Neither A–C nor A–G is declared complete. The physical desktop remains locked,
+but native GUI work now runs on a private Xvfb display. That lock is not a current
+work blocker. STEP reproducibility, solver-report and hardware decisions are
+D-astra-3/9/10/11 below.
 
 ## A. Relay verification
 
@@ -1562,3 +1564,28 @@ verified. No incomplete-attempt reference supplies acceptance evidence.
 All 225 mech checks and manifest conformance pass. This closes missing native
 counterpart GUI observations, not the global exact-byte, solved-rank or literal
 hardware gates. Full A–G remains incomplete.
+
+
+### Current requirement/evidence checkpoint — 2026-11-05 UTC
+
+`custom/freecad/handoff_audit.py` records 27 scoped requirement items under
+`reference/handoff-audit/REFERENCE.json`, with hashes of 60 indexed artifacts,
+all current comparison-matrix dependencies, source documents and test logs.
+All 225 mech checks and manifest conformance pass. This is an integrity/scope
+checkpoint, not a substitute for executing geometry tests. Each entry distinguishes
+verified observations, recorded results, explained divergence and unmet gates.
+
+The current top table now reflects native relay editor/playback observations;
+the physical screen lock is no longer listed as a GUI-work blocker. The MathShapes
+aggregate now validates the new GUI/headless artifacts and external screenshots,
+then publishes scoped command/regeneration observations instead of its stale
+ambiguous gui_verified=false flag. The raw-step-byte gate stays false. The
+rectangular field comparison remains divergent with its recorded explanation.
+
+Hard outstanding requirements remain the specified native solved-rank report,
+exact GUI/headless STEP bytes, and the literal hidden-bracket design instead of
+the angle-bracket candidate. Fit/mass divergences are recorded comparisons with
+scope and reasons; prototype mounting/process/strength limitations do not become
+new fabrication-certification gates invented by this audit. Existing decisions
+D-astra-3/9/10/11 carry the relevant recommendations. A–G is not marked complete,
+and no requirement is waived by matching geometry, test counts or artifact hashes.
