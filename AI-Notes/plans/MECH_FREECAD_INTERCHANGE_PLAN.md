@@ -308,6 +308,79 @@ support and measured execution adapters. Geometry and solver providers are
 replaceable named engines; SolveSpace is the approved additional constraint/DOF
 candidate, not a substitute for contact, strength or tool-path verification.
 
+### 3.4.2 Reuse contract: Mech terminology over shared math and no-code
+
+**User ruling, 2026-11-05:** minimize new code and reuse existing terminology,
+interfaces, math objects, matrix equations and no-code execution. Mechanical
+specializations must be clearly `Mech*`. The candidate rows in §3.4.1 describe
+required semantics, not authorization to duplicate existing framework objects.
+Create a new row class only for persistent mechanical relationships or metadata
+that cannot be expressed cleanly by a named existing definition and its bindings.
+
+Current implementation seams inspected in the framework:
+
+| Mechanical meaning / visible term | Reuse and ownership |
+|---|---|
+| `MechAssemblyMethod` / `MechAssemblyTopology` | A thin mechanical definition or view binding existing RoutingDefinition/RoutingOperation and SolutionDefinition graphs. Use `polariNoCode.graph_builder`; dependencies and state transitions execute through the existing SolutionExecutionEngine, including SolutionInvocation. No new workflow language, scheduler or interpreter. |
+| `MechAssemblyOperation` | Mechanical binding to a RoutingOperation and reusable no-code solution. Reference actual MechPartInstance, MechFeature, MechJoint and InterfaceDefinition identities. No second copy of the physical joint or independent operation state machine. |
+| `MechPhysicsModel` | Mechanical model/binding name referencing EquationDefinition, MatrixDefinition and MatrixEquationDefinition. Store validity domain, units, reference frames, material/property bindings, assumptions and evidence; do not create MechEquationDefinition or MechMatrixDefinition clones. |
+| `MechToolDefinition` / mechanical collision geometry | Bind tool capability/drive/attachment semantics to existing MathShapeDefinition geometry and generator parameters; reuse ShapeAnchor/AnchoredOffset and shape equation references where applicable. A tool is a mechanical role applied to shared geometry, not a second geometry engine. |
+| `MechToleranceRequirement` | Mechanical requirement binding to a named outcome/equation, directions or frame, admissible bounds, load/environment cases, uncertainty method and provenance. Distinguish manufacturing variation, clearance/play, compliant deflection and solver residual tolerance. Reuse shared equation/comparison execution; no arbitrary universal tolerance. |
+| `MechMaterialRequirement` | Bind required property ranges and conditions to MechMaterialOption, MechMaterialPreference and composition role/property predicates. Reuse material identities and source basis. Record temperature, direction, rate and uncertainty where required by the physical model. |
+| `MechAssemblyState` / `MechAssemblyRun` | Thin mechanical state/provenance bindings over existing run/event/simulation infrastructure; avoid parallel execution journals. Distinguish planned, simulated and measured state. |
+| Mechanical knob-to-outcome relationships | Reuse composition DesignMatrixDefinition to describe coupling and the equation providing it. This is a dependency/design matrix, distinct from a numerical MatrixDefinition. |
+
+Concrete mathematical and execution interfaces already present:
+
+- `polariApiServer/equationDefinition.py` and
+  `polariNoCode/equation_executor.py`: saved scalar/calculus definitions.
+- `matrices/matrix_definition.py`, `matrix_equation_definition.py`, and
+  `matrix_equation_executor.py`: composable named matrices/equations, including
+  multiplication, transpose and linear solve. LaTeX is display, not execution;
+  operation definitions and operand bindings are authoritative.
+- `SolutionExecutionEngine`: CalculusOperation and MatrixEquationOperation execute
+  saved equations; AnalysisCall and SolutionInvocation compose existing analyses
+  and solutions. `mech_analysis_seed.py` already uses the generic graph pattern.
+- `mathshapes/custom/shape_equations.py`: primitive/CSG implicit fields reuse
+  MatrixDefinition and MatrixEquationDefinition; unsupported imported geometry
+  explicitly lacks equation form. Do not fabricate a field for it.
+
+Prefer equation rows for coordinate transforms, aligned-axis residuals,
+dimensional chains, clearance margins, supported compliance models and
+material-property inequalities. For example, a supported linear model can use
+`K u = f`, with supports/boundary conditions and validity assumptions supplied
+by the Mech binding. Reuse the existing solve operation; a singular matrix is
+not silently inverted. A local tolerance model can use `delta_y = J delta_x`;
+worst-case bounds and covariance propagation are distinct methods, and covariance
+requires explicit correlations. Do not infer a global clearance guarantee from
+a local linearization or sampled implicit-field values.
+
+Forward checks bind geometry/material/tolerance inputs and evaluate outcomes.
+Inverse requirements bind allowable outcomes/load cases and solve or search for
+admissible inputs through existing equation/optimization capabilities where
+available. Do not assume an existing matrix linear solve implements arbitrary
+nonlinear inequality optimization, continuous collision detection, contact,
+friction or geometric constraint solving. Audit available providers first; add
+only a narrowly scoped shared operator or named AnalysisDefinition adapter for
+a demonstrated missing capability. SolveSpace is one such constraint provider,
+not an alternative platform for all mechanical physics.
+
+Mechanical row/analysis/solution identities use `Mech*` classes where needed and
+`mech-*` names/tags for shared definitions (e.g. `mech-tool-access-margin`). Human
+labels identify the mechanical domain; underlying generic classes keep their
+existing names. The visual topology, equation/property panels and AI invocations
+resolve the same definitions, parameters, units and run results. New presentation
+should compose existing graph/geometry/equation viewers rather than reimplement
+execution inside a button. Unknown inputs and model limits remain visible.
+
+Acceptance for reuse: trace one Mech operation from role/feature bindings through
+its no-code graph, saved matrix/scalar equations, geometry/provider call and run
+evidence; prove the human and AI entry points use the same bindings/results.
+Test a changed tool, frame, tolerance or material binding through that same graph.
+Inventory every added callable and justify why a shared object/operator could
+not express it. This is a design contract, not a claim that these new bindings,
+inverse analyses or visualization integrations are already implemented.
+
 ### 3.5 Loads, motion, runs (the SPICE analogue)
 
 ```
