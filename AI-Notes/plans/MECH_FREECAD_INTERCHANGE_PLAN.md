@@ -568,3 +568,10 @@ reporting precision and mixed-size row refusal. GUI/headless edit CSV parity and
 14 refusal controls pass; full rebuild preserves non-print comparison fields and
 STEP geometry. See desk-dimensional-gui and PRINT_DIMENSIONS_REBUILD.json. Physical
 mounting, hidden brackets and manufacturing-process acceptance remain unresolved.
+
+CX-035 Gridfinity GUI evidence (framework 1c8aff7d): native workbench commands
+now generate all five required sizes; saved application proxies are forced to
+regenerate independently in FreeCADCmd. Geometry and compared properties exactly
+match existing headless references. Raw STEP differs; timestamp-only normalized
+content matches. See gridfinity-gui/REFERENCE.json and COMPARE.json. This adds
+GUI evidence without waiving the global byte-equality requirement.

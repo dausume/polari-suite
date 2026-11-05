@@ -15,7 +15,7 @@ that the desktop handoff has been accepted.
 | A — relay | Save/reopen, timing, limits and formula source/runtime evidence recorded | Desktop editor/animation observations and screenshots |
 | B — fixtures | Three native models and STEP; repeatable headless builds; all 515 saved identities resolve and survive reopen | GUI-saved STEP equivalence; specified solved-rank DOF report unavailable in pinned build |
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
-| D — Gridfinity | Three bin sizes/two plates measured; every requested constant compared; 3×2 plate dimensions reported; pinned WB has no lid generator | GUI acceptance; generator-style differences remain explicit |
+| D — Gridfinity | Required five sizes generated through native GUI commands; saved native proxies regenerate headlessly; geometry/properties match original headless measurements; constants and absent lid generator documented | Strict raw STEP-byte gate remains; generator-style differences remain explicit |
 | E — desk | Parametric model, CUT/PRINT/PANEL/HARDWARE lists; 16 angle-bracket sets, 32 M4 stacks; all five fit cases clear; parameter edits and capture controls | Candidate differs from requested hidden brackets; desktop/cassette mounting, stops, capacity and fabrication verification remain open |
 | F — MathShapes | Required two-probe report; pad agreement, actual threaded WB comparison and field discretization/profile divergence explained | GUI acceptance; field is not silently relabeled ISO-conforming |
 | G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
@@ -1500,3 +1500,27 @@ whitespace verification passes with Git's cr-at-eol setting.
 
 This improves the E manufacturing contract without claiming resolved hidden
 brackets, physical fastening, print-process validation or exact STEP byte equality.
+
+
+### Native Gridfinity generation and regeneration — 2026-11-05 UTC
+
+Framework 1c8aff7d adds gridfinity_gui_probe.py and gridfinity_gui_compare.py with
+reference/gridfinity-gui. Pinned workbench native CreateSimpleStorageBin and
+CreateBaseplate commands generate bins 1×1×3, 2×2×6, 3×2×6 and plates 2×2, 3×2.
+Size properties are assigned programmatically in the GUI; no keyboard interaction
+is claimed. All five native ViewProviderGridfinity objects are visible and saved.
+External screenshots show the native workbench; 3×2 bin/plate images were inspected.
+
+A fresh FreeCADCmd process opens each GUI save, touches its object, and recomputes
+through the saved native application proxy. GUI creation and headless regeneration
+both exactly match existing independent gridfinity_workbench.py baseline volumes,
+bounds and compared properties: zero measured deltas, one valid solid each, no
+invalid objects. Each STEP reimport is valid and within 1e-5 mm³ of native volume.
+GUI/headless STEP strings match after timestamp-only normalization, but raw files
+differ in all five cases. No coordinate or style stripping is applied.
+
+This resolves the missing native generation/regeneration evidence for D's five
+required sizes; it does not waive the global raw-byte gate or overwrite prior
+catalogue/workbench differences and absent lid-generator evidence. Full A–G is
+still incomplete. All 225 mech checks and manifest conformance pass. Models,
+STEP pairs, references and comparisons are hashed; screenshots remain external.
