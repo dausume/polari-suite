@@ -1589,3 +1589,31 @@ scope and reasons; prototype mounting/process/strength limitations do not become
 new fabrication-certification gates invented by this audit. Existing decisions
 D-astra-3/9/10/11 carry the relevant recommendations. A–G is not marked complete,
 and no requirement is waived by matching geometry, test counts or artifact hashes.
+
+
+### Native rotation save/restore isolation — 2026-11-05 UTC
+
+`rotation_roundtrip_probe.py` runs 18 fresh FreeCADCmd processes: six native
+10×3×20-mm boxes, each built, reopened, and reopened with explicit native
+regeneration. The direct OCCT writer sets its header before writing; no STEP
+output is rewritten. Raw STEP is unchanged after restore at 0°, 45° and 135°,
+but changes at 90°, 180° and 270°. Touching and recomputing the box restores the
+original raw STEP hash at all six angles. Object placement quaternions survive;
+the stored shape representation introduces the tiny coordinate/direction drift.
+Every STEP reimports as one valid solid of 600 mm³ within 1e-8 mm³.
+`reference/rotation-roundtrip/REFERENCE.json` records the measurements and hashes.
+
+A separate full-fixture experiment used symbolic `sin(angle deg)` / `cos(angle
+ deg)` placement expressions to avoid expression serialization truncating
+Python-generated literals. Reopening GUI saves still changed mfx-1/mfx-3 STEP;
+explicitly touching all shape-bearing objects and recomputing made all three
+fixture exports byte-equal to their GUI exports through the same direct writer.
+`FIXTURE_EXPERIMENT.json` indexes the external inputs, patch, scripts and outputs.
+The symbolic edits are retained as an experimental patch, not promoted to the
+canonical builders until their reference/dependency graph is regenerated.
+
+This is a concrete path toward the byte gate, not its completion: the direct
+writer is geometry-only and does not prove native colored assembly-export
+parity. Canonical builders and all required GUI/headless outputs still require
+integration and verification. Existing solved-rank and literal hardware gaps
+remain. All 225 mech checks and manifest conformance pass for this increment.
