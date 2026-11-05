@@ -1268,3 +1268,35 @@ hashes were verified. The prior blanket GUI blocker is narrowed by this actual
 rendered evidence; fixture GUI STEP export, animated playback and editor checks
 remain open. Solved-rank and literal hidden-bracket decisions remain unresolved.
 No overall acceptance or completion is claimed.
+
+
+### Native editor, playback and independent restore — 2026-11-05 UTC
+
+Framework 26f16bd8 extends the isolated native GUI evidence. The Add Motion
+button opens the actual editor; entering `100*time`, Help and OK creates the
+Motion. The rendered help documents linear, quadratic, harmonic, exponential,
+smooth-step, square-impulse and ramp-top-impulse examples; labels/tooltips are
+retained alongside the screenshot in `reference/gui-editor/`. Runtime grammar
+limits remain as measured previously; help examples alone do not prove support.
+
+Native Play Forward emits observed frame changes and Stop halts the timer.
+Observed positions match (frame−1)×10 mm to less than 1e-9 mm. Both the initial
+native task-panel file and editor-created file were then opened by FreeCADCmd
+with GuiUp=0, without proxy replacement or document writes. Each generates 32
+frames and exactly reproduces its recorded GUI positions (maximum error 0 mm).
+See `reference/gui-relay-restore/` and `gui-editor-restore/`.
+
+The headless restoration is nevertheless degraded: importing the native
+CommandCreateSimulation module raises NameError for QtCore in the task-panel
+class definition, leaving both Simulation and Motion proxies None. Persisted
+properties still drive the C++ solver. Kinematics passes and proxy restoration
+fails are separate verdicts; process exit 0 is not treated as full restoration.
+This is a concrete ingest/coverage gap, not a reason to replace the saved objects
+silently. Proposed field for plan §3.6: retained object proxy-restoration status
+and import diagnostics alongside geometry/kinematic coverage.
+
+This resolves the outstanding editor/playback observations and independently
+reproduces GUI-created motion headlessly. It does not prove physical-desktop
+operation, GUI STEP equivalence, solved-rank availability or the literal bracket
+selection. All 225 checks and manifest conformance pass; source/artifact hashes
+verified. The full handoff remains incomplete.
