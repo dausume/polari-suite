@@ -1325,3 +1325,33 @@ FCStd documents were not modified. Native initialization/visibility and joint
 view-provider setup need repair, followed by a new GUI export comparison. The
 225 passing checks and manifest do not cover these GUI failures. Do not claim
 B accepted or substitute exporting construction history for finished parts.
+
+
+### Native GUI initialization persists — 2026-11-05 UTC
+
+Framework 286b7e34 adds `native_gui.prepare(doc)`: native JointObject view
+providers are attached before being published as Proxy; finished-part visibility
+is derived from the feature graph, with ambiguous terminal solids refused. No
+geometry, joint references or custom saved proxy types are substituted. Native
+GUI-finished files and exports are in `reference/gui-step-prepared/`.
+
+A separate GUI process and fresh config reopened those saved files with no repair
+helper and exported them through the same native dialog. All three retain their
+native view providers and finished visibility, with zero invalid joint objects.
+STEP exports now contain 11/2/5 solids with aggregate volume relative error below
+2e-14. Screenshots remain external under shots/gui-step-prepared and
+shots/gui-step-reopened. The explicit GUI finishing stage is not yet integrated
+into the canonical headless fixture generation pipeline; those originals remain
+unchanged. See the saved copies rather than claiming the originals repaired.
+
+Independent FreeCADCmd checks expose another failure in BOTH original headless
+and GUI exports: mfx-1 solids 7–10, the four screws, fail `isValid()` and `check()`
+reports Self-intersecting wire / Unorientable shape. Native builder validity and
+aggregate volume checks had missed this STEP serialization/import defect.
+mfx-2 and mfx-3 exported solids are valid. Evidence is in gui-step-validity.
+
+Raw and timestamp-normalized GUI/headless STEP bytes still differ. Therefore B
+is not accepted: remaining work includes screw STEP validity, common export
+serialization, and generation-pipeline integration, in addition to the previously
+recorded solved-rank limitation. All 225 checks and manifest conformance pass;
+these passing checks do not erase the explicit STEP failures.
