@@ -575,3 +575,10 @@ regenerate independently in FreeCADCmd. Geometry and compared properties exactly
 match existing headless references. Raw STEP differs; timestamp-only normalized
 content matches. See gridfinity-gui/REFERENCE.json and COMPARE.json. This adds
 GUI evidence without waiving the global byte-equality requirement.
+
+CX-035 MathShapes GUI evidence (framework 953f885e): native Pad task input and
+Fasteners tap/cut commands now have saved-model, external screenshot and forced
+headless-regeneration evidence in mathshapes-gui. Pad delta matches Polari at
+2000 mm³; thread geometry matches the prior workbench reference while field
+profile/discretization divergence remains explicit. Raw STEP byte equality is
+not established; tiny pad coordinate serialization differences remain unmodified.

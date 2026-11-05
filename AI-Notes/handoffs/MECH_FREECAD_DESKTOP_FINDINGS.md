@@ -17,7 +17,7 @@ that the desktop handoff has been accepted.
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
 | D — Gridfinity | Required five sizes generated through native GUI commands; saved native proxies regenerate headlessly; geometry/properties match original headless measurements; constants and absent lid generator documented | Strict raw STEP-byte gate remains; generator-style differences remain explicit |
 | E — desk | Parametric model, CUT/PRINT/PANEL/HARDWARE lists; 16 angle-bracket sets, 32 M4 stacks; all five fit cases clear; parameter edits and capture controls | Candidate differs from requested hidden brackets; desktop/cassette mounting, stops, capacity and fabrication verification remain open |
-| F — MathShapes | Required two-probe report; pad agreement, actual threaded WB comparison and field discretization/profile divergence explained | GUI acceptance; field is not silently relabeled ISO-conforming |
+| F — MathShapes | Native Pad task and Fasteners tap/cut commands verified; GUI saves regenerate headlessly; pad agreement and thread profile/discretization divergence retained | Strict STEP-byte gate remains; field is not silently relabeled ISO-conforming |
 | G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
 
 Current data is under framework `modules/mech/custom/reference/`: `comparison`,
@@ -1524,3 +1524,41 @@ required sizes; it does not waive the global raw-byte gate or overwrite prior
 catalogue/workbench differences and absent lid-generator evidence. Full A–G is
 still incomplete. All 225 mech checks and manifest conformance pass. Models,
 STEP pairs, references and comparisons are hashed; screenshots remain external.
+
+
+### Native MathShapes counterpart GUI evidence — 2026-11-05 UTC
+
+Framework 953f885e adds mathshapes_gui_probe.py and mathshapes_gui_compare.py,
+with reference/mathshapes-gui. The existing constrained pad sketch/cylinder is
+opened, its old final pad removed, and native PartDesign_Pad invoked. Qt keyboard
+events enter 5 mm in the task-panel length field and click OK; the captured field
+reads 5.00 mm. The accepted feature is reconnected to the existing Spreadsheet
+expression and retains Polari row/anchor metadata. Sketch/cylinder construction
+itself is not claimed as interactive. The new pad delta is exactly 2000 mm³,
+matching Polari; total volume differs from the prior analytic result by 1.82e-12.
+
+Native FSScrewTap creates the M5 modeled 40-mm cutter. Its settings and minor bore
+are assigned programmatically, followed by native Part_Cut. Groove volume is
+107.90398071218 mm³, identical to the prior workbench reference. Direct section
+measurement gives minor diameter 4.1339729464 mm; measured pitch intervals range
+0.7999988181–0.7999988361 mm. Major diameter and pitch observations also match the
+prior reference. The rectangular Polari field's three sampled removed-volume
+comparisons remain divergent with the same documented profile/discretization
+reasons; no field or catalogue values were changed to manufacture agreement.
+
+A fresh FreeCADCmd process opens both GUI saves, touches shape-bearing objects,
+and recomputes native features/proxies. Both regenerated volumes match original
+references; the pad delta and thread diameter/pitch checks pass. Models are valid
+single solids and STEP volume round trips pass the existing 0.1% check. Raw STEP
+pairs differ. Thread timestamp-normalized content matches; pad retains tiny
+Cartesian-point differences, preserved verbatim. OCCT trailing whitespace is also
+retained in raw artifacts; source/JSON/docs whitespace checks pass separately.
+
+Final external screenshots show the full thread and the native Pad preview with
+5 mm entered; camera transitions are allowed to settle before capture. One final
+headless attempt ended with signal 143 and no fresh reference; after confirming
+that process was gone, a fresh-config retry completed and all current hashes were
+verified. No incomplete-attempt reference supplies acceptance evidence.
+All 225 mech checks and manifest conformance pass. This closes missing native
+counterpart GUI observations, not the global exact-byte, solved-rank or literal
+hardware gates. Full A–G remains incomplete.
