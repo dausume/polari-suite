@@ -1751,3 +1751,22 @@ not relabeled as a measurement of the new canonical build.
 Required fixture, Gridfinity, MathShapes counterpart and desk STEP byte gates
 now pass. Literal hidden-bracket/profile compatibility and native solved-rank
 reporting remain unresolved; this increment does not claim A–G acceptance.
+
+
+## Saved fixture structure checkpoint — 2026-11-05
+
+The handoff audit now reads each current canonical FCStd Document.xml directly.
+It records one parameter Spreadsheet per fixture: 60/21/57 aliases and
+100/46/56 objects with native expression records for mfx-1/2/3 respectively.
+All twelve input joint rows have exactly one native joint with the expected
+instance pair and Fixed/Slider type; mfx-1 additionally has eight fastening
+constraints tied to those rows. The drawer slider saves enabled 0/250-mm limits.
+`handoff-audit/REFERENCE.json` includes the actual aliases, expressions, mappings,
+limits and current model hashes. This verifies saved structure, not connector
+geometry, complete parameter sensitivity or the unavailable solved-rank report.
+
+The main plan's section 2 and mxc-3 row now distinguish current raw STEP parity
+from historical failing probes. DESK_PARAMETERS documents the shared native
+STEP export and static generator-rotation parameters; manually repositioning
+parts is outside its supported spreadsheet-input contract. All 225 mech checks
+and manifest conformance pass after the audit change.
