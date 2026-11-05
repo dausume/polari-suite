@@ -561,3 +561,10 @@ default, width, grid, runner and restored cases; physical profile-length sums ma
 cut lists (desk-gui-edits/COMPARE.json). This is not human keyboard testing or
 fabrication acceptance. The hidden-bracket decision, complete manufacturing
 contract and exact GUI/headless STEP serialization remain open; see findings.
+
+CX-035 print-list update (framework 2880211e): desk exports now include measured
+per-solid model-axis dimensions, volume and source object, with explicit 1e-6
+reporting precision and mixed-size row refusal. GUI/headless edit CSV parity and
+14 refusal controls pass; full rebuild preserves non-print comparison fields and
+STEP geometry. See desk-dimensional-gui and PRINT_DIMENSIONS_REBUILD.json. Physical
+mounting, hidden brackets and manufacturing-process acceptance remain unresolved.

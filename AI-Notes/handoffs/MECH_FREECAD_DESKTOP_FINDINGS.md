@@ -1448,7 +1448,7 @@ checked against the scripts/model and external screenshots.
 This closes the desk visibility and tested Spreadsheet edit/list parity gap.
 It does not close exact GUI/headless STEP bytes, native solver rank reporting,
 the literal hidden-inner-bracket choice, or missing manufacturing details.
-The print list has quantities/materials, not a complete dimensional part contract.
+At that increment the print list had quantities/materials only; the dimensioned-export increment below addresses that limitation.
 No fabrication or strength acceptance is claimed.
 
 
@@ -1469,3 +1469,34 @@ from builder exports (observed tiny coordinate values and exporter-generated
 product names); no coordinate/style/identity normalization was applied to force
 agreement. Raw files are retained. The strict byte gate remains open.
 All 225 mech checks and manifest conformance pass for this increment.
+
+
+### Geometry-derived print specifications — 2026-11-05 UTC
+
+Framework 2880211e adds per-solid model-axis X/Y/Z dimensions, volume and source
+object name to PRINT_LIST.csv. This fixes a real omission: a 2×3 → 3×2 grid edit
+previously left the print CSV unchanged despite different plates/fronts. The plate
+now changes 84×126×4.75 → 126×84×4.75 mm and front width 116.4 → 158.4 mm.
+Measurements are reported to 1e-6 mm and 1e-6 mm³; geometry is unchanged. Full
+floating precision initially failed default-restoration CSV equality because of
+sub-tolerance recomputation noise, motivating this explicit reporting precision.
+
+Every solid grouped under one print row must agree in dimensions and volume to
+1e-6; mixed-size rows are refused before any CSV is replaced. All 14 refusal
+controls pass, including a compound of differently sized boxes with a correct
+quantity of two. Existing CSV hashes remain unchanged on refusal. Quantity zero
+still identifies an unselected candidate, and UHMWPE process remains unresolved.
+
+Independent GUI/FreeCADCmd five-case exports match all four CSVs byte-for-byte,
+including restored defaults. Evidence: desk-dimensional-gui (including archived
+input.FCStd and VALIDATION.json), desk-dimensional-headless. Screenshots remain
+external and hashed. The full canonical builder rerun changes only print fields
+in numerical scenario comparisons; all non-print fields, STEP, cut/panel/hardware
+CSV bytes match the preceding build. Refreshed STEP_CHECK and four-document GUI
+archive audit pass. PRINT_DIMENSIONS_REBUILD.json distinguishes this new model
+from prior-model GUI/refusal evidence; historical references are not relabeled.
+All 225 mech checks and manifest conform pass. CSV uses Python csv's CRLF format;
+whitespace verification passes with Git's cr-at-eol setting.
+
+This improves the E manufacturing contract without claiming resolved hidden
+brackets, physical fastening, print-process validation or exact STEP byte equality.
