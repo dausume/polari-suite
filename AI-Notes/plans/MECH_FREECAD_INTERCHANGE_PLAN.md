@@ -611,3 +611,11 @@ The combined seven-part workbench export also matches. Canonical references and
 fixture comparison dependencies are refreshed; constant/style/lid findings stay
 unchanged. Global byte work now remains for desk and MathShapes, in addition to
 the separate native solved-rank and literal hidden-hardware gaps.
+
+
+CX-035 MathShapes byte verification: fresh pad and metric-thread counterparts,
+native GUI command exports and regenerated GUI saves now have identical raw
+STEP hashes through the shared native writer. Canonical and aggregate evidence
+is refreshed; rectangular-field/profile and discretization divergence remains
+explicit. Desk is the remaining global STEP workflow conversion. Separate native
+solved-rank and literal hidden-bracket requirements remain unresolved.

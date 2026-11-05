@@ -17,7 +17,7 @@ that the desktop handoff has been accepted.
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
 | D — Gridfinity | Five sizes match fresh headless builds, native GUI generation and regenerated GUI saves in properties, geometry and raw STEP bytes; combined seven-part STEP also matches | Constants/style differences and absent lid generator are documented; no remaining STEP-byte gap for these outputs |
 | E — desk | Parametric model; dimensioned CUT/PRINT/PANEL/HARDWARE lists; GUI/headless edit parity; 14 refusal controls; 16 angle-bracket sets and 32 M4 stacks | Candidate differs from requested hidden brackets. Mounting/process limits remain documented; no new fabrication-certification gate is imposed |
-| F — MathShapes | Native Pad task and Fasteners tap/cut commands verified; GUI saves regenerate headlessly; pad agreement and thread profile/discretization divergence retained | Strict STEP-byte gate remains; field is not silently relabeled ISO-conforming |
+| F — MathShapes | Native Pad task and Fasteners tap/cut commands verified; fresh builds, GUI exports and regenerated GUI saves match raw STEP bytes; pad agreement retained | Thread profile/discretization divergence remains explained; field is not silently relabeled ISO-conforming |
 | G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
 
 Current data is under framework `modules/mech/custom/reference/`: `comparison`,
@@ -1693,3 +1693,28 @@ The six-row fixture matrices were regenerated against the current Gridfinity
 comparison hash. The handoff audit verifies individual fresh-part files and raw
 GUI/headless STEP hashes. Gridfinity joins the three fixtures as raw-byte verified;
 desk and MathShapes remain to be converted and checked. Full A–G is not complete.
+
+
+### MathShapes counterpart STEP bytes verified — 2026-11-05 UTC
+
+Fresh `mathshapes_pad.py` and `mathshapes_iso_thread.py` builds now use the shared
+native STEP writer after feature regeneration. The pad input was re-exported
+through the named Polari analyses. Native GUI work repeats the 5-mm Pad task
+input/OK and the Fasteners tap plus Part Cut commands. Both GUI STEP files equal
+the independent fresh-build outputs exactly, and forced headless regeneration of
+the GUI saves produces the same raw bytes. No output-text normalization is used.
+New pad and full thread screenshots were inspected and remain outside the repo.
+
+Canonical pad/metric-thread and GUI references are refreshed. The aggregate now
+checks fresh-reference hashes and actual STEP hashes across all three paths;
+`gui_evidence.raw_step_byte_gate_passed` is true. The former timestamp-normalized
+pad REPRODUCTION record is explicitly historical and points to its archived
+inputs and the current comparison. Pad volumes/edit checks and thread pitch,
+diameters, groove volume and field-comparison verdicts are preserved. Tiny native
+restore/reimport numerical changes remain within the existing tolerances.
+
+The rectangular field's 2% comparison still diverges with the named profile and
+sampling reasons; matching native counterpart STEP bytes does not change that
+scientific comparison. Desk is now the remaining global STEP workflow conversion.
+Native solved-rank and literal hidden-bracket requirements remain unresolved;
+A–G is not declared complete.
