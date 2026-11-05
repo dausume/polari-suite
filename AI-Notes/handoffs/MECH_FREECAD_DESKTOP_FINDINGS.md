@@ -1389,3 +1389,32 @@ scripts flatten finished shapes through Part.export. That serialization gate,
 native GUI finishing integration, solved-rank reporting and the literal hardware
 decision remain open. Historical failure directories are retained explicitly;
 they describe prior artifacts, not the repaired current mfx-1 export.
+
+
+### Headless builders now emit native GUI state — 2026-11-05 UTC
+
+Framework af83de9d integrates the GUI-state fix into mfx1/2/3 rather than requiring
+an interactive repair pass. Their common save path adds native GuiDocument.xml
+visibility, native JointObject view-provider encodings and a bounds-derived camera
+while FreeCADCmd remains GuiUp=0. The schema and null proxy-state encoding come
+from pinned 1.1.4 GUI-produced documents. No geometry or custom saved Python proxy
+class is substituted. Existing GUI metadata is refused rather than overwritten.
+
+The archive audit preserves every pre-existing ZIP member byte-for-byte and checks
+that a repeated metadata write refuses and preserves the whole archive hash.
+Current canonical fixtures were rebuilt on fresh profiles. STEP and COMPARE bytes
+remain equal to the preceding headless builds. A separate fresh GUI process opened
+these exact canonical files without calling any repair helper: all three export
+valid 11/2/5-solid STEP models, no invalid joint objects and no GUI metadata read
+errors. Evidence is in gui-state-audit and gui-integrated-build; screenshots remain
+external. This resolves the canonical GUI-initialization integration gap.
+
+Model hashes changed because GUI metadata is now embedded. The derived-shell
+provenance test correctly failed until its reference pin and probe input were
+refreshed; no mass, density or geometry changed. Identity, drawer-fit and shell
+measurements, comparison dependencies, all 225 checks and manifest now pass.
+
+The exact GUI/headless STEP byte gate remains open. An exploratory use of the same
+Import exporter showed that headless output still omits GUI styles and changes
+some floating-point direction serialization; this is not accepted as equality.
+No styling or coordinates were stripped to manufacture a passing comparison.
