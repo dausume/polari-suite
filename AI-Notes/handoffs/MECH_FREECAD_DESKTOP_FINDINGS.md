@@ -1617,3 +1617,32 @@ writer is geometry-only and does not prove native colored assembly-export
 parity. Canonical builders and all required GUI/headless outputs still require
 integration and verification. Existing solved-rank and literal hardware gaps
 remain. All 225 mech checks and manifest conformance pass for this increment.
+
+
+### Shared native STEP exporter integrated into fixture builders — 2026-11-05 UTC
+
+The three fixture builders now call `native_step.export_shapes` after explicit
+native feature regeneration. Their profile placement expressions retain symbolic
+trigonometry; mfx-3 can take `CX035_MFX2_MODEL` to consume the fresh mfx-2 baseplate
+instead of silently reusing a previous reference. The exporter sets AP214/mm,
+fixed header metadata and stable Polari product identities in OCCT before writing.
+It no longer rewrites exported STEP text. Explicit product IDs also remove OCCT's
+process-wide product counter, which otherwise changes repeated GUI exports.
+
+Fresh builds under `~/collab/mech-freecad/canonical-step/` are checked by
+`fixture_step_probe.py` in native GUI and on headless reopening of GUI saves.
+Each path exports twice in one process and requires exact raw hash equality with
+the builder. All three fixtures pass; mfx-3 uses the freshly built baseplate.
+Native per-part reported volumes are unchanged from the previous references.
+Five negative exporter cases preserve the existing file; repeat export bytes and
+writer settings restoration are verified. Reimport validation requires one valid
+solid per product and per-solid volume error no greater than 0.1%.
+
+`reference/canonical-step-build/REFERENCE.json` indexes the candidate build and
+GUI/headless evidence. Existing mfx reference folders remain historical outputs
+until their fit, motion, mass, identity and comparison dependencies are regenerated
+and promoted together. This increment implements the measured export path; it
+does not silently relabel old references as its outputs. Colors/assembly hierarchy
+are outside this geometry-only STEP contract, not an additional invented handoff
+gate. The requested raw-hash criterion is measured for these candidate outputs;
+full A–G completion and canonical-reference promotion remain outstanding.
