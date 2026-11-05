@@ -1355,3 +1355,37 @@ is not accepted: remaining work includes screw STEP validity, common export
 serialization, and generation-pipeline integration, in addition to the previously
 recorded solved-rank limitation. All 225 checks and manifest conformance pass;
 these passing checks do not erase the explicit STEP failures.
+
+
+### Screw STEP geometry repaired — 2026-11-05 UTC
+
+Framework a9baa0f9 isolates the failure to the rounded head torus. Local/world
+placement, refinement, writer precisions and Shape.fix tolerances did not repair
+the old export. Native screw volume was 257.818689100494 mm³, but STEP reimport
+was invalid and measured 241.743999540297 mm³: aggregate fixture volume had hidden
+a 16.07468956 mm³ loss per screw. `reference/screw-step/` retains the controls.
+
+Changing the torus meridian from -180..0 to -90..90 degrees preserves the native
+exterior exactly by Boolean symmetric-difference volume (0 mm³) and preserves
+native volume. Imported STEP is valid with 5.30325e-8 mm³ volume difference.
+A different valid alternative, 0..180 degrees, changed the exterior by 2.58170
+mm³ and was rejected. Catalogue dimensions/rows did not change.
+
+The analytic screw helper now uses the equivalent outer meridian. mfx1.py also
+requires valid STEP solids and per-part relative volume error below 0.1%, so an
+aggregate-only comparison cannot hide this failure again. Two clean-profile
+canonical builds yield identical normalized STEP/COMPARE bytes. All 11 STEP
+solids validate; maximum per-part relative volume error is 2.05697e-10.
+
+Actual native GUI exports after preparation (`reference/gui-step-fixed/`) now
+validate for all three fixtures with 11/2/5 solids and aggregate relative volume
+error below 2e-14 versus current headless files. Canonical identity audit, screw
+reproduction, extrusion/WB evidence dependencies and six-row matrices were
+refreshed. All 225 checks and manifest conformance pass; artifact hashes verified.
+
+Exact GUI/headless STEP hashes still differ, including after timestamp-only
+normalization: GUI uses the colored assembly exporter and current headless
+scripts flatten finished shapes through Part.export. That serialization gate,
+native GUI finishing integration, solved-rank reporting and the literal hardware
+decision remain open. Historical failure directories are retained explicitly;
+they describe prior artifacts, not the repaired current mfx-1 export.
