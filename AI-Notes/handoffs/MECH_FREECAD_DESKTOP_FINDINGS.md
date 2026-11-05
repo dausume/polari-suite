@@ -16,7 +16,7 @@ that the desktop handoff has been accepted.
 | B — fixtures | Three canonical native models and STEP; fresh builds, GUI exports and headless reopening of GUI saves have identical raw STEP hashes; all 515 saved identities resolve and survive reopen | Specified solved-rank DOF report unavailable in pinned build |
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
 | D — Gridfinity | Five sizes match fresh headless builds, native GUI generation and regenerated GUI saves in properties, geometry and raw STEP bytes; combined seven-part STEP also matches | Constants/style differences and absent lid generator are documented; no remaining STEP-byte gap for these outputs |
-| E — desk | Parametric model; dimensioned CUT/PRINT/PANEL/HARDWARE lists; GUI/headless edit parity; 14 refusal controls; 16 angle-bracket sets and 32 M4 stacks | Candidate differs from requested hidden brackets. Mounting/process limits remain documented; no new fabrication-certification gate is imposed |
+| E — desk | Parametric model; dimensioned CUT/PRINT/PANEL/HARDWARE lists; five GUI/reopened-headless cases with exact STEP and four CSV lists; 14 CSV and seven rotation refusal controls; 16 angle-bracket sets and 32 M4 stacks | Candidate differs from requested hidden brackets. Mounting/process limits remain documented; no new fabrication-certification gate is imposed |
 | F — MathShapes | Native Pad task and Fasteners tap/cut commands verified; fresh builds, GUI exports and regenerated GUI saves match raw STEP bytes; pad agreement retained | Thread profile/discretization divergence remains explained; field is not silently relabeled ISO-conforming |
 | G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
 
@@ -25,8 +25,8 @@ Current data is under framework `modules/mech/custom/reference/`: `comparison`,
 `mathshapes`. The audited primary REFERENCE file hashes all match their artifacts.
 Neither A–C nor A–G is declared complete. The physical desktop remains locked,
 but native GUI work now runs on a private Xvfb display. That lock is not a current
-work blocker. STEP reproducibility, solver-report and hardware decisions are
-D-astra-3/9/10/11 below.
+work blocker. Required STEP byte gates now pass. Solver-report and hardware decisions remain
+D-astra-9/10/11 below; D-astra-3 retains the reproducibility history.
 
 ## A. Relay verification
 
@@ -1718,3 +1718,36 @@ sampling reasons; matching native counterpart STEP bytes does not change that
 scientific comparison. Desk is now the remaining global STEP workflow conversion.
 Native solved-rank and literal hidden-bracket requirements remain unresolved;
 A–G is not declared complete.
+
+
+## Desk raw STEP and CSV parity — 2026-11-05
+
+`desk-step-parity/REFERENCE.json` indexes the promoted fresh canonical model,
+five GUI Spreadsheet API cases (default, width, grid, runner, restored), and
+headless regeneration of each saved GUI model. Every case has identical raw
+STEP and all four CSV lists across GUI/headless paths. Default and restored
+STEP also equal the fresh build. The fresh default lists remain byte-identical
+to the prior canonical lists. Screenshots remain external under
+`~/collab/mech-freecad/shots/desk-exact-final-gui/`. This is API-driven GUI
+editing, not keyboard/cell-editor coverage.
+
+The first attempt exposed native quaternion serialization drift: GUI save/reopen
+changed composed rotations, producing tiny direction-coordinate differences.
+The generator now retains its original full-precision rotation parameters in
+`GeneratorRotationQuaternion` string properties (424 placed objects), restores
+those parameters before regeneration, and exports through the shared native
+STEP writer. Three diagnostic save/reopen cycles produced identical STEP; the
+final five-case run then passed. This preserves generated input parameters; it
+does not round geometry or rewrite STEP output. Invalid stored parameters fail
+before export: seven malformed/nonunit cases preserve the existing STEP.
+
+The refreshed 160-solid default STEP roundtrip has maximum sorted world-space
+bounding-box error 1.000000082740371e-7 mm and volume error
+1.8449791241437197e-6 mm³, below the explicit 1e-5 comparison tolerances.
+Fourteen manufacturing-list refusal cases preserve existing CSVs. The historical
+`PRINT_DIMENSIONS_REBUILD.json` remains linked to archived prior model/STEP,
+not relabeled as a measurement of the new canonical build.
+
+Required fixture, Gridfinity, MathShapes counterpart and desk STEP byte gates
+now pass. Literal hidden-bracket/profile compatibility and native solved-rank
+reporting remain unresolved; this increment does not claim A–G acceptance.

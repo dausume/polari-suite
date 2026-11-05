@@ -619,3 +619,15 @@ STEP hashes through the shared native writer. Canonical and aggregate evidence
 is refreshed; rectangular-field/profile and discretization divergence remains
 explicit. Desk is the remaining global STEP workflow conversion. Separate native
 solved-rank and literal hidden-bracket requirements remain unresolved.
+
+
+CX-035 desk byte verification: the promoted fresh model and five GUI edit cases
+now reproduce raw STEP and all four CSV lists when GUI saves are regenerated
+headlessly. Generated full-precision quaternion parameters survive native model
+serialization in explicit string properties and are restored before regeneration;
+no STEP postprocessing or coordinate rounding is used. Default lists are unchanged
+from the prior canonical model. Seven malformed rotation refusals and fourteen
+CSV refusals preserve existing outputs. `desk-step-parity` indexes the evidence;
+the earlier print-dimension rebuild remains tied to its archived model. Required
+STEP byte gates now pass; native solved-rank and literal hidden-bracket/profile
+requirements remain unresolved, so full A–G acceptance is not claimed.
