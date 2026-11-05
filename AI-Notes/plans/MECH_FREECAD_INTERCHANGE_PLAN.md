@@ -207,6 +207,107 @@ MechConflict         (the BoardConflict analogue) ; assembly ; kind  key_mismatc
                      interference | thread_engagement_short | clearance_hole_small | slide_overload | cantilever_tip ; detail_json
 ```
 
+### 3.4.1 Assembly methods and executable assembly topology
+
+**User requirement, 2026-11-05:** assembly methods are reusable objects describing
+specific parts, physics, anchor/moving roles, joint formation and manual/tool
+operations. The assembly topology is the mechanical counterpart of the firmware
+application topology: a runnable description of how parts become an assembly.
+This section specifies the implementation contract; the objects/checks below are
+not yet implemented or validated by the earlier CX-035 geometry evidence.
+
+Reuse composition `RoutingDefinition` and `RoutingOperation` for routing and
+operation identity; keep `MechJoint` / `InterfaceDefinition` as the final physical
+connection. An assembly method realizes a joint through a process; it is not
+another joint taxonomy. Reuse core SimulationRun for execution evidence and
+AnalysisDefinition/SolutionDefinition for calls. No separate custom APIs, shell
+per assembly, or independent GUI execution logic.
+
+Proposed mechanical extensions/bindings:
+
+| Object | Required meaning |
+|---|---|
+| `MechAssemblyMethod` | Versioned reusable method: role/feature requirements, compatible profile/thread/material predicates, operation graph template, required tooling, physical models, provenance and applicability limits. Distinguish blind end-screw joints, integrated-grub inner brackets and external angle brackets. |
+| `MechAssemblyOperation` | Extension bound to one RoutingOperation: method ref, bound part/feature roles, target joint/interface refs, dependencies, entry predicates, action parameters, expected state changes and verification criteria. Anchor can be one part, a previously joined subassembly, or an explicit fixture; name every moved/held part. |
+| `MechAssemblyState` | Versioned execution state: present parts, placements and uncertainty, prepared holes/threads, engaged fasteners and tightening state, supports/clamps, active joints/contact modes, tool poses and reserved resources. Planned and measured states remain distinct. |
+| `MechToolDefinition` | Reusable tool/attachment geometry generators with dimensions, working frame, reach, drive/socket interface, engagement depth, permitted approach angles, rotation/stroke and force/torque capabilities. Bit, extension, chuck/body and handle are separate collision components where needed. |
+| `MechAssemblyRun` | Binding to SimulationRun: assembly/method/config/input hashes, operation events and branch choices, intermediate states, check results with evidence, unresolved assumptions and failure reasons. Dry-run validation is distinct from physical execution. |
+
+**Topology:** distinguish the physical graph (parts/features and joints), the
+operation dependency graph (what must precede what), and the shared-resource
+constraints (tool, fixture, operator/robot). Bind method roles to actual instances;
+expand reusable subassemblies without losing identity. Dependencies must include
+access and insertion ordering, not only final connections: insert a captive nut
+before closing the slot, drill/tap before joining, leave access open until a
+fastener is tightened, withdraw the tool before fitting a panel. Multiple valid
+orders and alternative methods are allowed; do not treat the first feasible
+order as uniquely correct or optimal. Rework/alignment loops are explicit guarded
+state transitions with bounded retry/termination, not cycles in a claimed DAG.
+
+**Operation lifecycle:** validate prerequisites → establish anchor/support →
+move/align parts → engage fastener/tool → perform operation → verify resulting
+state → withdraw tool/release support when valid. A local anchor frame is not
+proof that a part is physically grounded: record the supporting fixture, grip or
+already-built structure, including available reaction force/torque. Joining two
+mobile objects requires explicit support/relative motion, not an invented fixed
+world anchor. Tightening can occur in stages and alternating patterns; loose,
+seated, snug and final-tightened states are distinct where the method requires.
+
+**Physics and access checks per step:**
+
+- Feature alignment in named coordinate frames: axis/face coincidence, angular
+  tolerances, insertion direction, engagement and seating depths; retain relevant
+  remaining DOF while aligning instead of fixing everything prematurely.
+- Collision-free insertion/removal trajectories for parts and fasteners, including
+  slots, captive nuts and changes in available access caused by prior operations.
+- Swept volumes for tool approach, engagement, operation and withdrawal. Check the
+  shaft/bit, socket exterior, extension, chuck/drill body and handle, not only the
+  tip or final pose. Screwdrivers require axial reach and rotation access; socket
+  wrenches require socket engagement and handle swing/ratchet reset; drills require
+  approach, feed stroke, chuck clearance and specified breakthrough space.
+- Intended cutting/contact regions are explicit, phase-specific allowances. A
+  drill intersecting its target material is not the same as hitting a neighboring
+  part. No broad collision exclusion for an entire target component.
+- Force/torque transmission, support reactions, friction/retention, engagement and
+  material failure checks appropriate to the method. Applied torque is not a
+  measured preload: conversion uses cited/measured geometry and friction with
+  uncertainty. Tool reach alone does not prove load capacity or fastening quality.
+- Tolerances, uncertainty and required margins belong to each check with units and
+  `cited | measured | derived | knob` basis. Missing geometry, friction, stiffness,
+  support or tool data yields a named unknown/refusal, never an assumed pass.
+
+Separate outcome levels: final geometry fits; a particular insertion/tool path is
+clear; an assembly order is feasible under declared assumptions; loads/retention
+meet specified criteria; the physical operation was measured complete. Sampled
+collision-free poses are not proof of a continuously clear swept path. Report
+sampling scope or a conservative/continuous check and do not overstate it.
+
+**Shared AI/human execution contract:** one parameterized analysis/solution accepts
+assembly, method bindings, tools, fixtures, environment and candidate ordering.
+The visual topology and step view consume those same records/results: show anchor,
+moving parts, target joint, insertion/tool paths, clearance conflicts, prerequisites
+and expected next state. A human button or AI invocation selects the same operation
+and parameters. Simulated success does not issue physical robot/tool commands;
+physical execution requires a separately bound executor and observed feedback.
+The firmware analogy is an executable assembly recipe/state machine, not a claim
+that the final mechanical object contains software or every behavior is modeled.
+
+**First acceptance examples:** Voron-style blind end-screw connection and the
+approved external angle-bracket alternative. Bind exact profile, screw/head,
+end-tap, slot, access-hole and tool dimensions. Demonstrate a clear method, a tool
+that fits at the tip but is blocked at its body/handle, a captive-nut ordering
+failure, a panel installed too early, unsupported anchor reaction and an unknown
+preload input. Reordering/removing the relevant obstruction must recover only the
+checks it actually fixes. Preserve source identity; neither example silently
+validates the earlier incompatible inner-bracket/legacy-fastener combination.
+
+Implementation slices: (1) typed method/operation/tool/state rows integrated with
+routing and generic analyses; (2) binding/dependency/ordering validation and visual
+topology data; (3) geometry/trajectory and swept-tool checks; (4) force, retention,
+support and measured execution adapters. Geometry and solver providers are
+replaceable named engines; SolveSpace is the approved additional constraint/DOF
+candidate, not a substitute for contact, strength or tool-path verification.
+
 ### 3.5 Loads, motion, runs (the SPICE analogue)
 
 ```
