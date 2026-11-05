@@ -13,7 +13,7 @@ that the desktop handoff has been accepted.
 | Part | Current evidence | Remaining requirement |
 |---|---|---|
 | A — relay | Native task/editor/playback, save/reopen, frame offset, ignored enabled limits and formula evidence recorded; headless kinematics reproduce | Native Python proxy restoration fails headlessly; limitation recorded, not hidden |
-| B — fixtures | Three native models and STEP; repeatable headless builds; all 515 saved identities resolve and survive reopen | GUI-saved STEP equivalence; specified solved-rank DOF report unavailable in pinned build |
+| B — fixtures | Three canonical native models and STEP; fresh builds, GUI exports and headless reopening of GUI saves have identical raw STEP hashes; all 515 saved identities resolve and survive reopen | Specified solved-rank DOF report unavailable in pinned build |
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
 | D — Gridfinity | Required five sizes generated through native GUI commands; saved native proxies regenerate headlessly; geometry/properties match original headless measurements; constants and absent lid generator documented | Strict raw STEP-byte gate remains; generator-style differences remain explicit |
 | E — desk | Parametric model; dimensioned CUT/PRINT/PANEL/HARDWARE lists; GUI/headless edit parity; 14 refusal controls; 16 angle-bracket sets and 32 M4 stacks | Candidate differs from requested hidden brackets. Mounting/process limits remain documented; no new fabrication-certification gate is imposed |
@@ -1646,3 +1646,26 @@ does not silently relabel old references as its outputs. Colors/assembly hierarc
 are outside this geometry-only STEP contract, not an additional invented handoff
 gate. The requested raw-hash criterion is measured for these candidate outputs;
 full A–G completion and canonical-reference promotion remain outstanding.
+
+
+### Canonical fixture promotion and dependency refresh — 2026-11-05 UTC
+
+The exact-byte fixture outputs are now canonical in `reference/mfx-1`, `mfx-2`
+and `mfx-3`. Their measured candidate inputs/outputs remain indexed in
+`canonical-step-build/REFERENCE.json`, whose promotion flag checks the actual
+canonical FCStd, STEP and reference hashes. The previous reference folders are
+preserved outside the repository under `~/collab/mech-freecad/canonical-promotion/previous`.
+
+Regenerated evidence includes all three prescribed motion comparisons, sampled
+drawer travel fit, derived shell mass/centroid, 515 identity checks, the independent
+extrusion workbench comparison, and all six-row matrices. The shell load's source
+reference hash was updated; its numeric mass and centroid were not changed.
+BOM/geometry and prescribed motion verdicts remain matching; fit divergences,
+different-scope aggregate mass and unavailable native solved-rank DOF remain
+explicit. No historical measurement was made current by editing its hash alone.
+
+The handoff audit now marks B.exact-STEP verified against promoted raw bytes.
+Global byte reproduction remains partial: Gridfinity, desk and MathShapes need
+the measured shared export workflow applied and checked on their outputs. Native
+solved-rank and literal hidden-bracket requirements remain unresolved. This
+promotion does not declare A–G complete.

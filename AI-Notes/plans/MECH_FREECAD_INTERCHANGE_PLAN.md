@@ -591,3 +591,14 @@ the physical lock screen is not a current blocker. Prototype limitations are
 recorded without adding a fabrication-certification requirement to the handoff.
 MathShapes aggregate now includes scoped GUI-command/regeneration evidence while
 retaining its field divergence and unmet raw-byte gate.
+
+
+CX-035 canonical fixture update: mfx-1/2/3 now use the shared native STEP writer,
+symbolic placement expressions and explicit native regeneration. Fresh builder,
+GUI and reopened GUI-save outputs match raw STEP hashes without text rewriting;
+canonical models/STEP and dependent motion, shell mass, fit, identity, extrusion
+and six-row comparison evidence are refreshed together. See canonical-step-build
+and handoff-audit references. B.exact-STEP passes; global byte reproduction remains
+partial for Gridfinity/desk/MathShapes. Native solved-rank and literal hidden
+hardware remain open. Geometry-only STEP is the tested interchange contract;
+colors/assembly hierarchy are not asserted or added as a new acceptance gate.
