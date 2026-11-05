@@ -15,7 +15,7 @@ that the desktop handoff has been accepted.
 | A — relay | Native task/editor/playback, save/reopen, frame offset, ignored enabled limits and formula evidence recorded; headless kinematics reproduce | Native Python proxy restoration fails headlessly; limitation recorded, not hidden |
 | B — fixtures | Three canonical native models and STEP; fresh builds, GUI exports and headless reopening of GUI saves have identical raw STEP hashes; all 515 saved identities resolve and survive reopen | Specified solved-rank DOF report unavailable in pinned build |
 | C — six comparisons | Six rows for each fixture; BOM and prescribed motion match; all three workbench volume gates pass; separate derived shell load; actual threaded-bracket negative control | Baseline fits diverge; DOF remains unverified; aggregate mass is explicitly different-scope |
-| D — Gridfinity | Required five sizes generated through native GUI commands; saved native proxies regenerate headlessly; geometry/properties match original headless measurements; constants and absent lid generator documented | Strict raw STEP-byte gate remains; generator-style differences remain explicit |
+| D — Gridfinity | Five sizes match fresh headless builds, native GUI generation and regenerated GUI saves in properties, geometry and raw STEP bytes; combined seven-part STEP also matches | Constants/style differences and absent lid generator are documented; no remaining STEP-byte gap for these outputs |
 | E — desk | Parametric model; dimensioned CUT/PRINT/PANEL/HARDWARE lists; GUI/headless edit parity; 14 refusal controls; 16 angle-bracket sets and 32 M4 stacks | Candidate differs from requested hidden brackets. Mounting/process limits remain documented; no new fabrication-certification gate is imposed |
 | F — MathShapes | Native Pad task and Fasteners tap/cut commands verified; GUI saves regenerate headlessly; pad agreement and thread profile/discretization divergence retained | Strict STEP-byte gate remains; field is not silently relabeled ISO-conforming |
 | G — findings | Proposed fields/decisions, corrected-row history and plan updates recorded | Final authorized outbox report after remaining work is resolved or explicitly handed back as blocked |
@@ -1669,3 +1669,27 @@ Global byte reproduction remains partial: Gridfinity, desk and MathShapes need
 the measured shared export workflow applied and checked on their outputs. Native
 solved-rank and literal hidden-bracket requirements remain unresolved. This
 promotion does not declare A–G complete.
+
+
+### Gridfinity raw STEP reproduction verified — 2026-11-05 UTC
+
+`gridfinity_workbench.py` and the native GUI probe now use `native_step` with
+stable per-object identities and native regeneration. Five individual fresh-build
+exports are indexed in the Gridfinity reference; the native GUI commands and
+headless regeneration of their saves produce exactly the same raw bytes for all
+five required sizes. The combined seven-part baseline export, including magnet
+plate and catalogue-parameter diagnostic bin, also matches after GUI save and
+headless regeneration. No STEP text is rewritten. Geometry/property comparisons
+remain independently checked against the fresh workbench measurements.
+
+The five GUI models, their STEP pairs and the combined model/STEP pairs are now
+canonical under `gridfinity-gui`; the baseline canonical workbench model/STEP is
+refreshed too. The constant comparison records and named style/lid limitations
+are unchanged. The only numerical baseline-report change is approximately
+6e-11 mm³ in reimported aggregate STEP volume. New external 3×2 bin and plate
+screenshots were inspected; old screenshots and references remain archived.
+
+The six-row fixture matrices were regenerated against the current Gridfinity
+comparison hash. The handoff audit verifies individual fresh-part files and raw
+GUI/headless STEP hashes. Gridfinity joins the three fixtures as raw-byte verified;
+desk and MathShapes remain to be converted and checked. Full A–G is not complete.

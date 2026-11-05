@@ -602,3 +602,12 @@ and handoff-audit references. B.exact-STEP passes; global byte reproduction rema
 partial for Gridfinity/desk/MathShapes. Native solved-rank and literal hidden
 hardware remain open. Geometry-only STEP is the tested interchange contract;
 colors/assembly hierarchy are not asserted or added as a new acceptance gate.
+
+
+CX-035 Gridfinity byte verification: shared native writer plus explicit feature
+regeneration now produces identical raw STEP for all five required sizes across
+fresh headless builds, native GUI command generation and reopened GUI saves.
+The combined seven-part workbench export also matches. Canonical references and
+fixture comparison dependencies are refreshed; constant/style/lid findings stay
+unchanged. Global byte work now remains for desk and MathShapes, in addition to
+the separate native solved-rank and literal hidden-hardware gaps.
