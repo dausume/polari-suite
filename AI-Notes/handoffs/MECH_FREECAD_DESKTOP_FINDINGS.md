@@ -1242,3 +1242,29 @@ script now emits FreeCAD runtime, date, machine, helper/script hashes, and
 resolvable per-file paths. Canonical and clean-profile comparison bytes repeat
 exactly; both new reference manifests resolve and verify. No geometry conclusion
 changed.
+
+
+## Native GUI continuation — isolated display, 2026-11-05 UTC
+
+The physical desktop remains locked, but a private Xvfb display now runs the
+actual FreeCAD 1.1.4 GUI with Qt xcb. This changes the next action: native task
+panels can be exercised and rendered without changing the user's desktop.
+Framework commits 829d8201/b8aa2651 add `freecad/gui_relay_probe.py` and
+`reference/gui-relay/` (screenshot, native FCStd, REFERENCE, reproduction notes).
+The native Simulation command is activated, its task-panel settings edited,
+Generate clicked, and the frame slider moved. Motion creation currently uses
+the panel method, so Add-motion editor and animated playback remain unverified.
+
+At frames 0/1/2/31, native positions are 20/0/10/300 mm and agree with the
+property-built helper within 1e-9 mm. Frame 31 visibly reads 3.10 s while solver
+time is 3.0 s. Enabled LengthMax 250 mm is exceeded; Distance remains 0 mm.
+The native object has a Python Proxy and LockDynamic settings; the helper lacks
+those and defaults to 10 fps rather than native 30 fps. They are not identical.
+The direct helper comparison ran in the GUI interpreter; independent headless
+restoration of this newly GUI-created file remains the next verification.
+
+All 225 Polari checks and manifest conformance pass. Script/helper/artifact
+hashes were verified. The prior blanket GUI blocker is narrowed by this actual
+rendered evidence; fixture GUI STEP export, animated playback and editor checks
+remain open. Solved-rank and literal hidden-bracket decisions remain unresolved.
+No overall acceptance or completion is claimed.
