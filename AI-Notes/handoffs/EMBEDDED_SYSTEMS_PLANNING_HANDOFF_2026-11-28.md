@@ -15,14 +15,22 @@ Do not build features unless Dustin asks. Do not commit or push unless he asks.
 Dustin re-ordered the work:
 1. **F** `DATA_MODEL_ALIGNMENT_PLAN.md`: re-align the data models so an electronics merge is possible later. Build no
    electronics.
-2. **G** `PRINTED_FURNITURE_PROOF_PLAN.md` with **H** `PART_AGGREGATION_PLAN.md`: prove the mechanics with small-to-mid
+2. **G** `PRINTED_FURNITURE_PROOF_PLAN.md` with **H** `PART_AGGREGATION_PLAN.md` and **J** `ASSEMBLY_INSTRUCTIONS_PLAN.md`
+   (step animations and dimensioned instruction sheets; Dustin finds written assembly instructions hard to follow, so
+   this is critical, not cosmetic): prove the mechanics with small-to-mid
    printed storage furniture (assembly, animation, loads), within real machine limits (build volume; printed extrusion
    shapes; real extruder limits), and aggregate oversize parts from printable pieces (splices with two-way screws,
    panels on beam grids, keys, snap-fits only for light duty).
-3. Only then B / C / D / E (electronics mounting, joining, wiring, crucible pilot).
+3. Then I `VORON_DIGITAL_TWIN_PLAN.md`: full Voron 0.2 model and simulations first (most of it exists: mech/custom/chassis,
+   mech/custom/voron, ~/collab/voron-*), then the full Voron 2.4; builds of equivalents. The SV08 (owned) and the Nova
+   Labs machines are capability-only, seeded NOW with pfp-0.
+4. Then B / C / D / E (electronics mounting, joining, wiring, crucible pilot); after I.
 
-Review F, G and H first. Their open decisions are D-dma-1/2, D-pfp-1..4 and D-agg-1..3. The most consequential is
-D-pfp-1: whether "extruder" means only the 3-D printer printing extrusion shapes, or real profile / pellet extruders too.
+Review F, G and H first. Their open decisions are D-dma-1..4, D-pfp-2..4, D-agg-1..3 and D-vtw-3/4/5, D-asi-4.
+
+**D-pfp-1 is resolved (Dustin, 2026-11-28):** "extruder" was not a specific term. Every manufacturing tool gets its
+limits defined (materials, tolerances, scales, possible dimensions) as `ManufacturingCapability` rows, so a feasibility
+analysis can say whether a part can be made with the tools we have, and which tool we would need if not. See F §1a.
 
 ## Where the reference snapshot is
 

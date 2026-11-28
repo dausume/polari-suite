@@ -45,8 +45,8 @@ frames.
 
 ## 3. Engine
 
-1. **Split.** Given a part, a MachineCapability and an orientation policy, choose piece count and cut positions so each
-   piece fits. Beams cut at preferred stations; panels tile on the beam grid or with the edge strategy. Report waste
+1. **Split.** Given a part, the route's ManufacturingCapability rows and an orientation policy, choose piece count and
+   cut positions so each piece passes the feasibility analysis (F §1a), joints included. Beams cut at preferred stations; panels tile on the beam grid or with the edge strategy. Report waste
    and print time.
 2. **Joint model per strategy** (data + formulas, derive-or-cite):
    - strength: governing failure (thread pull-out, stud bending, plate bearing, key shear, snap retention);
@@ -57,13 +57,15 @@ frames.
    - Joint safety factors.
    - Every piece's printability.
    - Assembly steps (insert studs, place plates).
-4. **Coverage.** Joint physics also gates on material coverage: thread pull-out in printed material needs strength +
+4. **Analyses never use rigid merging.** Rigid merging (sub-plan J §2b) is for rendering only; splices and seams are
+   always analysed as separate parts plus their joint.
+5. **Coverage.** Joint physics also gates on material coverage: thread pull-out in printed material needs strength +
    process condition; snap-fit needs elongation / modulus.
 
 ## 4. Slices
 
 - **agg-0** aggregate-part row model (logical part → pieces → joints), split engine for straight beams (segments)
-  against MachineCapability.
+  against ManufacturingCapability.
 - **agg-1** beam splices: core stud (two-way screw) and splice plates, with joint models; effective E*I; placement
   rule; one FEM check.
 - **agg-2** panels on a beam grid (shelf bottom), tile split, seam strategy tongue-and-groove + screws into ribs.

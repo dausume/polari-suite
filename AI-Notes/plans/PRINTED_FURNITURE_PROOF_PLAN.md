@@ -23,8 +23,8 @@ extruder."
   - FreeCAD relay for geometry / STEP;
   - parametric_parts (drilled plate, rod, rect tube, ...).
 - **Shelf / wheel survey:** Malawey MIT repos, the 8020 cabinet playlist (`designs/mech-reference/SHELF_ASSEMBLY_SOURCES.md`).
-- **Printers:** voron PrinterDefinition, printing_suite PrintProfile (to verify, and to become MachineCapability rows in
-  F2).
+- **Printers:** voron PrinterDefinition, printing_suite PrintProfile (to verify, and to become ManufacturingCapability
+  rows in F2).
 
 ## 2. The proof set (small to mid storage, all printed)
 
@@ -38,24 +38,31 @@ extruder."
 
 Each piece is a ParametricAssembly over families, so width, depth, height, shelf count and drawer count are parameters.
 
-## 3. Manufacturing realities (from MachineCapability, F2)
+## 3. Manufacturing realities (from ManufacturingCapability, F2 / F §1a)
 
-1. **Build volume.** No printed part exceeds the machine's envelope in its chosen orientation. The check is
-   orientation-aware: a beam lies flat along X, Y or the bed diagonal; a panel lies flat. An oversize part is refused,
-   naming the excess, or handed to aggregation (H).
-2. **Printed extrusion shapes.**
-   - A printed "extrusion" is a lattice profile printed as a prism. Max length = the longest usable line in the build
-     volume for that orientation.
-   - Orientation sets the material condition: lying down = layer lines along the length (printed-XY in bending);
-     standing up = printed-Z (weak in bending).
-   - Max cross-section = what fits the bed footprint. Minimum wall / tie = nozzle-width multiples; slot lips and
-     overhangs within printable angles (45° flanks in the lattice slots already suit FDM); bridging spans.
-3. **Real extruders** (if "extruder" means a profile / pellet extruder, D-pfp-1): a die circumscribing circle and a
-   throughput limit cap the cross-section. Length is unlimited but cut to transport length. That is a second
-   MachineCapability kind against the same lattice profile.
-4. **Tolerances and fits.** Printed hole shrinkage and clearances for pins, screws and slots (fit classes as data per
-   machine / material); self-tapping into printed bores vs heat-set inserts (pull-out per material, cited where possible).
-5. **Time and material.** Print time and filament mass per part, from volume and machine speed (rough, labelled).
+Every limit below is read from the capability rows of the tools in the route; none is hard-coded per machine kind.
+"Extruder" in his request meant whatever tool makes the part (ruling 2026-11-28), so printers, extruders, saws and
+drills are all checked the same way.
+
+1. **Dimensions.** No part exceeds the tool's envelope or stock limits in its chosen orientation. A beam lies flat along
+   X, Y or the bed diagonal; a panel lies flat. Oversize parts are refused, naming the excess, or handed to aggregation
+   (H).
+2. **Printed extrusion shapes.** A printed "extrusion" is a lattice profile made as a prism. Max length comes from the
+   envelope for that orientation; max cross-section from the footprint. Orientation sets the material condition
+   (lying down = printed-XY in bending; standing up = printed-Z, weak in bending).
+3. **Scales.** Minimum wall / tie / hole vs the tool's resolution (nozzle-width multiples for FDM); slot lips and
+   overhangs within its overhang limit (45° lattice flanks already suit FDM); bridging spans.
+4. **Tolerances and fits.** Hole shrinkage and clearances for pins, screws and slots come from the tool's tolerance rows
+   per material; self-tapping into printed bores vs heat-set inserts (pull-out per material, cited where possible).
+5. **Materials.** The chosen core material must be in the tool's material list; otherwise refused, naming both.
+6. **Time and material.** Time and mass per part from volume and the tool's throughput (rough, labelled).
+7. **Post-processing.** Routes include post-processing steps (support removal, insert installation, tapping, reaming,
+   annealing, coating). Their effects on dimensions, features and material condition are applied before the checks;
+   for example an annealed shelf beam uses the annealed property values and shrinkage.
+8. **Make vs buy.** Any part may instead be ordered (a `procure` step against a supplier offering). Hardware (screws,
+   inserts, casters, hinges if bought) is procure-only.
+9. **Tool gap.** The manufacturing report lists, per part: made with owned tools; to order (price, lead time); needs
+   aggregation; or needs a catalog tool we do not have.
 
 ## 4. Simulation and acceptance
 
@@ -74,27 +81,31 @@ Each piece is a ParametricAssembly over families, so width, depth, height, shelf
 - **Honesty:** polymer creep under sustained load is a tracked gap. Add a `creep` physics requirement to the coverage
   table; until creep data exists, long-term shelf loads are graded invalid / provisional and shown as such.
 - **Manufacturing report per assembly:**
-  - parts list, each with machine, orientation, piece count, print time and filament;
+  - parts list, each with its route (make / procure / post-process steps), orientation, piece count, time and material;
   - aggregated parts, with their joints;
   - every refusal named.
 
 ## 5. Slices
 
-- **pfp-0** MachineCapability seeds (2–3 real printers, cited build volumes); orientation-aware fit check for families
-  (beam, plate, panel, corner cube).
+- **pfp-0** ManufacturingCapability seeds (owned Vorons, the Nova Labs fleet as shared-access per I §2 / vtw-0, a few
+  catalog tools; cited limits);
+  feasibility analysis, orientation-aware, for families (beam, plate, panel, corner cube).
 - **pfp-1** printed-lattice process rules (min wall / tie vs nozzle, overhang / bridging checks on the lattice tree);
   printed material condition from orientation.
 - **pfp-2** organiser / cubby assembly (single-print parts), joints, manufacturing report.
 - **pfp-3** shelf unit with spliced printed beams (needs agg-1), load deflection with coverage gating, creep requirement
   added.
-- **pfp-4** drawer cabinet, slides and animation (reuse mfx-3 / motion runs), friction from core tribology.
+- **pfp-4** drawer cabinet, slides and animation (reuse mfx-3 / motion runs), friction from core tribology; drawers and
+  doors driven by ghost actuators (F9), reporting the force needed to open them.
 - **pfp-5** door cabinet with hinges; optional cart.
 - **pfp-6** pages: assembly scene + animation + manufacturing report.
+- Every piece also gets its instruction set (sub-plan J): step animations and sheets. Acceptance includes a person
+  building the cubby from them.
 
 ## 6. Decisions for Dustin
 
-- **D-pfp-1** "Extruder" = the 3-D printer printing extrusion shapes, or a real profile / pellet extruder as well?
-  Recommended: plan both as MachineCapability kinds, prove the printer first.
-- **D-pfp-2** Which printers to model first (bed sizes decide splice counts).
+- **D-pfp-1** RESOLVED 2026-11-28: "extruder" was not a specific term; every manufacturing tool gets its limits defined
+  (materials, tolerances, scales, dimensions) as ManufacturingCapability rows (F §1a). The proof uses the printers.
+- **D-pfp-2** Which printers to model first (bed sizes decide splice counts); same list as D-dma-3.
 - **D-pfp-3** Default printed material for structure (PETG vs PLA vs PA-CF) and the shelf design load.
 - **D-pfp-4** Which three storage pieces form the acceptance set (recommended: cubby, spliced shelf, drawer cabinet).
