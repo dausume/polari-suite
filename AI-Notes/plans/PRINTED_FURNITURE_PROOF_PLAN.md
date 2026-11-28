@@ -87,8 +87,9 @@ drills are all checked the same way.
 
 ## 5. Slices
 
-- **pfp-0** ManufacturingCapability seeds (owned Vorons, the Nova Labs fleet as shared-access per I §2 / vtw-0, a few
-  catalog tools; cited limits);
+- **pfp-0** ManufacturingCapability seeds (Voron rows in `voron`; Nova Labs and the `dustin` / `starter-voron-0.2`
+  access profiles as separate sample profiles, F §1a); route policy (makerspace FDM first when held, else Voron 0.2);
+  every furniture piece run under both profiles, so the splice counts show the difference;
   feasibility analysis, orientation-aware, for families (beam, plate, panel, corner cube).
 - **pfp-1** printed-lattice process rules (min wall / tie vs nozzle, overhang / bridging checks on the lattice tree);
   printed material condition from orientation.

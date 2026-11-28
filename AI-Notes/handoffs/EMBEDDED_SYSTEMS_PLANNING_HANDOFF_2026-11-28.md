@@ -22,11 +22,12 @@ Dustin re-ordered the work:
    shapes; real extruder limits), and aggregate oversize parts from printable pieces (splices with two-way screws,
    panels on beam grids, keys, snap-fits only for light duty).
 3. Then I `VORON_DIGITAL_TWIN_PLAN.md`: full Voron 0.2 model and simulations first (most of it exists: mech/custom/chassis,
-   mech/custom/voron, ~/collab/voron-*), then the full Voron 2.4; builds of equivalents. The SV08 (owned) and the Nova
-   Labs machines are capability-only, seeded NOW with pfp-0.
+   mech/custom/voron, ~/collab/voron-*), then the full Voron 2.4; builds of equivalents. The SV08 (owned) is a variant of the
+   2.4 model; its capability row and the Nova Labs machines (capability-only) are seeded NOW with pfp-0. Tool access is
+   per user (owned / makerspace / self-manufacturable / purchasable), F §1a-1b.
 4. Then B / C / D / E (electronics mounting, joining, wiring, crucible pilot); after I.
 
-Review F, G and H first. Their open decisions are D-dma-1..4, D-pfp-2..4, D-agg-1..3 and D-vtw-3/4/5, D-asi-4.
+Review F, G and H first. Their open decisions are D-dma-1..4, D-pfp-2..4, D-agg-1..3 and D-dma-6, D-asi-4 (D-vtw-1..5, D-dma-2/3/5 resolved).
 
 **D-pfp-1 is resolved (Dustin, 2026-11-28):** "extruder" was not a specific term. Every manufacturing tool gets its
 limits defined (materials, tolerances, scales, possible dimensions) as `ManufacturingCapability` rows, so a feasibility

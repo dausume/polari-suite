@@ -18,8 +18,8 @@ model already exists (§3.1). The 2.4 follows, reusing the 0.2's machinery.
 
 | tier | machines | what we record |
 |---|---|---|
-| **Full** | **Voron 0.2** (priority), then **Voron 2.4** | ManufacturingCapability rows **and** a complete model of the machine itself: every part, the assembly, motion, electronics, firmware config, simulations, and a manufacturing route for building an equivalent |
-| **Capability only** | our **Sovol SV08** (owned, §3a; may later become a variant of the 2.4 model), the Nova Labs fleet and other closed or less open machines (§2) | ManufacturingCapability rows only: materials, dimensions, scales, tolerances, throughput, access. No internal model. |
+| **Full** | **Voron 0.2** (priority; kit owned, unassembled), then **Voron 2.4** with our **Sovol SV08** as its variant (§3a) | ManufacturingCapability rows **and** a complete model of the machine itself: every part, the assembly, motion, electronics, firmware config, simulations, and a manufacturing route for building an equivalent |
+| **Capability only** | the Nova Labs fleet and other closed or less open machines (§2) | ManufacturingCapability rows only: materials, dimensions, scales, tolerances, throughput, access. No internal model. |
 
 ## 2. Capability-only fleet (seed in pfp-0; every value cited from the maker's spec page at seed time)
 
@@ -131,7 +131,7 @@ make / procure build report.
 The output is a build report: what we can make, what we order, what we need access to, total cost and time. A Voron
 made this way is also the recursive test: our printers printing parts of a printer.
 
-## 3a. Sovol SV08 (owned, capability only; Dustin 2026-11-28)
+## 3a. Sovol SV08 (owned; variant of the full 2.4 model; Dustin 2026-11-28)
 
 Dustin's words: "we have an sv08 which is a voron 2.4 really".
 - **What it is:** Sovol's Voron 2.4-based printer, with Klipper, CoreXY and four Z motors with quad gantry leveling.
@@ -140,9 +140,10 @@ Dustin's words: "we have an sv08 which is a voron 2.4 really".
 - **Build volume:** **350 × 350 × 345 mm** on Sovol's product page, and the same in MatterHackers', 3DJake's and Tom's
   Hardware's listings. It is a 350-class 2.4; the existing seed `voron-2.4-350` has Z 340, so the SV08 gets its own row.
   Do not confuse it with the SV08 Max (500-class).
-- **Capability only:** no internal model. Its row records materials, envelope, nozzle and resolution, tolerances
-  and throughput, as for any other machine. It is the main owned printer, so most furniture-proof parts are checked
-  against it. If it is later linked to the voron module, its PrinterDefinition uses model `equivalent-corexy`.
+- **Variant of the 2.4 model** (D-vtw-5): same frame / gantry / quad-gantry-level machinery, with Sovol's boards,
+  toolhead and dimensions. Its PrinterDefinition gets model `equivalent-corexy` (or a new `sovol-sv08` value), and the
+  Sovol boards are added to BOARD_MODELS. Its capability row is seeded now (vtw-0). It is the main owned printer, so most
+  furniture-proof parts are checked against it.
 - **Licence:** the licence of Sovol's GitHub repo is not yet confirmed (the search did not name it). Until it is
   checked, take dimensional facts only, as for every source; record the licence once read.
 - **Measured values:** it is a machine we can measure, so its capability row can hold measured facts (actual
@@ -150,8 +151,9 @@ Dustin's words: "we have an sv08 which is a voron 2.4 really".
 
 ## 4. Slices
 
-- **vtw-0** (NOW, with pfp-0): SV08 capability row (owned); fleet capability rows for §2 with `shared-access` and the
-  access requirement; Voron 0.2 and 2.4 capability rows linked to PrinterDefinition by name; voron-0 seed added.
+- **vtw-0** (NOW, with pfp-0): Voron capability rows in `voron` (the mainstay catalog: Voron 0.2 as the default
+  starter machine, 2.4 sizes, the SV08 variant); Nova Labs fleet rows and access in a separate sample-profile module
+  (F §1a), with `shared-access` and the access requirement; Voron 0.2 and 2.4 capability rows linked to PrinterDefinition by name; voron-0 seed added.
 - **vtw-1** (after G) Voron 0.2 inventory: reconcile the existing chassis / specimen / collab work against "full" (§3.1
   gaps); native-solid final poses; frame as families (1515 profile in the extrusion lattice) checked against the source; envelope derived from the frame and motion travel, checked against the cited build volume.
 - **vtw-2** Motion: CoreXY and Z kinematics as joints, driven by ghost actuators (F9) before the real steppers are
@@ -162,16 +164,21 @@ Dustin's words: "we have an sv08 which is a voron 2.4 really".
 - **vtw-5** Firmware in the loop: sim-mode Klipper drives the motion model.
 - **vtw-6** Build report for a Voron 0.2 equivalent (make / procure / access per part).
 - **vtw-7** Voron 2.4: frame, gantry and quad-gantry-level kinematics on the same machinery; vtw-3..6 repeated for the
-  2.4; optional SV08 variant (its measured values check the 2.4 model).
+  2.4; the SV08 variant, whose measured values check the 2.4 model. Dustin owns no stock 2.4 kit; the stock 2.4 is
+  model-only.
 
 ## 5. Decisions for Dustin
 
 - **D-vtw-1** RESOLVED 2026-11-28: the owned printer is a Sovol SV08 (350 × 350 × 345); capability row now.
 - **D-vtw-2** RESOLVED 2026-11-28: after the furniture proof (G), full Voron 0.2 first, then full Voron 2.4.
-- **D-vtw-5** Should the SV08 become a variant of the full 2.4 model (Sovol boards and dimensions, licence of Sovol's repo
-  to confirm), or stay capability-only?
+- **D-vtw-5** RESOLVED 2026-11-28: the SV08 is a **variant of the full 2.4 model** (Sovol's boards, toolhead and
+  dimensions on the 2.4's frame, gantry and quad-gantry-level machinery). It is the only 2.4-class machine Dustin has,
+  so it is the measured check for the 2.4 model.
+  - **Licence:** SimplyPrint reports Sovol published the SV08's structure, hardware and firmware files on GitHub under
+    GPL-3.0. Confirm the LICENSE file in Sovol3d/SV08 before use. Newer Sovol repos (SV08 Max) reportedly have none.
+  - **State:** whether the SV08 is assembled and running is still to confirm.
 - **D-vtw-4** RESOLVED 2026-11-28: yes, the Voron kits are owned but **not assembled**. Capability rows are `owned` /
   `unassembled`; the models double as build guides; machine values are measured after commissioning. (Confirm the
   2.4 kit is owned too, and its size.)
 - **D-vtw-3** RESOLVED 2026-11-28: Dustin holds the Nova Labs **FDM 101** sign-off only (Prusa MINI / MK3S / MK4S /
-  CORE One usable; XL and resin need further sign-offs). Still open: any other owned tools (saw, drill, CNC) besides the SV08 and the Voron kits.
+  CORE One usable; XL and resin need further sign-offs). No other owned tools (Dustin 2026-11-28); other shops may be reachable at Nova Labs after sign-offs (F D-dma-3).
