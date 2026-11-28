@@ -1,0 +1,418 @@
+{
+ "2020": {
+  "status": "source-measured",
+  "volume_mm3": 3474.42,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -10.0,
+   12.5,
+   -10.0,
+   10.0,
+   -10.0,
+   10.0
+  ],
+  "reference_volume_mm3": 3456.07,
+  "error_pct": 0.531,
+  "budget_pct": 0.7,
+  "difference_pieces": [
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 7.314,
+    "centre": [
+     -3.71,
+     -3.68,
+     -6.66
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 7.313,
+    "centre": [
+     -3.68,
+     -3.71,
+     6.66
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 2.331,
+    "centre": [
+     5.13,
+     5.13,
+     -4.73
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 2.331,
+    "centre": [
+     5.13,
+     5.13,
+     4.73
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 1.256,
+    "centre": [
+     9.75,
+     6.49,
+     -5.81
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 1.185,
+    "centre": [
+     9.75,
+     5.75,
+     -2.57
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 0.277,
+    "centre": [
+     -8.88,
+     9.82,
+     8.88
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 0.277,
+    "centre": [
+     9.82,
+     -8.88,
+     -8.88
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 4.709,
+    "centre": [
+     7.0,
+     7.0,
+     -0.0
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     -3.33,
+     1.63,
+     9.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     -3.33,
+     1.63,
+     -9.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     1.63,
+     -3.33,
+     -9.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     1.63,
+     -3.33,
+     9.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.011,
+    "centre": [
+     1.21,
+     1.21,
+     -6.34
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.01,
+    "centre": [
+     1.21,
+     1.21,
+     6.34
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.007,
+    "centre": [
+     2.0,
+     2.0,
+     -6.21
+    ]
+   }
+  ]
+ },
+ "3030": {
+  "status": "source-measured",
+  "volume_mm3": 15004.98,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -15.0,
+   17.5,
+   -15.0,
+   15.0,
+   -15.0,
+   15.0
+  ],
+  "reference_volume_mm3": 14964.44,
+  "error_pct": 0.271,
+  "budget_pct": 0.4,
+  "difference_pieces": [
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 17.6,
+    "centre": [
+     -4.81,
+     -4.48,
+     7.7
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 17.588,
+    "centre": [
+     -4.48,
+     -4.81,
+     -7.7
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 2.353,
+    "centre": [
+     14.75,
+     9.43,
+     -8.36
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 2.204,
+    "centre": [
+     14.75,
+     8.3,
+     -4.08
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 2.204,
+    "centre": [
+     14.75,
+     8.3,
+     1.15
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 0.277,
+    "centre": [
+     -13.88,
+     14.82,
+     13.88
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 0.277,
+    "centre": [
+     -13.88,
+     14.82,
+     -13.88
+    ]
+   },
+   {
+    "side": "model_not_in_reference",
+    "volume_mm3": 0.277,
+    "centre": [
+     14.82,
+     -13.88,
+     -13.88
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     -3.83,
+     2.42,
+     14.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     -3.83,
+     2.42,
+     -14.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     2.42,
+     -3.83,
+     -14.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.265,
+    "centre": [
+     2.42,
+     -3.83,
+     14.55
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.013,
+    "centre": [
+     6.07,
+     -14.79,
+     -4.57
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": 0.013,
+    "centre": [
+     -14.79,
+     6.07,
+     4.57
+    ]
+   },
+   {
+    "side": "reference_not_in_model",
+    "volume_mm3": -5.183,
+    "centre": [
+     7.8,
+     7.02,
+     -3.06
+    ]
+   }
+  ]
+ },
+ "1515-misumi-hfs3": {
+  "status": "derived",
+  "volume_mm3": 1873.04,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -7.5,
+   10.0,
+   -7.5,
+   7.5,
+   -7.5,
+   7.5
+  ]
+ },
+ "2020-misumi-hfs5": {
+  "status": "derived",
+  "volume_mm3": 4166.66,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -10.0,
+   12.5,
+   -10.0,
+   10.0,
+   -10.0,
+   10.0
+  ]
+ },
+ "4040-item-8": {
+  "status": "derived",
+  "volume_mm3": 39120.58,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -20.0,
+   22.5,
+   -20.0,
+   20.0,
+   -20.0,
+   20.0
+  ]
+ },
+ "4040-misumi-hfs8": {
+  "status": "derived",
+  "volume_mm3": 31323.69,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -20.0,
+   22.5,
+   -20.0,
+   20.0,
+   -20.0,
+   20.0
+  ]
+ },
+ "4545-misumi-hfs8": {
+  "status": "derived",
+  "volume_mm3": 48475.42,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -22.5,
+   25.0,
+   -22.5,
+   22.5,
+   -22.5,
+   22.5
+  ]
+ },
+ "5050-misumi-hfs6": {
+  "status": "derived",
+  "volume_mm3": 80763.15,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -25.0,
+   27.5,
+   -25.0,
+   25.0,
+   -25.0,
+   25.0
+  ]
+ },
+ "5050-misumi-hfs8": {
+  "status": "derived",
+  "volume_mm3": 70401.92,
+  "valid": true,
+  "solids": 1,
+  "bbox": [
+   -25.0,
+   27.5,
+   -25.0,
+   25.0,
+   -25.0,
+   25.0
+  ]
+ },
+ "_failures": []
+}
