@@ -1,6 +1,15 @@
 # Embedded Systems app (esa): mechanical + electronics + materials as one app — umbrella PLAN, 2026-11-28
 
 Status: **PLAN.**
+
+**Re-ordered 2026-11-28 (his words):** "We do not want to do everything to merge electronics and mechanics until after
+we proof mechanics at least sort of works with some furniture model assembly and animation anyways. But what we want to
+do is re-align the data models so we are capable of doing that merge later." The order is now:
+1. **F** data-model alignment;
+2. **G** printed-furniture proof, with **H** part aggregation;
+3. then B / C / D / E (electronics mounting, joining, wiring, crucible pilot), which stay as written but are deferred.
+The electronics merge remains the end goal; §6 below is the long-range order.
+
 - Nothing here is built, except the materials sub-plan's first slices (see §4).
 - Written from two read-only code surveys of `~/mech-app/framework` (econ branch `econ/mech-app-20261126`), so the
   file:line anchors refer to that tree.
@@ -80,10 +89,13 @@ So the app is not a new stack. It is **links + a few missing physical objects** 
 | id | plan | arc | scope |
 |---|---|---|---|
 | A | `MATERIALS_UNIFICATION_PLAN.md` | mat | One core material (MaterialsScienceMaterial) with section / value / constituent sub-objects; coverage per physics. **Partly built** (§4). |
-| B | `ELECTRONICS_MECH_MOUNTING_PLAN.md` | emm | Boards, breadboards, protoboards and PCBs as 3-D parts: thickness, mounting holes, standoffs, carrier plates, beam/slot mounts, sensor mounts; simulations bound into mech scenes. |
-| C | `BOARD_JOINING_CONNECTORS_PLAN.md` | bjc | Solder joints and board-to-board joins as interfaces; connector catalogue (standard purchasable + open-source models); custom printed connectors as math families. |
-| D | `WIRING_HARNESS_PLAN.md` | wrh | Wires and cables as physical objects (gauge, length, bend radius, slack); routing through the chassis along beam slots, clips and brackets; net ↔ wire binding. |
-| E | `CRUCIBLE_POUR_TEST_CASE_PLAN.md` | cpt | The pilot: heated aluminium crucible, temperature sensing, planetary-assisted hoist, traverse, tilt-pour into a standard mold block; Uno + breadboard on the frame. Exercises A-D. |
+| B | `ELECTRONICS_MECH_MOUNTING_PLAN.md` | emm (deferred) | Boards, breadboards, protoboards and PCBs as 3-D parts: thickness, mounting holes, standoffs, carrier plates, beam/slot mounts, sensor mounts; simulations bound into mech scenes. |
+| C | `BOARD_JOINING_CONNECTORS_PLAN.md` | bjc (deferred) | Solder joints and board-to-board joins as interfaces; connector catalogue (standard purchasable + open-source models); custom printed connectors as math families. |
+| D | `WIRING_HARNESS_PLAN.md` | wrh (deferred) | Wires and cables as physical objects (gauge, length, bend radius, slack); routing through the chassis along beam slots, clips and brackets; net ↔ wire binding. |
+| F | `DATA_MODEL_ALIGNMENT_PLAN.md` | dma | **NOW.** Re-align mech data so the electronics merge needs no redesign later: finish materials for printing, MachineCapability rows, open feature / interface vocabularies with reserved electrical kinds, typed part sources, process route per part, one sim binding, the electronics → mech naming map as data. |
+| G | `PRINTED_FURNITURE_PROOF_PLAN.md` | pfp | **NEXT.** Small-to-mid storage furniture, all 3-D printed (including printed extrusion shapes), within real machine limits; assembly, animation, loads, manufacturing report. |
+| H | `PART_AGGREGATION_PLAN.md` | agg | **With G.** Oversize parts from printable pieces: beam splices (core stud "two-way screws", splice plates), panels on beam grids, keys, snap-fits for light duty; joint models and effective stiffness. |
+| E | `CRUCIBLE_POUR_TEST_CASE_PLAN.md` | cpt | *(deferred until G is proven)* The pilot: heated aluminium crucible, temperature sensing, planetary-assisted hoist, traverse, tilt-pour into a standard mold block; Uno + breadboard on the frame. Exercises A-D. |
 
 Existing plans these build on (read before slicing):
 - ELECTRONICS_APP_PLAN, BENCH_BOARDS_PLAN, BREADBOARD_BUILD_PLAN, DRIVERS_AND_ESD_PLAN (board-on-board drv-2),
@@ -132,7 +144,7 @@ Existing plans these build on (read before slicing):
   sensors and actuators mount, wire and fit (his words). Firmware binds later through the existing hwnocode /
   FirmwareSolution path.
 
-## 6. Phases (each sub-plan's slices slot in here)
+## 6. Phases (long range; the 2026-11-28 re-order puts F, then G + H, before phase 1)
 
 1. **Spine.**
    - emm-0/1: board → MechPartInstance, Uno and breadboard as 3-D parts.

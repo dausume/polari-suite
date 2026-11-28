@@ -10,6 +10,27 @@ Review and refine the Embedded Systems app plan set against the actual code, as 
 
 Do not build features unless Dustin asks. Do not commit or push unless he asks.
 
+## Priority update (2026-11-28, later the same day)
+
+Dustin re-ordered the work:
+1. **F** `DATA_MODEL_ALIGNMENT_PLAN.md`: re-align the data models so an electronics merge is possible later. Build no
+   electronics.
+2. **G** `PRINTED_FURNITURE_PROOF_PLAN.md` with **H** `PART_AGGREGATION_PLAN.md`: prove the mechanics with small-to-mid
+   printed storage furniture (assembly, animation, loads), within real machine limits (build volume; printed extrusion
+   shapes; real extruder limits), and aggregate oversize parts from printable pieces (splices with two-way screws,
+   panels on beam grids, keys, snap-fits only for light duty).
+3. Only then B / C / D / E (electronics mounting, joining, wiring, crucible pilot).
+
+Review F, G and H first. Their open decisions are D-dma-1/2, D-pfp-1..4 and D-agg-1..3. The most consequential is
+D-pfp-1: whether "extruder" means only the 3-D printer printing extrusion shapes, or real profile / pellet extruders too.
+
+## Where the reference snapshot is
+
+Everything as of this handoff is on branch **`mech-central`**:
+- `github.com/dausume/Polari-Framework` (framework);
+- `github.com/dausume/polari-suite` (plans, handoffs, designs/mech-reference);
+- the frontend's isle-core remote (`isle-core:isle-generic-frontend`).
+
 ## Read first
 
 - Rules memory:
@@ -18,13 +39,16 @@ Do not build features unless Dustin asks. Do not commit or push unless he asks.
   - `polari-fem-not-freecad.md`
   - `material-model-arc.md`
   - `embedded-systems-app.md`
-- The plans, all in `~/mech-suite/AI-Notes/plans/`, untracked:
+- The plans, all in `~/mech-suite/AI-Notes/plans/` (on mech-central; F, G and H added after the first snapshot):
   - `EMBEDDED_SYSTEMS_APP_PLAN.md`: the umbrella. §9 lists what to verify in code first.
   - A `MATERIALS_UNIFICATION_PLAN.md`: partly built. Its §5 is the progress log.
   - B `ELECTRONICS_MECH_MOUNTING_PLAN.md`
   - C `BOARD_JOINING_CONNECTORS_PLAN.md`
   - D `WIRING_HARNESS_PLAN.md`
-  - E `CRUCIBLE_POUR_TEST_CASE_PLAN.md`: the pilot test case.
+  - E `CRUCIBLE_POUR_TEST_CASE_PLAN.md`: the pilot test case (deferred).
+  - F `DATA_MODEL_ALIGNMENT_PLAN.md`: NOW.
+  - G `PRINTED_FURNITURE_PROOF_PLAN.md`: NEXT.
+  - H `PART_AGGREGATION_PLAN.md`: with G.
 - Related existing plans in the same folder: ELECTRONICS_APP, BENCH_BOARDS, BREADBOARD_BUILD, DRIVERS_AND_ESD,
   PCB_FROM_SCRATCH, KICAD_INTERCHANGE, HARDWARE_SYSTEM_PINS, MECH_FREECAD_INTERCHANGE (its §3 maps electronics rows to
   mech rows), PART_ARCHETYPES, GEARS (planetary = gr-6), M2 (crucible hoist), shelved/WAX_MOLD_NESTING.
@@ -37,7 +61,7 @@ Do not build features unless Dustin asks. Do not commit or push unless he asks.
   code. Don't review code there.
 - Older duplicate plan copies exist in `~/polari-suite/AI-Notes`. Ignore them.
 
-## State of the work (uncommitted on econ; Dustin has not asked for commits)
+## State of the work (committed: framework 6ca292fa on econ/mech-app-20261126, pushed as mech-central)
 
 `~/mech-app/framework` has 9 modified and 21 new files/directories:
 - **Materials (sub-plan A, slices mat-0/1/2/6/7/8/9):**
