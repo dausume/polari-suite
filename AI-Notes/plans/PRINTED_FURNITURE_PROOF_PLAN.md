@@ -1,5 +1,7 @@
 # Printed furniture proof (pfp) — sub-plan G of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** pfp-0 is absorbed into dma-6; a families slice (pfp-1b) is added before the cubby; slices are re-cut with tests. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 Status: **PLAN.** This is the NEXT test case, after data-model alignment (sub-plan F) and before any electronics work.
 
 His words (2026-11-28): "make certain varying kinds of storage solutions and simulations of the furniture we wanted to
@@ -18,7 +20,7 @@ extruder."
 - **Assembly and motion:**
   - MechAssembly / MechPartInstance / MechJoint;
   - the 1-DOF motion engine;
-  - **the existing drawer example `mfx-3` with motion cases and checks** (`mech_motion_seed.py:89-240`);
+  - **the existing drawer example `mfx-3` with motion cases and checks** (`mech_motion_seed.py`: assembly `mfx-3-drawer-cassette` `:201-273`, motion cases `:113-147`);
   - Bench (MechBenchDesign);
   - FreeCAD relay for geometry / STEP;
   - parametric_parts (drilled plate, rod, rect tube, ...).
@@ -36,7 +38,8 @@ extruder."
 | **Hinged-door cabinet** | revolute joints, hinge families (the hinge GrabCAD references give dimensional facts), door sag |
 | optional **rolling cart** | casters (purchased, as library parts), wheel / caster bracket families, tipping check |
 
-Each piece is a ParametricAssembly over families, so width, depth, height, shelf count and drawer count are parameters.
+Each piece is a ParametricAssembly over families (R1: today `ParametricAssembly` is an unused Python class, and
+there is no hinge, caster, snap-fit, panel or printed-slide family; see slice pfp-1b), so width, depth, height, shelf count and drawer count are parameters.
 
 ## 3. Manufacturing realities (from ManufacturingCapability, F2 / F §1a)
 
@@ -108,5 +111,5 @@ drills are all checked the same way.
 - **D-pfp-1** RESOLVED 2026-11-28: "extruder" was not a specific term; every manufacturing tool gets its limits defined
   (materials, tolerances, scales, dimensions) as ManufacturingCapability rows (F §1a). The proof uses the printers.
 - **D-pfp-2** Which printers to model first (bed sizes decide splice counts); same list as D-dma-3.
-- **D-pfp-3** Default printed material for structure (PETG vs PLA vs PA-CF) and the shelf design load.
+- **D-pfp-3** Default printed material for structure (PETG vs PLA; R1: PA-CF is not in the core model, `pa6-gf30` is, and only `pla` / `petg` have printed conditions) and the shelf design load.
 - **D-pfp-4** Which three storage pieces form the acceptance set (recommended: cubby, spliced shelf, drawer cabinet).

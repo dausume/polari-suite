@@ -1,5 +1,7 @@
 # Larger parts from smaller printed parts (agg) — sub-plan H of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** the design stands. Recommended change: an aggregate is a `CompositionNode` rather than a new row model (R-13); the FEM check is 2-D. Slices agg-0..2 are re-cut with tests. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 Status: **PLAN.**
 
 His words (2026-11-28): "we may need to account for how to make larger part approximations by aggregating the smaller

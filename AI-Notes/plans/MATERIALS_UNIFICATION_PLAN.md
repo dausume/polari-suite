@@ -1,5 +1,7 @@
 # One material model for every module (arc `mat`) — sub-plan A of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** built as claimed; selftests pass. For the furniture proof only the printing part of mat-4 is needed (slice dma-8, R-16); printed conditions exist only for `pla` and `petg`, spelled `printed-XY` / `printed-Z`. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 (Moved here from `~/mech-app/MATERIALS_UNIFICATION_PLAN.md`, which now only points here. Code paths refer to the econ
 mech-app tree, `~/mech-app/framework`.)
 
@@ -91,7 +93,8 @@ the check refuses and names it. Properties come from `material_view`; missing on
   - printed PLA/PETG (layer direction).
 - **mat-8** assignment: beams, fittings and parts take material_ref with the process check; mass and EI come from the
   view; page tables.
-- **mat-9** (Dustin) retire the mirrored properties_json and the 0-row `Material` trees.
+- **mat-10** (Dustin, D-mat-5) retire the mirrored properties_json and the 0-row `Material` trees. (Renumbered in
+  review R1: mat-9 is the coverage slice in §5.)
 
 ## 4. Decisions for Dustin
 
@@ -100,6 +103,7 @@ the check refuses and names it. Properties come from `material_view`; missing on
 - **D-mat-2 (decided 2026-11-28: section + value rows)** sub-object shape: section rows + value rows keyed by the vocabulary (recommended: one schema for every
   module, values carry basis/condition/direction), vs one typed class per section.
 - **D-mat-3** canonical names are kebab-case; old snake/opt ids become aliases.
+- **D-mat-5** when to retire the mirrored `properties_json` (mat-10): his call, after parity is proven everywhere.
 - **D-mat-4** core seeds move from the hard-coded tuples in polariServer.py to a materialsScience seedPairs manifest
   entry.
 

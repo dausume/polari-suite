@@ -1,5 +1,7 @@
 # Crucible hoist and pour — pilot test case (cpt), sub-plan E of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** deferred; anchors corrected, design not re-sliced. GEARS_PLAN gr-6 covers planetary and worm together. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 Status: **PLAN, nothing built.**
 
 The pilot, in his words:
@@ -16,15 +18,15 @@ The pilot, in his words:
 
 | subsystem | exists | gap |
 |---|---|---|
-| hoist requirement | **`motors/m2_lift`**: CrucibleHoistRequirement (2.0 kg crucible, drum r 15 mm, worm 30:1 η 0.4 self-locking, pulley 2:1, lift 0.02 m/s), `hoist_report`, `lift_proof` with 1.5 margin, product `m2-hoist-drive` with 24 h hold gate (`objects/m2_lift/_shared.py:12-205`, `m2_product_seed.py`) | uses a worm, not a planetary; no crucible geometry |
-| planetary gearbox | `gears/custom/planetary.py` planetary_ratio (buildable flag), configurations; equation rows; involute geometry (`mathshapes/custom/gear_geometry.py`) | **no seeded planetary train**; `solve_train` refuses planetary chaining (`gear_kinematics.py:46, ~227`) |
+| hoist requirement | **`motors/m2_lift`**: CrucibleHoistRequirement (2.0 kg crucible, drum r 15 mm, worm 30:1 η 0.4 self-locking, pulley 2:1, lift 0.02 m/s), `hoist_report`, `lift_proof` with 1.5 margin, product `m2-hoist-drive` with 24 h hold gate (`objects/m2_lift/_shared.py:12-84` seeds, `:91-204` hoist_report, `:205` lift_proof; `m2_product_seed.py:40, 163`) | uses a worm, not a planetary; no crucible geometry |
+| planetary gearbox | `gears/custom/planetary.py` planetary_ratio (buildable flag), configurations; equation rows; involute geometry (`mathshapes/custom/gear_geometry.py`) | **no seeded planetary train**; `solve_train` refuses planetary chaining (`gear_kinematics.py:217-227`) |
 | lift motion | mech 1-DOF engine: slider + gravity, reflected_inertia (`motion_engine.py`) | lift assembly not modelled |
-| heating | materialsScience fem_plate_thermal / transient; waxprint auger_melt (lumped, Biot check, enthalpy) and WaxFeedstockDefinition (cp, latent heat, k, melt window); ThermalProcessingProfile wax windows (beeswax 62-64, carnauba 82-86 °C) | **no heater object, no temperature sensor model**, no crucible heat model |
+| heating | materialsScience fem_plate_thermal / transient; waxprint auger_melt (lumped, Biot check, enthalpy) and WaxFeedstockDefinition (cp, latent heat, k, melt window); ThermalProcessingProfile (`materialsScience/thermal_windows.py:30`) wax windows (beeswax 62-64, carnauba 82-86 °C) | **no heater object, no temperature sensor model**, no crucible heat model |
 | wax | MSM waxes, WaxFeedstock, MasterFeedstock pellets | wax properties not yet in core sections (mat-3) |
 | casting | MoldDefinition (derive_mold, stock box), sprue strategies, simulate_fill, pour_loading_report, chains | **fill sim refuses wax** (geopolymer-slurry, water-test only); **no standard mold block, no standard pour opening, no crucible / ladle** |
-| shapes | mathshapes hollow frustum with walls (`shape_geometry.py:180-669`), pot from wall thickness (`shape_modify.py:301`), spool / drum (`spool_geometry.py:48`) | no crucible family with spout / pivot; no slotted mold block family |
+| shapes | mathshapes hollow frustum with walls (`shape_geometry.py:180-232`, shell mesh from `:669`), pot from wall thickness (`shape_modify.py:301`), spool from a winding (`spool_geometry.py:48`; no drum) | no crucible family with spout / pivot; no slotted mold block family |
 | frame | extrusion beams + fittings + corner cube; materials | — |
-| electronics | Uno R3 geometry (pv_shapes.py), breadboard seeds; ULN2003 PartBoard; Voron heater / thermistor pins as reference | **no thermocouple amplifier, SSR / MOSFET heater driver or stepper driver rows**; no 3-D board placement (sub-plan B) |
+| electronics | Uno R3 geometry (pv_shapes.py), breadboard seeds; ULN2003 PartBoard (`board/custom/part_seed.py:56`); Voron heater / thermistor pins as reference | **no thermocouple amplifier, SSR / MOSFET heater driver or stepper driver rows**; no 3-D board placement (sub-plan B) |
 | materials | aluminium 6061-T6 / 6063 / 6060 / 6105 in the core; waxes as MSM identities | wax thermal and density sections (mat-3 / 4); aluminium thermal values partly priors |
 
 ## 2. The machine (first concept; every dimension is a family parameter)

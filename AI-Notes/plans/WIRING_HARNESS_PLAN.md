@@ -1,5 +1,7 @@
 # Wiring and harness routing (wrh) — sub-plan D of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** deferred; anchors confirmed, design not re-sliced. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 Status: **PLAN, nothing built.** The goal is to account for wiring at the mechanical level: each wire's physical path
 through the chassis, kept tight and organised with brackets and clips, with its electrical and thermal limits.
 

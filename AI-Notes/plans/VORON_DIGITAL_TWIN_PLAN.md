@@ -1,5 +1,7 @@
 # Voron 0.2 and 2.4 full models, and the printer fleet (vtw) — sub-plan I of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** §3.1 and §3.2 are confirmed, with one correction of emphasis: the 0.2 chassis work (96 files) is Python and JSON outside the object tree, so vtw-1 is a promotion to rows; the printer splice was already specified as mxc-8 (`MECH_FREECAD_INTERCHANGE_PLAN.md` §9.3). vtw-0 is absorbed into dma-6; CoreXY ghost drives need a named sub-slice; ASA is not in the material model. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 Status: **PLAN.** The fleet capability rows (§2) are part of F2 / pfp-0, so they come NOW. The full models (§3)
 come after the printed-furniture proof (G): **Voron 0.2 first, then Voron 2.4.** They are the first full
 embedded-systems targets: frame, motion, electronics and firmware of real machines.

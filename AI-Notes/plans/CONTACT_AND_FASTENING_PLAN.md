@@ -1,0 +1,107 @@
+# Contact forces and fastening torque (cft) — sub-plan K of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
+
+Status: **PLAN, building started 2026-11-28** (Dustin: "We should also build out the capability for simulating contact
+forces and fastening torque"). Review R1 had left both as named gaps on an assembly step (R-4). This plan turns them
+into checks.
+
+Code anchors are in `~/mech-app/framework` at `6ca292fa6`, relative to `modules/`.
+
+## 1. What exists
+
+| thing | state | anchor |
+|---|---|---|
+| Tightening state on a joint | `MechJoint.preload_json` = `{torque_nm, clamp_n, basis}`. The field exists; only seeds write it and nothing computes or checks it. | `mech/objects/assembly/MechJoint.py:50-52` |
+| Thread data | ISO 262 coarse pitch per size; screw variants carry `d`, `pitch`, `thread_length`. No property class (8.8, 12.9, A2-70), no proof load, no head bearing diameter check. | `mech/custom/catalog_import.py:140-163` |
+| Thread engagement, clearance holes | Numbers only, no forces. | `mech/custom/fit_checks.py:117, 123, 400-517` |
+| Friction pairs | `friction_json` on `MechMaterialOption`: `{counter_id: {mu_static, mu_kinetic, basis}}`, mostly textbook priors and plan knobs. | `mech/objects/material/MechMaterialOption.py:65-70` |
+| Contact in motion | A `MechContact` row gives μ to the slide run. A joint limit is an inelastic hard stop (velocity → 0), with no stiffness and no impact force. Rotary runs refuse a contact row. | `mech/custom/motion_engine.py:13-14, 372`; `motion_runs.py:211-217, 386` |
+| Reactions | One slide reports `normal`, `side_force`, `tip_moment_nm`. No assembly-wide joint reactions. | `mech/custom/motion_engine.py:290-291, 343-344` |
+| FEM | scikit-fem 2-D elasticity. States "no contact". | `/materialsScience/engines/fem_engine.py:189, 236` |
+| Geometry contact | One offline script checks a grub screw against an extrusion; its scope note says "no … preload". | `mech/custom/freecad/bracket_grub_contact.py:76` |
+| Solvers on econ | numpy, scipy, scikit-fem are installed. Chrono, MuJoCo, PyBullet, trimesh, manifold3d and sfepy are not. | checked 2026-11-28 |
+
+## 2. What "simulating" means here, in levels
+
+Each level is useful by itself and has hand-checkable tests. The levels are ordered by value to the furniture proof
+and by how sure the physics is. A result always says which level produced it.
+
+**Fastening**
+
+| level | answers | method |
+|---|---|---|
+| F1 torque ↔ preload | "Tighten to what torque, and what clamp force does that give?" | The standard metric-thread relation: T = F·(0.159·P + 0.577·μ_thread·d₂ + μ_head·D_m/2), with d₂ = d − 0.6495·P and D_m the mean head bearing diameter. The scatter of hand or tool tightening gives a minimum and a maximum preload. |
+| F2 joint checks | "Does the joint survive that preload, and does the preload hold the load?" | Screw tension against proof stress (A_s = π/4·(d − 0.9382·P)²); thread stripping in the tapped part; crushing under the head; slip (μ·F_min against the shear load); separation (F_min against the external tension share, using screw and clamped-part stiffness). |
+| F3 tightening run | "What does tightening look like over time?" | Torque against turn angle from snug: each turn advances one pitch and stretches the screw-and-part spring. This is the recorded motion a step animation replays, and it gives the number of turns. |
+| F4 loss of preload | "Is it still tight next year?" | Embedding loss (a cited allowance) and, in plastic, creep relaxation. Creep data does not exist yet, so this grades invalid for `creep` until it does (dma-8). |
+
+Printed plastic is the hard case, and the common one here: crushing under the head, thread stripping in a printed or
+heat-set thread, and relaxation govern far below the screw's own strength. Heat-set insert pull-out and self-tapping
+strip torque are measured values, not formulas. They are limit rows with a source, or a named gap.
+
+**Contact**
+
+| level | answers | method |
+|---|---|---|
+| C1 joint reactions | "How much force goes through each joint when the shelf is loaded?" | Free-body equilibrium of every part under gravity and the load case. Exact when the supports are statically determinate. Otherwise it needs part stiffness (C1b). |
+| C1b shared reactions | The same, for redundant supports (a shelf on four brackets). | A 3-D frame model with beam stiffness. This is structural analysis, so it is an addition to materialsScience, not to mech (ruling of 2026-11-03). |
+| C2 contact pressure | "Is the surface crushed where parts touch?" | Reaction ÷ real contact area, where the area is the touching faces of the B-rep solids (FreeCAD relay). Curved contacts (ball on race, roller on rail, pin in bore) use Hertz formulas. |
+| C3 insertion force | "How hard do I push, and can a hand do it?" | Press fit: Lamé interference pressure × μ × area. Snap fit: cantilever deflection force and peak strain. Slide: μ·N. The fit's tolerance range gives a force range. It is compared with a capability limit (hand push, mallet, arbor press). |
+| C4 stops and impacts | "What force hits the end stop when the drawer slams?" | A compliant stop in the motion engine (spring and damper in place of the instant stop). For no damping the peak is v·√(k·m). The existing hard stop stays the default. |
+| C5 contact stress | "What is the stress in the slot lip under the T-nut?" | 2-D contact added to `fem_engine` (materialsScience), checked against the Hertz line-contact formula. |
+| C6 bodies colliding over time | "Parts bouncing, sliding and settling under gravity, on real shapes." | A general multi-body contact engine. None is installed. See §5, K-3. |
+
+## 3. Data this needs
+
+| data | where it goes | state today |
+|---|---|---|
+| Screw property class and proof stress | on the fastener variant (`strength_class`), values from ISO 898-1 (steel) and ISO 3506-1 (stainless), cited | absent; unknown class → the check grades provisional and assumes nothing |
+| Thread and head friction | friction rows per pair and lubrication state | priors only; uncited → provisional |
+| Tightening scatter | a `force-torque` limit row on the tool's capability (torque driver range and accuracy; "hex key by hand" with a wide stated range) | absent; uses dma-3 limit rows |
+| Compressive and shear strength of the clamped and tapped material, per printed condition | core material values | yield exists for metals; printed plastics are thin (dma-8) |
+| Insert pull-out, self-tapping strip torque | limit rows with a source | absent → named gap |
+| Hand force limits | a capability `hand-assembly` with cited ergonomic limits | absent |
+| Stop stiffness | derived (Hertz or part stiffness) or a stated knob | absent |
+
+The rule is the one materials coverage already uses: a missing value is a named gap, an uncited one makes the result
+provisional, and nothing is filled in silently.
+
+## 4. Slices
+
+Each slice is rows + Python wrapped as an analysis + a hand-computed selftest. No custom API, no direct DB writes.
+
+| slice | builds | needs | test |
+|---|---|---|---|
+| **cft-1** fastening engine (F1, F2, F3) | `mech/custom/fastening.py`: pure functions for torque ↔ preload, stress area, screw and frustum stiffness, the five joint checks, and the torque-angle run | nothing | M5 × 0.8, μ = 0.14 both, D_m stated: T for a stated F equals the hand sum of the three terms; A_s(M3) = 5.03 mm², A_s(M5) = 14.2 mm²; zero friction leaves only the pitch term F·P/2π; slip and separation margins by hand for one joint; the turn count equals engaged length ÷ pitch |
+| **cft-2** fastening on joints | analysis `mech-joint-fastening`: reads a `MechJoint`, its fastener variants, the clamped stack and materials; writes the recommended torque and resulting clamp range into `preload_json`; grades with the coverage words; `strength_class` on fastener variants with cited table values | cft-1; dma-2, dma-3 for tool limits | a seeded corner joint gives a torque and names every provisional input; a joint with an unknown screw class grades provisional and says why; a printed part under an M5 head at the steel-rated torque fails "crushing under head", naming both numbers |
+| **cft-3** insertion forces and Hertz (C2 formulas, C3) | `mech/custom/contact_forces.py`: press fit, snap fit, sliding insertion, Hertz sphere-on-flat and cylinder-on-flat | nothing | each against its textbook formula with the arithmetic in the check; zero interference gives zero force; the force range widens with the tolerance range |
+| **cft-4** joint reactions (C1) | analysis `mech-assembly-reactions`: equilibrium of each part; refuses a redundant support set by name | dma-2 | a beam on two supports with a point load at a third of the span gives 2W/3 and W/3; a cantilever gives the wall force and moment; a four-bracket shelf refuses and names the redundancy |
+| **cft-5** contact area and pressure (C2) | contact faces from the B-rep through the FreeCAD relay; mean pressure against the material's limit | cft-4; asi-2 relay | a 20 × 20 mm block on a plate reports 400 mm² and W/400; two parts 0.1 mm apart report no contact |
+| **cft-6** compliant stops (C4) | optional stop stiffness and damping in `motion_engine`; peak stop force in the run summary | dma-7 landed | a mass m at speed v into a spring k peaks at v·√(k·m) within the step error; with no stiffness given the result is identical to today's (motion selftest stays 41/41) |
+| **cft-7** step checks | the assembly-step proof (asi-2) gains two checks: insertion force within the step's tool capability, and fastening passes. The step sheet shows the torque, the tool and the turn count | cft-2, cft-3, asi-2 | a step whose press fit needs more than the hand limit fails naming the force and the limit; a step with a provisional torque is shown as provisional, not as proven |
+| **cft-8** shared reactions (C1b) | a 3-D frame solver in materialsScience; `mech-assembly-reactions` uses it for redundant supports | cft-4; K-2 | a propped cantilever gives 5wL/8 and 3wL/8; the symmetric four-bracket shelf gives W/4 each |
+| **cft-9** FEM contact (C5) | 2-D frictionless contact in `fem_engine` | K-2 | cylinder on flat matches the Hertz half-width and peak pressure within a stated tolerance at a stated mesh |
+| **cft-10** engine spike (C6) | a written answer and one benchmark: Project Chrono on real part meshes | K-3 | a block sliding down a slope stops or slides according to μ against tan θ; a recorded yes or no |
+
+Order: cft-1 and cft-3 now (they depend on nothing). cft-2 and cft-4 after dma-2 and dma-3. cft-6 after dma-7.
+cft-5 and cft-7 with asi-2. cft-8 before pfp-3 (the spliced shelf is a redundant structure). cft-9 and cft-10 last.
+
+## 5. Decisions
+
+Dustin said "go with your recommendations" on 2026-11-28, so these proceed as recommended unless he says otherwise.
+
+| id | decision | recommendation |
+|---|---|---|
+| **K-1** | Do the new checks gate a step's "proven" grade? | Yes, from the slice that adds each one (cft-7). Until then the step shows the item as a named gap, as R-4 said. A provisional input gives a provisional step, never a silent pass. |
+| **K-2** | Where do the frame solver (cft-8) and FEM contact (cft-9) live? | In materialsScience, with mech calling them by name, following the 2026-11-03 ruling that structural analysis stays there. |
+| **K-3** | A general multi-body contact engine (C6)? | Spike it last. Project Chrono (BSD-3) is the candidate because it handles non-convex triangle meshes without hulls. It works on meshes, so under R-5 its forces are graded by mesh convergence and it never gives the "clear" verdict. MuJoCo and PyBullet need convex pieces, which the 2026-11-28 ruling forbids. It would run on the worker, not in the framework process. |
+| **K-4** | Screws of unknown property class (kit hardware)? | Grade provisional and compute against the lowest class the standard allows for that product, stated on the result. |
+| **K-5** | Hand-tightened screws with no torque tool? | Allowed, shown as "uncontrolled torque" with the wide scatter range, and a torque driver suggested as a capability that would tighten the range. |
+
+## 6. Limits to state on every result
+
+- F1 depends on friction more than on anything else. With priors for μ, the preload is known to roughly ±30 %; the
+  result says so until friction is cited or measured.
+- C1 treats parts as rigid. C2 gives a mean pressure, not a peak. Peaks need C5.
+- C3 for printed parts depends on the printed dimension, so it is a range from the machine's tolerance rows.
+- None of these is validated against a physical build until Dustin assembles the cubby (asi-4) and the measured
+  torques and push forces are recorded beside the predictions.

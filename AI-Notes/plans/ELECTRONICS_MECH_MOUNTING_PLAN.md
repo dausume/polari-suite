@@ -1,5 +1,7 @@
 # Electronics ↔ mechanical mounting (emm) — sub-plan B of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** deferred; anchors corrected, design not re-sliced. `BreadboardLayout` field is `pitch_mm`; `mounted` is written by `bench_mount.py:82` but missing from the `BenchConnection` kinds comment. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 Status: **PLAN, nothing built.** The goal is that boards, breadboards, protoboards and PCBs, plus the simulations bound
 to them, can be placed in mechanical models and mounted to beams through real mounts.
 
@@ -7,8 +9,8 @@ to them, can be placed in mechanical models and mounted to beams through real mo
 
 | need | exists | gap |
 |---|---|---|
-| board identity | `board.BoardDefinition` (BoardDefinition.py:9), `BoardInstance`, `BenchBoard` (electrodevice) | no physical fields |
-| board 2-D geometry | `electrodevice.BoardOutline` (w, h); `BreadboardLayout` (pitch 2.54, rows, rails); `pcb.PcbBoard` (outline_json, thickness_mm); `BoardFoothold` x/y; Uno R3 outline + 3 cited holes (pv_shapes.py:218-331); breadboard seeds (`_board_seeds.py:18-41`); BUD 47 × 36.1 mm, 8.4 mm deep in text only | no thickness for devboards / breadboards; one hole uncited; no component height envelope; protoboard and pcb BoardModel kinds reserved |
+| board identity | `board.BoardDefinition` (BoardDefinition.py:9), `BoardInstance`, `BenchBoard` (`electrodevice/objects/layout/BenchBoard.py`) | no physical fields |
+| board 2-D geometry | `electrodevice.BoardOutline` (w, h); `BreadboardLayout` (pitch 2.54, rows, rails); `pcb.PcbBoard` (outline_json, thickness_mm); `BoardFoothold` x/y; Uno R3 outline + 3 cited holes (pv_shapes.py:217-225, 320-343); board model seeds (`_board_seeds.py:18-45`, layouts `:53-62`, outlines `:64-69`); BUD outline row 47.0 × 36.1 mm (not drawable), 8.4 mm depth in its basis text only | no thickness for devboards / breadboards; one hole uncited; no component height envelope; protoboard and pcb BoardModel kinds reserved |
 | 3-D placement | `mech.MechPartInstance.placement_json` {origin, rotation}; `MechAssembly`; `MechJoint` | boards never placed in 3-D |
 | board-on-board | `board/custom/bench_mount.py` (2-D x, y, rotation; one BenchConnection per pin, kind `mounted`) | 2-D only |
 | 3-D models | pcb `KiCadArtifact` lists `.step` as '3d-model' without parsing; `ingest.py:117` can run `kicad-cli pcb export step` | no 3-D ref on board rows |

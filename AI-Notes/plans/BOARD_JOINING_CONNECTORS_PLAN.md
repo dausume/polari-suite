@@ -1,5 +1,7 @@
 # Board joining and connectors (bjc) — sub-plan C of EMBEDDED_SYSTEMS_APP_PLAN, 2026-11-28
 
+> **Review R1 (2026-11-28):** deferred; one fact corrected, design not re-sliced. See `EMBEDDED_PLAN_SET_REVIEW_R1.md`. **Ruled 2026-11-28:** Dustin accepted every R1 recommendation; where this plan's slice list differs from §4 of the review file, the review file is in force.
+
 Status: **PLAN, nothing built.** The goal is that soldering two PCBs together, PCBs onto protoboards, header mates, and
 custom printed connectors (from open-source models and purchasable standard parts) are modelled as physical + electrical
 joins.
@@ -9,7 +11,7 @@ joins.
 | need | exists | gap |
 |---|---|---|
 | electrical connections | `board.BenchConnection` (wire / jumper / mated / mounted), `SystemLink` (trace, jumper-wire, usb ...), `pcb` Route / NetGeometry (copper length) | no solder joint, crimp or connector housing rows |
-| physical joins | `composition.InterfaceDefinition` (retention snap / groove / fastener / adhesive, `interface/_shared.py:13`), `mech.MechJoint` | no `solder` / `crimp` retention; no join that is both electrical and mechanical |
+| physical joins | `composition.InterfaceDefinition` (retention snap / groove / fastener / adhesive, `interface/_shared.py:13`), `mech.MechJoint` | `solder` retention exists (R1); no `crimp`; no join that is both electrical and mechanical |
 | connectors | `board.Connector` / `ConnectorPin` (header / usb / icsp, footprint name); `pcb` Footprint / LandPattern / PcbPad (drill, pad sizes, pitch) | no connector catalogue (Dupont, JST-XH/PH, screw terminals, pin headers) with mated geometry; no 3-D housing |
 | board-on-board | `bench_mount` (2-D) | no stack height / mated height |
 | open-source references | mech library / FreeCAD conversion pipeline; NopSCADlib cited for extrusions; licence rules | connector models not surveyed yet |
