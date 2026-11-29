@@ -366,6 +366,9 @@ baselines were re-run on the combined tree by the reviewing session (host run; i
 | print-orientation fix | verified | feasibility 50/50, lattice rules 34/34, access 41/41, beam split 36/36, shopprofiles 32/32, route 50/50 | `mech-part-feasibility` now checks each orientation against envelope AND print rules (default); old behaviour kept as labelled `orientation_mode='envelope-only'`. Slotted lattice beams are chosen **standing**: piece length capped by Z, bending in `printed-Z` (the weak condition). 1200 mm: 350 × 350 × 345 → 4 × 300; CORE One → 5 × 240; Voron 0.2 → 10 × 120. `dustin` by scenario is now 5, 4, 4, 4, 4. A flat-printable slot (45° lip underside) cannot be expressed by the current lattice grammar; what it would need is noted in `lattice_print_rules.py` |
 | bracket corner | built, **not fastenable with today's rows** | `mech.mech_bracket_frame_selftest` 70/70 | `corner='bracket'` on `open-frame`; new recipe `corner-bracket` (new design; FreeCAD probe: valid solid, screws and hex key clear); analysis `mech-frame-corner-comparison`. No catalogue bracket fits (hole clearance, leg width, thread). **No catalogue T-nut fits the printed lattice slot**, so all 64 bracket screw positions are invalid joints and the frame is 28 loose bodies. With a test-only T-nut that fits: mobility 0 at 2 screws per leg. Missing: a T-nut row for M6 in an 8 mm slot (body ≤ 16.5 mm wide, ≤ 7 mm tall, stem ≤ 2 mm, shoulders clearing the 45° flank) |
 
+| flat-printable slot | verified, partly feasible | `mech.mech_flat_slot_selftest` 64/64 | optional `slot_lip_underside_deg` on `MechExtrusionSystem` (0 = flat, all 16 existing presets hash-identical). A 45° lip underside prints lying flat for slots facing the bed or facing up; **a side-facing slot cannot print at any lip angle** (its upper lip starts in mid-air). Seeded as new designs: systems `p20-s6-flat`, `p30-s8-flat`, presets `20x20-2-flat`, `30-2-flat` (slots top and bottom, covered channels on the sides). New recipe `tslot-nut-sloped` (printed body, captive thin steel nut: M5 at 30 mm, M3 at 20 mm). FreeCAD probe passed. 1200 mm on 350 × 350 × 345: 3 × 400 mm lying, `printed-XY`. Evidence and what needs a real print: `AI-Notes/evaluations/FLAT_PRINTABLE_SLOT_EVALUATION.md`. A two-slot beam cannot make a bracket box frame (32 of 64 screw positions land on covered faces) |
+| beam strategy study | verified | `mech.mech_beam_strategy_selftest` 66/66 | rows `MechBeamStudy`, `MechBeamStrategyResult` (kept per revision); analyses `mech-beam-strategy-study`, `-compare`, `mech-beam-fem-cross-check`. Eight duties run and kept. Record and reading: `AI-Notes/evaluations/BEAM_STRATEGY_STUDY_R1.md`. Shelf beam (540 mm clear span, 10 kg per beam **assumed**, limit span/200): stiffness governs, not strength; all printed results provisional; creep invalid; compression side and splice hardware not evaluated |
+
 **Rulings, Dustin 2026-11-28 (applied):**
 - The SV08 is an unassembled kit. Tools and assets carry a readiness status (`mech/objects/access/_shared.py`
   `READINESS`): in parts with no assembly yet (`in-parts`), partly assembled, being set up, working, broken,
@@ -378,6 +381,13 @@ baselines were re-run on the combined tree by the reviewing session (host run; i
 - Extend the profile rules to allow flat-printable slots "if they are feasible in the real world" (in progress).
 - Explore strategies that remedy the bending weakness of standing prints, including an added support part under
   the beam; try several, compare, and keep every result (in progress: `mech-beam-strategy-study`).
+- Shelf design load: **10 kg per beam** "should be fine for our initial shelving targets" (settles D-pfp-3 for the
+  first shelving).
+- Shelf construction (recommendation accepted): four-slot posts printed standing, two-slot flat-printable rails
+  printed lying flat, the rail-underneath strongback kept for longer spans; splices kept out of the middle fifth.
+- Next work, in his words: "the rework on merging materials so we can later merge mech and electronics and building
+  out the test shelving" → materials mat-3, mat-4, mat-5 and the missing printed-material strengths; then agg-1,
+  pfp-2, pfp-3. Second batch committed locally: framework `3554c69ea`.
 - "Your recommendations on other matters": (1) brackets fasten through a T-nut sized for the lattice slot, to be
   added as a new part (the standard slot is not widened); (2) today's work is committed locally, not pushed:
   framework `4ecc79662` on `econ/mech-app-20261126`.
