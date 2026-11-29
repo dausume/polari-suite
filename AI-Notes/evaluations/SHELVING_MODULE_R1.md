@@ -62,3 +62,69 @@ then `schedule_persist`. There is no `manager.db.*` call.
 - **For a ruling:**
   - whether the shelf-unit tiles should get a load-study default other than the first tile;
   - whether design ids should be chosen by the caller (as now) or derived from the generator parameters.
+
+## Update, later on 2026-11-29
+
+**New row: `ShelvingScenario`.** It is a reusable requirement, not a design. It holds:
+
+- kind and size (outer size, or the interior wanted: recorded, but the search uses the outer size)
+- levels, the target load per level, and the load kind (only a uniform load is checked)
+- items to stow, with counts
+- the corner preference
+- the constraint: "all printed", "hybrid allowed" or "any"
+- the machine and the access profile
+
+**New analysis: `shelving-design-for-scenario`.** It is a fixed, ordered list, not an optimiser:
+
+1. **All printed:** as generated, then ribs, then four-edge capture, then 1 joist, then 2 joists.
+2. **Hybrid:** only the governing element is swapped. When the panel governs, it becomes a bought sheet, tried in a
+   fixed order. When the rails govern, it says no generator option swaps a rail.
+3. **Non-printed:** named. No generator option makes the frame non-printed.
+
+Each candidate is generated and checked. The first one that meets the target, has no invalid joint and stows the
+items is recorded with the existing rows: the design, its interior, its cost with print hours, and a load check. The
+search itself is kept as a `ShelvingOptionStudy`, with one `ShelvingOptionResult` per candidate saying why it failed.
+When nothing meets the target, it says so and records the best one found.
+
+A shelf unit's level is rated as the weakest tile times the tiles on a level, because a uniform load shares out by
+area. The search does not check the shelf beams (mech-shelf-unit-check does), the rails' strength, or creep, and it
+says so.
+
+Results: the cubby scenarios are in CUBBY_COST_AND_STOWAGE_R1.md. The shelf unit (600 x 300 x 800, three-way) at
+10 kg per level is met by the tiles as generated: the governing tile allows 12.99 kg and a level has 6 tiles, so
+77.9 kg per level by the tiles alone. The shelf beams are not part of that figure (they were checked at 10 kg per beam
+in TEST_SHELVING_R1). Printing the whole unit at 8 g/h: 51.76 days.
+
+**Support options on the shelf unit** (the same parameters as the cubby):
+
+- **Ribs (3 x 4 x 10 in every tile, bracket corners):** generated with 0 invalid joints. The corner tile rises from
+  13.5 kg to 52.9 kg, taken as the ribbed one-way strip because that bound is higher than the plain four-edge plate.
+- **`support_joists=1`:** one more joist under each tile column. The tile check reads it (sub-spans 52.5 + 52.5) and
+  the corner tile rises to 24.9 kg. But the two joint plates that meet under the mid rail from either side overlap,
+  so 9 joints come out invalid and are named. **The existing seam joists' plates have the same overlap.** The
+  generator never looked for overlaps before, and the new collision check only runs on the support joists. This needs
+  a decision (see below).
+
+**The ruling asked for in R1 is now applied.** A shelf unit's load study defaults to the governing tile, the one with
+the lowest allowable load (`mech-panel-load-check` with `panel='governing'`), not the first tile.
+
+**The shelf-tile check was wrong, and is fixed.** It used to report 1324.89 kg for a 4 mm tile. A rail running
+perpendicular to a tile edge, such as the mid rail or an end joist, was read as supporting that edge as well, so both
+clear spans came out 0 mm. Now a support only holds the edges across its long direction. The tile is held on four
+edges, 135 x 105 mm clear:
+
+- A corner tile allows 13.5 kg.
+- A middle-column tile (150 mm clear between the seam joists) allows 13.0 kg. That tile governs.
+- Both values were checked by hand against the Timoshenko plate table.
+
+**Option results now store printed hours** and how they were found (`hours_basis_json`, a new column). These use the
+stated 8 g/h default, because no device rate is held.
+
+**Registration:**
+
+- `ShelvingScenario` in `feature_imports`, `defClassList` and the manifest.
+- `shelving_scenario_seed.py`, appended to the shelving seed pairs.
+
+**For a ruling:** the seam-joist and support-joist end plates under a mid rail overlap (two 6 mm plates in the same
+place). One fix would be one shared plate across the mid rail, holding both joists and the rail. Until then the
+shelf unit's seam-joist joints are written valid even though their plates overlap.

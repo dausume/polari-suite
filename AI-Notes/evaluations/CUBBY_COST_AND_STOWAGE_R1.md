@@ -1,5 +1,55 @@
 # Cubby cost, stowage and floor load: R1 (2026-11-29, re-based on the 7.6 mm floor)
 
+## Update, later on 2026-11-29 (Dustin: "go with your recommendations", and reusable supports)
+
+Read this first. It changes some numbers further down; where it does, the old figure is marked "was".
+
+- **Print hours are now given.** The device rate is read from a new limit group `rate` (key
+  `deposition_rate_g_per_h`). A row with that key in another group still counts, after the `rate` rows. No device rate
+  is seeded, so every figure uses Dustin's stated default of 8 g/h and is graded provisional. The option study and the
+  hybrid ladder now carry printed hours the same way (for example the 7.6 mm three-way floor panel, 254 g: 31.75 h,
+  shown as 1.32 days). The shelving rows store the hours and how they were found.
+- **Print time over 24 h is shown in days** (Dustin: "If it is over 24 hours, convert the units to days"). A day here
+  means 24 h of continuous printing, not a working day. The stored number is still in hours, so the sums and checks
+  do not change. Whole cubbies at 8 g/h: three-way 2145 g = 268.1 h = **11.17 days**; bracket 2772 g = 346.5 h =
+  **14.44 days**.
+- **The bracket cubby's opening was understated.** Each bracket was treated as a solid 48.75 mm box. It is really an L
+  of two 5 mm plates, and an item can pass inside the L. With the brackets modelled as their two legs, the bracket
+  cubby's opening is **170 x 127.4 mm** (was 180 x 83.65), and the clear box is 170 x 200 x 127.4 = 4.33 L (was
+  3.01 L). The 330 ml can now fits (6 upright). NEMA 17 motors: 24 (was 16). The three-way cubby is unchanged.
+- **Putting the top brackets above the rails gains nothing.** The new parameter `top_brackets='above'` was built and
+  checked: 0 invalid joints. But the posts end at the outer height, so the bracket's post leg above the rail needs the
+  same 48.75 mm of post that it used below. The top rails must drop by that much, and the opening is 180 x 83.65,
+  lower than the 127.4 mm with the brackets below. mech-assembly-dof also counts mobility 1 for it: the top panel then
+  hangs on one screw per post end, and the counter reads each single screw as a pivot. **The default stays `below`**,
+  which gives the same assembly as before.
+- **Reusable floor supports now exist in the generators** (both the cubby and the shelf unit, one implementation):
+  `support_material` (a sheet routes procure), `rib_count` / `rib_width_mm` / `rib_depth_mm` (ribs in the panel recipe,
+  so they count in mass, cost and print size), `support_joists` / `support_joist_profile` (real members with plated
+  joints), and `four_edge`. The defaults give the assemblies of before. The panel check reads each one back from the
+  geometry:
+
+| generated option | check on the generated design | option study predicted | why they differ |
+|---|---|---|---|
+| three-way, 3 ribs 4 x 10 | 69.08 kg | 69.08 kg | same |
+| bracket, 3 ribs 4 x 10 | 66.67 kg | 66.67 kg | same |
+| bracket, 1 joist (30-4-sloped) | 151.3 kg | 151.3 kg | same (the panel governs, so the solid-bar and profile joists agree) |
+| bracket, 2 joists | not valid | | the joists' end plates hit the y-rail brackets (named invalid joints) |
+| three-way, joists | refused | | a 30 mm joist does not fit the 11.2 mm under the floor |
+| three-way, four-edge | 69.75 kg, **8 invalid joints** | 71.9 kg | the study took the x span as 170; the generated panel spans 180. The turned y-rails meet the cube keys with a covered face |
+| bracket, four-edge | refused | 84.0 kg | needs corner notches round the posts; the panel recipe has no notch feature |
+| three-way, aluminium 6061-T6 sheet floor | 844.9 kg | 844.9 kg | same; the floor line routes procure and is unpriced |
+
+- **Scenarios** (shelving module, `shelving-design-for-scenario`), three-way cubby:
+
+| scenario | result | materials (USD, as consumed) | printing at 8 g/h |
+|---|---|---|---|
+| 20 kg, all printed | met by the default 7.6 mm floor, 28.2 kg | 76.98 | 11.17 days |
+| 60 kg, all printed | the floor fails, 3 ribs 4 x 10 meet it: 69.1 kg | 77.61 | 11.28 days |
+| 150 kg, all printed | not met. Best found: 3 ribs 4 x 10.2, 70.9 kg. Four-edge is invalid and joists do not fit | 77.62 (best found) | 11.28 days |
+| 150 kg, hybrid allowed | met by an aluminium 6061-T6 sheet floor, 844.9 kg | 69.35 + the sheet, unpriced | 9.85 days |
+
+
 The cubby is 240 x 200 x 250 mm, printed in PLA. **The floor is now 7.6 mm by default** (Dustin: "yes do the 7.6mm
 panel"). The new generator parameter `floor_thickness_mm` sets the bottom panel only. Top, back and sides keep
 `panel_thickness_mm` = 4. `floor_thickness_mm=4` gives back the earlier assembly exactly, including the same name.
@@ -49,7 +99,7 @@ Prices used (all observed 2026-11-29):
 | **materials cost as consumed** | **USD 76.98** | **USD 103.49 + 2 unpriced lines** | USD 73.37 / 99.70 + nuts |
 | purchase cost (whole spools and boxes) | USD 353.62 | USD 344.42 (unpriced lines not included) | same |
 | grade | provisional (the screw price is an estimate) | invalid (lines unpriced) | |
-| print time (separate account) | not estimated: no rate held | not estimated | |
+| print time (separate account, at the stated 8 g/h default; was "not estimated") | 11.17 days (268.1 h) | 14.44 days (346.5 h) | |
 
 The 7.6 mm floor adds 180 x 150 x 3.6 mm of PLA to the three-way option, 120.5 g or USD 3.61. The bracket option
 gains (180 x 200 - 4 holes) x 3.6 mm, 160.3 g or USD 4.81.
