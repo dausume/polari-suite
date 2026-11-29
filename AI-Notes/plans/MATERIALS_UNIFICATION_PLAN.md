@@ -128,7 +128,82 @@ the check refuses and names it. Properties come from `material_view`; missing on
   - `fem_engine.solve_elasticity_2d(orthotropic={E1,E2,nu12,G12,[E3,nu13,nu23],angle_deg})`, plane stress and
     plane strain. Isotropic results are unchanged.
   - `composition.data_refs.material_prop` falls back to the core model, and condition values come from the core.
-  - Still to do: motor_stress and tensormath fem_field read MagneticMaterialOption, waiting on mat-3.
+  - **Done with mat-3:** motor_stress (`_prop`, via `magnetics.custom.material_core.option_value`) and tensormath
+    (`tensor_ops.fem_case_solution`, `fem_field.seed_field_rows`) read through `material_view.facet_value`, core
+    first, the option row when the core holds nothing. Mirror phase: only a value the option itself contributed is
+    taken. Parity: `motors.motor_stress_core_selftest` (198 reads; failure_criterion x 33, load_cases x 4,
+    part_stress x 22 unchanged) and `tensormath.fem_field_core_selftest`.
+- **mat-3 done (magnetics, appearance, L0 values).**
+  - `magnetics/custom/material_core.py` + `magnet_core_seed.py` (manifest seedPairs): 33 options -> 32 cores
+    (23 new, 9 reused: geopolymer-ferrite, sol-gel-ferrite, ferrite-ceramic, wax-ferrite, sol-gel-silica, geopolymer,
+    alumina-ceramic, galvanized-bio-steel, mech's ndfeb). 216 entries: 191 numeric, 24 text, 1 declared n/a.
+  - All values are priors; source `magnetics MagneticMaterialOption <id> (<tag>)`. msci_material_ref is filled on
+    all 33. opt-alumina is corrected from alumina-geopolymer to alumina-ceramic.
+  - Where the reused core's default state is another contributor's (L0 values, or mech's ndfeb), the option's
+    section sits under condition = its id. The new field `MagneticMaterialOption.msci_condition` records it, and
+    value / fem_elastic read it first. This applies to 4 options: fired-ferrite-ceramic, ndfeb, plain-geopolymer,
+    alumina.
+  - Parity: `magnetics.material_core_selftest`.
+  - `materialsScience/scale_l0_values.py`: 14 L0 rows -> 57 values (32 ranges, 24 converted).
+    - Composition facts, nulls, a reference material and a unit-less value are skipped, each with its reason (22).
+    - Conditions: xerogel / aerogel / densified / porous, soft-grades / hard-grades, bulk-stand-in, process@cure /
+      sol-gel.
+    - Parity: `selftest_scale_l0_values`.
+  - Appearance:
+    - `materialsScience/material_appearance.py`: of 59 Material3D rows, 9 depict a substance (finish / phase =
+      condition) and 50 are declared display colours. New cores: water-ice and lead. Material3DDefinition gains
+      msci_material_ref / msci_condition, filled on seeded copies.
+    - `mech/custom/material_appearance.py`: 5 resolve_render finishes (6061 brushed / polished / anodised-black,
+      304 brushed / polished), and the 2 cited property profiles under condition = the profile id.
+    - RenderingMaterial has 0 rows; `rendering_material_sections` maps future rows.
+  - Coverage: soft-magnetic-core, permanent-magnet, core-loss, failure-criterion added; electrical-conduction
+    accepts electricalConductivity.
+- **mat-4 done (process sections, dangling names).**
+  - Process sections (condition = the process): `fdm-print` (existing), `casting`, `lost-wax-cast`, `wax-print`,
+    `melt-process`. On a material another module owns, a contributor's physical / thermal values sit under its
+    process name as condition; its mirror row records it in the new `msci_condition`, read first by `value`.
+  - `mech/custom/material_printing_more.py`: the Nylon / TPU / PHA reference classes -> process@fdm-print of pa6
+    (default grade PA6; 'nylon' is not an alias), new `tpu` (Shore 95A, not merged with tpu-mdi / tpu-tdi) and new
+    `pha`. 24 values + TPU hardness and elongation; all undetermined priors. Parity:
+    `mech.custom.material_printing_more_selftest`.
+  - `casting/custom/material_process.py` (rides seed_casting): 2 CastingMaterialThermalProfile + 5
+    MasterFeedstockDefinition rows -> 63 values (48 numeric, 15 text; 5 zero columns = not stated, left out).
+    New cores: machinable-wax, wax-filament, jojoba-oil. MasterFeedstockDefinition gains `material_ref`. Parity:
+    `casting.material_process_selftest`.
+  - `waxprint/custom/material_process.py` (WAXPRINT_CORE_SEED_PAIRS): 4 WaxFeedstockDefinition + 8
+    DeviceMaterialDefinition rows -> 75 values. A blend is its own core (mvw-natural-blend, carnauba-rich-blend,
+    candelilla-blend); beeswax-pure is beeswax. New cores: tool-steel, borosilicate-glass, pei.
+    WaxFeedstockDefinition gains `material_ref`. Parity: `waxprint.material_process_selftest`.
+  - `materialsScience/material_process_seed.py`: 23 ThermalProcessingProfile rows -> meltingPoint / smokePoint
+    (+ meltFlowNote). Fillers declare meltingPoint not-applicable; the 400 C inert smoke point is a knob.
+    18 profile names had no core and are now cores (grog-1um, pine-rosin ...; old names and RawMaterial ids are
+    aliases). zinc-metal is a new core. `thermal_windows.profiles_from_core` rebuilds the gate's input from the core
+    (equal for all 23).
+  - Dangling names: brass and aluminum-6061 were already aliases (mat-2). tool-steel, borosilicate-glass, pei,
+    zinc-metal, the 18 profile names and graphite (= graphite-powder) now resolve. Casting stage names
+    geopolymer-slurry and plastic-clay are fill states, not core materials. The scan is in
+    `materialsScience.selftest_material_process`.
+  - `material_view.FACET_CLASSES` adds the four process tables, so their row names resolve. Vocabulary: 13 process
+    keys and smokePoint. solidificationShrinkage now means linear, as both casting rows state.
+  - Coverage: wax-auger-printing, lost-wax-master and melt-processing-window added. Of 31 graded pairs:
+    - 24 moved from invalid / unknown to provisional (priors);
+    - 3 became valid: the melt-processing window of beeswax, carnauba-wax and pine-rosin (cited notebook values);
+    - 4 were already provisional and are unchanged (pla, petg, abs and asa for fdm-printing).
+  - Not done: asa stays out of printing_suite PRINTABLE_FEEDSTOCKS. The pipeline matches casting-chain mold
+    materials and reads nothing from the core; no ASA master feedstock or lost-wax-cast section exists. The
+    printable reference classes gain no field (no rows).
+- **mat-5 done (composition, rules of mixtures).**
+  - MaterialConstituent rows: 15 materialsScience (beeswax-carnauba-blend 0.8/0.2 vol from its L0; the four
+    ferrite / alumina composites from their FEM models' inclusion fraction, basis knob, matrix = complement;
+    ferrite-ceramic, nanoparticle-wax-composite and CNT record the stated filler only; galvanized-bio-steel
+    unquantified). 6 waxprint: MVW 0.70 / 0.10 / 0.175 / 0.025 by mass, beeswax the balance.
+  - No Formulation rows exist to link (0 seeded).
+  - `material_view.rule_of_mixtures`: density (linear), E Voigt (upper) / Reuss (lower) with every input, mass ->
+    volume fractions through densities. It refuses an incomplete sum and never replaces a stated value.
+    `refresh_derived` (solution `mech-run-material-derive`) writes derived values only where none is stated.
+    Hand check in `selftest_material_process`.
+  - Today it writes one value: glass-pu-pultruded density. The rest refuse, naming the constituent density or E
+    they lack.
 - **mat-7 done for the mech list.**
   - wood-pp-composite (KH 8, anthracite = appearance condition)
   - wood-pe-composite (WFC 8)
@@ -142,10 +217,13 @@ the check refuses and names it. Properties come from `material_view`; missing on
 - **mat-8 done for extrusions.** Profiles, beams and fittings take any core material plus a process; mass and E*I
   come from the material; the process route is reported. Material pickers are on /display/mech-beams.
 - **Next:**
-  - mat-3: magnetics 33 options, appearance (RenderingMaterial / Material3D / finish profiles), MSM scale-row L0 values.
-  - mat-4: process rows (casting, waxprint, printing) and the still-dangling names (tool-steel, borosilicate-glass,
-    pei, zinc-metal).
-  - mat-5: composite constituents for the materialsScience composites and wax formulations.
+  - mat-3 follow-ups: Steinmetz coefficients (core-loss is invalid for all 33 options); aliases for reused
+    materialsScience cores (they resolve through the facet today); wax RawMaterial L0 values (not scale-row params).
+  - mat-4 / mat-5 follow-ups:
+    - Casting fill-state priors (FILL_MATERIAL_PRIORS pot life) are not yet values.
+    - Constituent densities and E for the ferrite / wax composites: RoM refuses until they are held.
+    - The process readers still read their mirrors; switching them to `facet_value` is the next step, as
+      motor_stress did.
   - Then flip the option tables to core-first and retire properties_json (D-mat-5).
 
 ### mat-9 coverage (2026-11-28; Dustin: "not everything has to exist for a material definition, but we do need to track everything not accounted for")
