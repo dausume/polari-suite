@@ -12,6 +12,44 @@ being built, another session replaced several PLA priors with cited values, whic
 differ from `BEAM_STRATEGY_STUDY_R1.md`. For example, standing (printed-Z) stiffness is now 2160 MPa instead of 2800.
 The tests read the values live, so they stay true as the data changes.
 
+## Update, later on 2026-11-29: one shared plate under the mid rail (Dustin: "yes")
+
+- **What was wrong.** In the middle of each level, the two seam joists end on the mid rail from either side. Each
+  end had its own 36 x 61 x 6 mm plate under the rail. The two plates overlapped by 16 mm, and both put their two
+  rail screws (and T-nuts) in the same two places. The generator only looked for overlaps on the newer support
+  joists, so these joints were written as valid.
+- **The honest count before the fix.** With the overlap check now run on every joist, the old default shelf unit
+  has **6 invalid joints** in both corner options: 2 seams x 3 levels, one per overlapping pair. Mobility is still 0.
+- **The fix.** A new generator parameter is `mid_joist_plate`:
+  - `'shared'` puts one 36 x 106 x 6 mm plate under the mid rail and both joists. It reuses the drilled-plate recipe
+    and the same screw-into-slot rule, so the screws are the same catalogue M5 screws, T-nuts and nuts. It has the
+    rail's two screws once, and two screws per joist at the same places as before.
+  - `'separate'` gives back the old assembly, with the same names (`pa-shelf-unit@3517a9d8abbb` three-way,
+    `@d43f2455cfe5` bracket) and the same mass. It now also writes the 6 overlap joints, named.
+- **`'shared'` is the default**, because it gives 0 invalid joints and mobility 0 (mech-assembly-dof) in both
+  options. The new default names are `pa-shelf-unit@6bcd474fcb10` (three-way) and `@a0462b56b33f` (bracket).
+- **`support_joists=1` now gets the shared plate too.** It has 0 invalid joints, was 9. With `'separate'` it has
+  15: the 9 from before plus the 6 seam ones.
+- **What changed in the numbers** (both options, from the selftests):
+
+| | before (separate) | now (shared) |
+|---|---|---|
+| joint plates | 34 three-way / 42 bracket | 28 / 36 (6 of them shared) |
+| part instances incl. splice hardware | 1012 (396 printed, 616 bought) / 1284 (508, 776) | **970 (378, 592) / 1242 (490, 752)** |
+| fastener instances | 792 / 960 | 756 / 924: 36 fewer, which is 12 screw positions, each a screw, a printed T-nut and a steel nut |
+| assembly mass | 9938.46 g / 10186.06 g | 9906.84 g / 10154.44 g (31.62 g less) |
+| invalid joints | 0 as written; 6 when honestly checked | 0 |
+| print time at 8 g/h (shelving scenario, three-way) | 51.76 days | 51.60 days (1238.36 h) |
+| materials cost, three-way (mech-bom-cost, USD as consumed) | 339.21 (printed 298.05) | 338.26 (printed 297.11). The 12 fewer screws and nuts sit on lines that are already unpriced, so the bought cost (41.15) is unchanged and the grade stays invalid. The whole-spool purchase is 818.00 either way |
+
+- **What did not change**, checked by running:
+  - the tile loads: corner tile 13.53 kg, governing tile tile-0-10 12.99 kg, 77.94 kg per level;
+  - the shelf-beam sags and the post checks;
+  - the shelf space's Gridfinity layout (530 x 300, 12 x 7 cells, 47 height units).
+  The tile check does not read the plates; they sit under the rails, not under the tiles. The shared plate covers
+  the same plan area as the two old plates together, so the shelf interiors stay the same (inferred from the geometry
+  and confirmed for space 0).
+
 ---
 
 ## 1. Joining beam pieces (splices)
@@ -139,7 +177,7 @@ the turned rails at the cube levels.
 
 | | cube option | bracket option |
 |---|---|---|
-| parts | 1012 (396 printed, 616 bought) | 1284 (508 printed, 776 bought) |
+| parts | 1012 (396 printed, 616 bought); now 970 (378, 592) with the shared mid plate | 1284 (508 printed, 776 bought); now 1242 (490, 752) |
 | known mass | 10.2 kg | 10.5 kg |
 | failed joints | 0 | 0 |
 

@@ -4,6 +4,46 @@ Dustin: shelves are being defined reusably for different scenarios, "and within 
 gridfinity subdividers for the specific parts". This note says what Gridfinity grid fits each cubby option and a shelf
 space, what the example parts fill, and what is still missing. Branch `econ/mech-app-20261126`, not committed.
 
+## Update, later on 2026-11-29
+
+- **The older catalogue rows are re-pointed** (Dustin: "yes re-point"). The three mxc-1 families `gridfinity-bin`,
+  `gridfinity-baseplate` and `gridfinity-lid` now give the MIT `standard.scad` at commit 910e22d as their standard URL,
+  and their standard reads "Gridfinity (gridfinity-rebuilt-openscad 910e22d, MIT)" (it was "Gridfinity 1.0" with the
+  gridfinity.xyz page). The source row's licence statement and `SOURCE.json` now say that the gridfinity.xyz page is
+  not a source and is not cited. The change was made in `catalog_import.py`, and `mech_catalog_seed.py` was
+  regenerated from it. Before the change the generator was checked to reproduce the old seed byte for byte.
+  Every number in those rows is parsed from the held MIT file, so every one is in it. Two key names are kept but
+  were misleading, so the source row's notes now explain them: `magnet_d` (6.5) is the magnet *hole*, and
+  `height_unit` (7) is `BASE_HEIGHT`.
+- **The old baseplate's 4.75 mm is left as it is, with a corrected description.** It is not a baseplate height from
+  the MIT source. It is the bin foot's profile height (`BASE_PROFILE_HEIGHT`), used as the thickness of that thin
+  plate so a seated foot is flush with its top. The MIT baseplate is 5 mm high (a 4.65 socket profile plus 0.35
+  clearance). That is what the generated `gridfinity-baseplate-gen` uses. The value was kept because the mfx-2 and
+  motion fixtures and the FreeCAD mfx2 build use these variants, and changing it would change those assemblies.
+- **Clearance between bin and plate** (Dustin: "if you already had a default clearance that looks plausible just go
+  with that"). The standard already builds one in, so `fit_clearance_mm` stays an *extra* allowance with a default
+  of 0. The results now say what the clearance is, worked out from the two cited profiles with the bin's bottom on
+  the plate's support:
+  - **Sideways, 0.25 mm per side** at the plate top and along the vertical part of the foot (z 1.05 to 2.6). This is
+    (42 - 41.5) / 2, the standard's 0.5 mm gap.
+  - **0 on both 45-degree faces** (z 0.35 to 0.8 and 2.85 to 4.75). The foot's chamfers (0.8 and 2.15) and the
+    socket's (0.7 and 2.15) lie on the same planes. **Finding:** the bin is located by these faces, with no play
+    there. A foot printed slightly oversize rides up instead of jamming. A foot printed oversize by e per side sits
+    about e higher.
+  - At the very bottom, 0.35 mm, tapering to 0 at z 0.35.
+  - **Vertically:** the foot is 4.75 high, and the socket profile is 0.7 + 1.8 + 2.15 = 4.65, plus 0.35 clearance = 5.
+    So the foot's top sits 0.25 below the plate top. The seated-height rule still counts the full 0.25, which keeps it
+    conservative.
+  - `fit_clearance_mm` does not change the socket. It applies only between the plate and the floor edges, and with
+    the default of 0 there is no allowance there.
+  - **No layout number changed**, because the default is still 0. An explicit 0.1 run, as a parameter test, keeps the
+    cells and height units everywhere. It takes 0.1 mm off the padding on each side, so the plate is 0.2 mm smaller
+    per axis. Three-way well: 180 x 140 becomes 179.8 x 139.8, 46.5 g becomes 46.1 g. A 200 x 150 test floor loses
+    349.8 mm3 (5 x 69.96).
+- **The shelf unit's default changed** (TEST_SHELVING_R1, update): it now has one shared plate under each mid rail.
+  The shelf space's Gridfinity figures are unchanged: 530 x 300 floor, 12 x 7 cells, 47 height units, a 217.9 g plate
+  in 2 tiles. These were re-read from the new default by the selftest.
+
 All figures below come from running `mech.mech_gridfinity_selftest` and `shelving.shelving_gridfinity_selftest` on the
 generators as they stood on 2026-11-29. The cubby interiors are read from the generated geometry at run time, so
 they follow any later generator change (the bracket cubby's opening changed during this pass, from 180 x 83.65 to
@@ -84,7 +124,9 @@ Height units are checked two ways, and the smaller count is used:
   sockets.
 
 Loading a bin tilted is not checked. The cell count is floor(side / 42). The leftover becomes solid padding on the
-plate, which is a zero-clearance fit. A print tolerance is a knob, `fit_clearance_mm`.
+plate. The bins have the standard's own clearance in their sockets (see the update above). Between the plate and the
+floor edges there is no allowance unless the knob `fit_clearance_mm` is set; it is 0 by default, meaning no extra
+allowance beyond the standard's.
 
 | space | floor used | cells | leftover (x / y) | height units (seated / entry) | baseplate |
 |---|---|---|---|---|---|
@@ -158,10 +200,7 @@ fail with both numbers: twelve 3 kg test blocks in the three-way cubby give 36.2
 ## 5. Gaps and rulings
 
 - **Magnet diameter.** Not held: no acceptable source fetched states it.
-- **Older catalogue rows (for Dustin).** The pre-existing catalogue rows from mxc-1 (`catalog_import.py`,
-  `mech_catalog_seed.py`) and `upstream/gridfinity-rebuilt-910e22d/SOURCE.json` still give
-  gridfinity.xyz/specification as their standard URL. Their numbers come from the MIT standard.scad, not from the
-  drawing. Those rows were not changed in this pass.
+- **Older catalogue rows.** Re-pointed to the MIT standard.scad (see the update).
 - **Copyleft in the repo.** The FreeCAD workbench reference (LGPL-2.1) stays held and is used for information only.
 - **Packing.** The packing is greedy, so a better layout may exist. Bins are not stacked on bins. Tilted loading is
   not checked.
@@ -172,8 +211,9 @@ fail with both numbers: twelve 3 kg test blocks in the three-way cubby give 36.2
   - A plate laid flat over the three-way well is not load-checked.
 - **Print time.** It uses the stated default of 8 g/h, which is not measured.
 - **Tiles.** The baseplate is split into tiles on cell lines, with nothing joining them.
-- **The older catalogue family.** The catalogue family `gridfinity-baseplate` (mxc-1) holds a 4.75 mm plate. S2B gives
-  5 mm (4.65 profile + clearance). The old row is left as it was.
+- **The older catalogue family.** `gridfinity-baseplate` (mxc-1) keeps its 4.75 mm plate, which is the foot height
+  and not the MIT plate height (5). Its description now says so. Changing it to 5 would change the mfx-2 and motion
+  fixtures; that needs Dustin's ruling.
 - **Generated families (ruling).** The generated parts are their own families, `gridfinity-*-gen`. Should they become
   `parametric:` recipe families in `parametric_parts.py` / `part_source.py`? That would mean editing shared files
   another agent was changing.

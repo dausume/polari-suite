@@ -93,7 +93,8 @@ says so.
 Results: the cubby scenarios are in CUBBY_COST_AND_STOWAGE_R1.md. The shelf unit (600 x 300 x 800, three-way) at
 10 kg per level is met by the tiles as generated: the governing tile allows 12.99 kg and a level has 6 tiles, so
 77.9 kg per level by the tiles alone. The shelf beams are not part of that figure (they were checked at 10 kg per beam
-in TEST_SHELVING_R1). Printing the whole unit at 8 g/h: 51.76 days.
+in TEST_SHELVING_R1). Printing the whole unit at 8 g/h: 51.76 days (51.60 days with the shared mid plate, the default
+since the later update).
 
 **Support options on the shelf unit** (the same parameters as the cubby):
 
@@ -125,6 +126,6 @@ stated 8 g/h default, because no device rate is held.
 - `ShelvingScenario` in `feature_imports`, `defClassList` and the manifest.
 - `shelving_scenario_seed.py`, appended to the shelving seed pairs.
 
-**For a ruling:** the seam-joist and support-joist end plates under a mid rail overlap (two 6 mm plates in the same
-place). One fix would be one shared plate across the mid rail, holding both joists and the rail. Until then the
-shelf unit's seam-joist joints are written valid even though their plates overlap.
+**Ruled and done** (Dustin: "yes"): the end plates under a mid rail are now one shared plate (`mid_joist_plate`,
+default `'shared'`). Every joist is now checked for overlaps, so the old layout (`'separate'`) shows its 6 invalid
+joints. With `support_joists=1` there are now 0 invalid joints, where there were 9. See TEST_SHELVING_R1.md, update.
