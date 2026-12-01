@@ -68,6 +68,25 @@ shows them as named gaps.
 | R-19 | Blender: scripts say "Blender 4"; econ has 3.0.1 (`/usr/bin`) and 3.6.23 (`~/opt`). | Render on isle-core if it has 4.x, or install 4.x on econ; decide before asi-2. | Untested on 3.x. |
 | R-20 | The slice-number clash in the materials plan: `mat-9` is "retire `properties_json`" in §3 and "coverage" in §5; `D-mat-5` is cited but never defined. | Coverage keeps **mat-9**; retirement becomes **mat-10** under a new **D-mat-5** (his call, after parity). Applied in the plan file. | Bookkeeping only. |
 
+### 2a. Rulings of 2026-11-29 (Dustin), applied
+
+- **Simulation validation replaces the physical build.** His words: "we do not intend to do physical validation, we
+  only intend to do simulation validation before wrapping up." asi-4 "Dustin builds the cubby" becomes **"the
+  simulated build is proven step by step"**: every step's proof record (`MechAssemblyRun`) on the B-rep solids and
+  Polari's engines is the acceptance, and every result keeps saying it is a dry run, not a physical build. The cft
+  plan's §6 line ("none of these is validated against a physical build until Dustin assembles the cubby") stands as a
+  limit, with no physical build planned.
+- **Priority: the assembly engine with animation and real physics.** "We need the assembly engine paired with
+  animations being generated along with real physics evaluation. Perfect cost estimates are not as important as
+  having real physics simulation resulting in an assembly step by step animation that proofs the concept." Then: "the
+  main goal is to proof out the step by step simulation of sub-assemblies making some kind of sensible full assembly
+  of the simulated shelving unit." Physics comes from Polari's own engines and the external engines already bound to
+  no-code, woven as no-code solutions; Blender only renders. Gaps no allowed engine fills are recorded as structured
+  gaps (PHYSICS_ENGINE_GAPS.md G1-G9) for later engines.
+- **Cost precision is secondary** (BOM cost stays as built; no further precision work before the step proofs).
+- **Gridfinity magnets are not relevant to shelving.** Gridfinity is for containers in grids only, so the magnet
+  diameter is no longer listed as a gap for shelving use.
+
 ## 3. Findings
 
 ### 3.1 Routes, steps and tools already have rows (affects F2, F6, §1b, J §2, H §3)
@@ -258,7 +277,7 @@ agg-3 (keys, snap-fits) and agg-4 (egg-crate, flanges) stay as written, after pf
 | **asi-2** proof engine v1 | the four checks of R-4 as one analysis through the FreeCAD relay, on the minimum part set per join; proof record stored with input hash | R-4, R-5 ruled; FreeCAD relay | a peg into a hole along its axis passes; the same peg approached sideways fails naming the blocking part; a panel placed before the part it traps fails; a changed parameter makes the record stale |
 | **asi-2a** order with geometry | assembly-by-disassembly using asi-2's swept check for removal directions | asi-2 | a 3-part case with exactly one valid order returns it; a case with no clear removal refuses naming the part |
 | **asi-3** playback and merging | replay of recorded motion; rigid merging by deriving the render grouping flags from `dof_solver` groups (§3.5) | asi-2; R-19 | merged group membership equals the rigid groups; selecting a member splits the group; a hinge never merges |
-| **asi-4** composition, cubby set, a person builds it | as written | pfp-2, asi-1..3 | Dustin builds the cubby; confusions recorded per step id |
+| **asi-4** composition, cubby set, ~~a person builds it~~ **the simulated build is proven step by step** (ruled 2026-11-29, §2a) | as written | pfp-2, asi-1..3 | ~~Dustin builds the cubby; confusions recorded per step id~~ every step of the cubby and the shelf unit has a `MechAssemblyRun` proof record on the B-rep solids and Polari's engines, levels and gaps stated |
 
 asi-5 and asi-6 stay as written.
 
@@ -422,3 +441,103 @@ material core OK.
 
 Found, not fixed: `mech/custom/motion_runs.py` `_upsert` calls `db.saveInstanceInDB` directly (older code; breaks the
 2026-11-26 write rule; needs a tested replacement).
+
+### 8a. Assembly step engine (asi-0, asi-0a, asi-2, asi-2a, cft-5, cft-7), 2026-11-29
+
+Built on `econ/mech-app-20261126`, uncommitted. Host runs only (in-container `pol` selftests were not run). The
+evaluation is `AI-Notes/evaluations/ASSEMBLY_STEP_PROOF_R1.md`.
+
+| slice | state | selftest | notes |
+|---|---|---|---|
+| asi-0 / asi-0a steps as rows, order without geometry | verified | `mech.mech_assembly_steps_selftest` 23/23 | `custom/assembly_steps.py`, analysis `mech-assembly-steps`. Order by assembly-by-disassembly over units (single part, rung, planar frame; T-nut pre-loads) with a JOINT oracle: key-in-slot, capture with stops from row boxes, face contact after the screws are out. Rows: one composition `RoutingDefinition` per unit (`per_unit` assembly; its name carries the unit's hash in its own frame, so identical sub-assemblies share one), plus one `RoutingOperation` (kind `join`) and one `MechAssemblyOperation` per step (`insertion_path_json` and `checks_json` filled; `camera_json` is left to the animation builder). A re-run writes no new row. |
+| asi-2 geometry | verified | `mech.mech_step_proof_selftest` 18/18 | `custom/assembly_geometry.py` + `custom/freecad/assembly_worker.py` (FreeCAD 1.1.4 bundled python, server per process, the native_pair_probe pattern generalised). Every variant of the cubby (10), the shelf unit (27), the bracket cubby and the open frame is built as one valid B-rep from its family / recipe rows (a recipe is rebuilt from the variant row and checked against its size_key), and cached by spec hash. B-rep mass is within 0.6 % of the rows' mass everywhere (T-nut +0.58 %, beams -0.03 to -0.14 %). Screw thread = a nominal-diameter cylinder (stated); its engagement is checked against pi/4 (d^2 - bore^2) e. Two generator pose conventions are corrected in the geometry and reported: T-nut rotation (the shoulders must lie across the slot) and T-nut origin (the recipe z = 0 is the lip underside, while the row places it on the slot face: 2 mm). |
+| asi-2 proof engine v1 + cft-5 + cft-7 | verified (cubby), run (shelf) | as above | `custom/assembly_proof.py`. Final-pose `common()` (with a box pre-filter that only says "possibly touching"); planar contact area (400 mm^2 for the 20 x 20 block); EXACT swept volume (front-face extrusion, curved faces split at the silhouette; an inexact sweep never says clear); `dof_solver` on the partial assembly; `fit_checks`; insertion along the proven path (`motion_engine.ghost_drive`); tightening (`mech-joint-fastening`, then `fastening.tightening_run` against time); support-polygon stability. Proof record = the new row class `MechAssemblyRun` (named in MECH_FREECAD_INTERCHANGE_PLAN §3.4.1), keyed by input hash: a re-run recomputes nothing (55 of 55 reused for the cubby), and identical steps share one record (shelf: 135 of 335 reused). |
+| woven physics | verified | as above | Four step-kind SolutionDefinitions (`mech-run-step-base / -slide / -subassembly / -fasten`) chain eight new primitive analyses with the existing `mech-joint-fastening` through the no-code engine (AnalysisCall plus context spreading; ExecutionTrace ids are kept on the records). Physics inputs come from the core material model with their credibility (`material_view.value` / `interaction`, coverage TRUSTED rules), and human-side rates from the new `hand-assembly` ManufacturingCapability (two knob-basis limit rows; no push or lift limit seeded). |
+| asi-2a order with geometry | verified | as above | the same disassembly with the B-rep swept oracle (cached per body, direction and obstacle; travel = out of the whole assembly). |
+
+**Findings (real, not fixed: each is a design change):**
+- **Cubby:** the side panels' corner squares overlap the corner cubes by 99.5 mm^3 at each cube. Fix: notch the
+  corners 5 x 5 mm, or capture the side panels on the posts only.
+- **Rung sub-assemblies** (a rail with one cube) rest on the cube's protruding key on a bench: hold them, or build them
+  on their side.
+- **Shelf:** the bottom-level joint plates hang 6 mm below the corner cubes, and their M5 heads reach 8.75 mm below.
+  The unit stands on screw heads. Fix: feet of at least 9 mm under the cubes, or joist ends joined without plates under
+  the rails.
+- **Shelf, bracket cubby:** the M5 into the captive ISO 4035 thin nut engages 2.7 mm, against `fit_checks`' 1 x d =
+  5 mm. A regular nut needs a taller pocket in the sloped T-nut.
+- **Bracket cubby:** a rail's T-nuts cannot be slid in once both rail ends are closed. This is an order change, and it
+  was made: T-nuts are now pre-loaded into the member on the bench before it goes in.
+
+**Data gaps hit by every screw step** (G6): mu_thread, the tapped material on the instances, ISO 7380-1 property
+classes, a tightening factor. `mech-joint-fastening` grades every joint not-evaluated, so torque and clamp are not
+computed; turns come from the fit numbers (7.2 for the cube screws).
+
+**Other gaps:**
+- No damping / loss property in the material vocabulary, so the seating impact is not computed.
+- No PLA-on-PLA friction (self) value, so sliding friction is not computed where a part rests.
+- No cited hand push or lift limit.
+
+**R2 (2026-11-29), the design fixes as generator options (off by default; default assemblies keep their names):**
+- **`cubby(side_panel_notch='yes')`:** the panel recipe's new optional `corner_notch_mm` (5.5 mm). Cubby
+  `pa-cubby@a1f9f19a1d18` grades 7 valid / 48 provisional / **0 invalid**, against 7 / 39 / 9 before.
+- **`shelf-unit(corner_feet='yes')`:** four printed 30 x 30 x 11 drilled-plate feet (H = 6 + k 2.75 + margin 2,
+  knob), each a gravity rest joint (`limits.rest`). Shelf `pa-shelf-unit@f8d1e55c0ac2`: stability failures go from 43
+  to **0**; it grades 38 / 183 / 118, against 38 / 154 / 143.
+- **Bench orientation:** the step attribute `bench_orientation` re-proves an unstable sub-assembly lying on a side.
+- **Thin captive nut: not fixable as asked.** ISO 4032 M5 (m 4.7, cited) is still under the 1 x d = 5 mm rule, and
+  the 8 mm sloped slot gives only 4.63 mm of pocket height with 0.8 mm walls. This is a decision for Dustin; the 118
+  remaining invalid shelf steps are this.
+- `mech.mech_assembly_steps_selftest` is now 26/26.
+
+**R3 (2026-11-29):**
+- **Script:** `placements` (a stated pose for every body without a motion), `joins` (with declared clearances), and
+  the replay contact check. Shelf 1859 and cubby 74 pairs pass. The bench staging rule is the moved set's own extent
+  + 10 mm along its proven path.
+- **Nut location:** coaxiality check (37 of 37 pass); insertion steps are capped at "approximately placed"; every
+  following screw step states what holds its nut.
+- **Jigs:** `custom/assembly_jigs.py`, 67 slot-comb jigs in 19 designs, each with fit / hold / withdraw steps
+  (optional); the nut slot DOF is removed with the jig fitted (67 of 67).
+- **Grades:** shelf 105 / 317 / 118; cubby 7 / 48 / 0.
+- **Selftests:** `mech_step_proof` 21/21, `mech_assembly_steps` 26/26.
+
+**R4 (2026-11-29), the fastening-time holder:**
+- Through-hole locating pins (`assembly_jigs.pin_bodies`): 236 pins in 4 designs, over 118 joins.
+- Step pattern: pin all the join's nuts, then per screw pull its pin and drive the screw.
+- **236 / 236** screw steps prove every nut of their join is held along the slot by a named body (its screw or its
+  pin).
+- Spacer combs and clips were rejected for these joints; the reasons are in ASSEMBLY_STEP_PROOF_R1 §9.
+- Shelf r4: 223 / 671 / 236. The 236 invalid steps are all the thin captive nut.
+- The capture note now states the real side play: 2.0 mm for 4 mm panels.
+
+- **R5 (2026-11-30):** jigs are fitted the step before the step they serve and removed the step after.
+  - Steps carry `operation_kind`, `optional`, `serves_step` and `jigs`.
+  - Pin pulls are ordered inside the served screw step by the per-motion `phase` and the step's `phases` list.
+  - The jig strategy registry has a selector that records what it tried and why.
+  - The beam jig is a go / no-go gauge, proven both ways. A missing nut is not detected (G10).
+  - S1a saddle: infeasible on all 106 joins, because the mating part covers the stems. All 106 use pins.
+  - Shelf: 567 script steps; replay 2095 / 0 failed. Output in scratchpad/assembly/shelf-unit-three-way-r5.
+  - Details are in ASSEMBLY_STEP_PROOF_R1.md §10.
+- **R6 (2026-11-30):** the pin-plate saddle (S1b) is built and is the default (`jigs='saddle'`).
+  - It has depth-step pegs, which make it a go / no-go gauge and also detect a missing nut.
+  - Clamps: snap arms over the beam edges, or snap teeth into the side slots.
+  - Structure per join: fit step, served screw step (peg pulls by phase), remove step immediately after.
+  - Split: 102 joins on the saddle, 16 on loose pins (brackets).
+  - 66 saddles are still hand-held, 36 of them on downward faces, and named.
+  - G19 is run (236 / 236).
+  - Shelf: 693 script steps; replay 2269 / 0 failed.
+  - Details are in ASSEMBLY_STEP_PROOF_R1.md §11; output in scratchpad/assembly/shelf-unit-three-way-r6.
+- **R7 (2026-11-30):** the r6 holes are now proven or named; the counts are unchanged.
+  - U-clip: built, but rejected on arm strain or a neighbouring joist.
+  - Band, wedge key, first screw and temporary screw: each has a stated reason it does not fit.
+  - Brackets: blocked by the saddle's straight-on path, so they stay on pins.
+  - Seam clamps: the washer bore keeps the gauge threshold at 0.3 mm.
+  - A saddle selftest on a small shelf was added; output in scratchpad/assembly/shelf-unit-three-way-r7.
+- **R8 (2026-11-30):** one solid jig per join, with screw-head holes (dk + 1 mm) and external references only.
+  - Forms: beam jig (end lip, side tab) or plate jig resting on the mating part. No pegs or pins.
+  - Count: 102 of 118 joins.
+  - The bench go / no-go jig now carries the screw holes too.
+  - Thread minimum: a tool x material junction limit on ManufacturingLimit, `process:fdm-print` x pla = 5 mm, provisional.
+  - The engagement rule is kept. `mech-fastener-variants` shows no fastener passes at slot depth 9 (the screw reach is
+    the binding limit). Correction: depth 10.5 fails the profile rule `slot-fits` (at most 10.1 mm); four options (depth 10.0 + head washers, a cube-interface change, a sourced screw length, or keep r8) go to Dustin; see §13.
+  - Details are in ASSEMBLY_STEP_PROOF_R1.md §13.
+

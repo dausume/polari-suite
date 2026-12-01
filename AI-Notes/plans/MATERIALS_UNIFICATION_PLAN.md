@@ -95,6 +95,14 @@ the check refuses and names it. Properties come from `material_view`; missing on
   view; page tables.
 - **mat-10** (Dustin, D-mat-5) retire the mirrored properties_json and the 0-row `Material` trees. (Renumbered in
   review R1: mat-9 is the coverage slice in §5.)
+- **mat-11** interactions between materials (2026-11-29; structure only, see §5 mat-11). Dustin: physics inputs for
+  assembly steps "should be based on material properties, we already have an accountability system for credibility
+  levels for properties based on how they are made", and "they should be based on the material property object and
+  something that is derived as a physics interaction, perhaps relational material interactions of different kinds of
+  physics can be something we record and materials can use those relational objects to derive more detailed
+  interaction physics over time, but self-interactions of a material against itself should be inherent material
+  properties I believe." Scope ruling the same day: "do not focus too much on flushing that out right now though ...
+  just keep it in mind for data structuring."
 
 ## 4. Decisions for Dustin
 
@@ -104,6 +112,11 @@ the check refuses and names it. Properties come from `material_view`; missing on
   module, values carry basis/condition/direction), vs one typed class per section.
 - **D-mat-3** canonical names are kebab-case; old snake/opt ids become aliases.
 - **D-mat-5** when to retire the mirrored `properties_json` (mat-10): his call, after parity is proven everywhere.
+- **D-mat-6** (mat-11, open) naming and placement: (a) class name `MaterialInteraction` (sub-object family) vs
+  `MaterialsScienceMaterialInteraction`; (b) a non-default contact state of a SELF interaction lives in the section
+  condition (`carbon-steel#tribology@rolling`, combined `printed-XY+lubricated`), while pair rows carry it in a `state`
+  field; (c) plan-knob friction tags migrate as basis `knob` (material_core's `basis_of()` maps the same tag to
+  `cited`, which overstates it; both grade provisional because they are priors).
 - **D-mat-4** core seeds move from the hard-coded tuples in polariServer.py to a materialsScience seedPairs manifest
   entry.
 
@@ -249,3 +262,28 @@ the check refuses and names it. Properties come from `material_view`; missing on
   casting / fdm / extrusion route.
 - **First full grading (66 mech-contributed materials):** mostly provisional (textbook priors) or invalid for thermal,
   printing, casting and rendering. Those values live in the tables mat-3 / mat-4 migrate.
+
+### mat-11 interactions (2026-11-29; data structure only, by Dustin's scope ruling)
+
+- **Model.** A material against ITSELF is an inherent property: `frictionStaticSelf` / `frictionKineticSelf` in its
+  tribology section (vocabulary, condition = the material state such as `printed-XY`; a non-default contact state is
+  appended, `@rolling`). Two materials are a relational `MaterialInteraction` row (materialsScience/material_interaction.py,
+  registered in polariServer like the other core rows): pair stored sorted (`material_a_ref <= material_b_ref`,
+  conditions follow their material), one `kind` of physics and one `property` per row, `state`, value / range / text,
+  unit, `basis`, `is_prior`, `source`, `derivation_json`, notes. Name `<a>~<b>#<kind>:<property>[@<ca>|<cb>][[<state>]]`.
+- **Kinds** (`material_vocabulary.INTERACTION_KINDS`, open): friction (mu_static, mu_kinetic: populated), restitution,
+  adhesion, thermal-contact, galvanic, mold-metal (documented, no data).
+- **Reader** `material_view.interaction(manager, a, b, kind, property=None, condition_a='', condition_b='', state='')`:
+  (a) a == b in one condition -> the self property; (b) the pair row, order-independent, most specific conditions
+  first, state exact; (c) derived: no rule implemented, `derived` is always False for now; (d) value None and a named
+  gap. Credibility uses material_coverage's own rule (TRUSTED, prior, condition fallback -> provisional; missing -> invalid).
+- **Data.** mech's 65 `friction_json` entries migrated with their existing basis (mirror kept; parity in
+  `selftest_material_interaction`): 9 self entries -> 18 self values, 56 pair entries -> 40 pairs (80 rows; 16 entries were
+  the same pair written from the other side, all agreeing). All are priors, so all grade provisional. PLA on PLA,
+  stainless on PLA: named gaps.
+- **Later work** (not started): cite better friction values (PLA on PLA printed, PLA on steel, steel thread in PLA,
+  steel on steel) under the licence rule; derivation rules (only cited ones, inheriting the weakest input's
+  credibility); coverage reporting of interactions per material; other kinds (thermal contact conductance, galvanic
+  tables, casting mold-metal, electronics contact resistance, magnetics); switching the remaining mech friction readers
+  (motion_runs, joint_fastening, beam_splice, contact_forces) to `interaction()`; the `frictionTable` /
+  `frictionCoefficient` mirror retirement (mat-10, Dustin's call).
