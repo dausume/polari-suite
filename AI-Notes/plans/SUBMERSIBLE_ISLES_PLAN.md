@@ -18,22 +18,28 @@
   time, the others are submerged with their deltas kept, and periodic switching gives the equivalent of a much
   larger isle. It takes longer, but it runs.
 
-## 2. Words (proposed; the user to confirm, section 9)
+## 2. Words (S1-S5 ruled by the user 2026-12-04, section 9)
 
 | Word | Meaning |
 |---|---|
 | **main isle** | The isle whose data is the shared truth. There is exactly one. |
-| **submersed isle** | A named, plan-anchored variant of the isle: a set of apps (and their modules, engines, logic) plus the data those apps own or touch, branched from the main isle at a known point. It is either *surfaced* (running) or *submerged* (parked: snapshot plus deltas on storage). |
-| **submersible app** | An app (or module) whose plan marks it as one that may be moved into a submersed isle. Only these may be submerged. The mark is what keeps its results tied to the isle. |
-| **surface / submerge** | Bring a submersed isle up (load its data, replay its backlog, admit its modules) / park it (quiesce, record its position, put its modules away, free the memory). |
+| **submersed isle** | A named, plan-anchored variant of the isle: a set of submersible apps (and their modules, engines, logic, images) plus the data those apps own or touch. It is either *surfaced* (running, in memory) or *submerged* (stashed on a submersed-isle partition). |
+| **submersible app** | An app or module marked as one that may be moved into a submersed isle. |
+| **constant app** | An app or module that exists the same on every isle, surfaced or submerged, and stays through every swap and cycle. |
+| **the mark** | With submersible isles enabled, **every** app and module must be marked either submersible or constant. An unmarked one blocks enabling (S5). |
+| **surface / submerge** | Bring a submersed isle up (load its data, apply what it is owed, admit its modules) / stash it (quiesce, put its modules away, move its modules, images and data to its partition, free the memory). |
 | **delta** | One recorded change to one row on one isle: which row, which fields, from what to what, at which version, and why (which run, plan or person). |
-| **base** | The point in the main isle's history where a submersed isle branched off. |
-| **backlog** | For each isle, the deltas made on other isles that it has not taken in yet. |
-| **overlap** | Rows, or classes of the data model, that two or more isles have both changed since their common base. |
+| **owed-to list** | Each delta's list of isles that could need it: every isle holding a module that maps to the delta's class. Derived from the object-to-module mapping, not guessed. |
+| **submersion stack** | All deltas whose owed-to list is not yet empty. A delta leaves the stack only when every isle on its list has taken it in. |
+| **cycle** | Surface every isle in turn, apply what each is owed, and empty the stack. |
+| **overlap** | Rows, or classes of the data model, that two or more isles hold. |
 
-A submersed isle is **not a new network and not a new trust domain**. It runs on the same devices, under the same root
-CA, with the same keys (the "backup = same isle" rule of 2026-12-03 applies, not the "fresh isle" rule). It is a
-logical isle: an app set plus a data branch. This is the proposed reading, decision S1.
+A submersed isle is **not a new network and not a new trust domain** (S1, ruled yes). It runs on the same devices,
+under the same root CA, with the same keys (the "backup = same isle" rule of 2026-12-03 applies, not the "fresh isle"
+rule). It is a logical isle: an app set plus its data.
+
+A submerged isle is **part of the isle, not a backup** (S2). It is stashed on reserved **submersed-isle partitions**,
+kept entirely separate from the backup roles.
 
 ## 3. What exists to build on (checked 2026-12-04, not assumed)
 
@@ -94,48 +100,63 @@ logical isle: an app set plus a data branch. This is the proposed reading, decis
 - Prior art to reuse: the run-tagged outputs and the "orphaned-by-run" quarantine of simulationLocks, and the
   per-class freeze counters of schema stabilization (a stabilized class is cheap to diff).
 
-### 5.3 Positions, base and backlog
-- Each isle keeps a **position**: the last delta of every other isle it has taken in (a vector, one entry per isle).
-- A submersed isle's **base** is the main isle's position when it branched.
-- **Backlog of isle X** = every delta on any other isle that X's position has not reached, filtered to the classes
-  and rows X actually holds. This is the "backlog of all changes that need done across all existing isles", one
-  list per isle, always computable.
+### 5.3 The owed-to list and the submersion stack (S3)
+- When a delta is written, its **owed-to list** is filled: every isle (main or submersed, other than the one that
+  made it) holding a module that maps to the delta's class. The mapping comes from the module manifests (classes,
+  WHOLE and SUBSET) that `module_data_move` already reads. Constant apps are on every isle, so a delta to a constant
+  app's row is owed to all of them.
+- **Every change is kept**, however many there are to the same row. Nothing is collapsed or dropped while any isle
+  still owes it.
+- When an isle is surfaced, it takes in every delta that names it, in the order the deltas were made, and is struck
+  from each delta's list. A delta with an empty list leaves the stack.
+- **The backlog of isle X** is therefore simply every delta in the stack that names X. The stack as a whole is "all
+  changes that still need doing across all isles", always known, after any number of swaps in any order.
 
-### 5.4 Overlap
-- **Data-model overlap** (cheap, known before any run): the classes two isles' app sets both hold. Computed from the
-  module manifests (classes, WHOLE and SUBSET) that `module_data_move` already reads.
-- **Data overlap** (after runs): rows with deltas on two or more isles since their common base.
-- Rule:
-  - A delta that touches a row no other isle changed applies cleanly, in any order. Swaps can happen in any order
-    because of this.
-  - A row changed on two isles is a **conflict**. It is held as a planned decision, never auto-merged, unless the
-    class declares a merge rule (decision S3).
+### 5.4 The cycle command, and knowing when to run it
+- `isle submersion cycle` (it runs as a chosen plan): surfaces each isle in turn, applies what it is owed, submerges
+  it again, and ends with the main isle surfaced and the stack empty. It may be stopped and resumed: progress is the
+  stack itself.
+- **Cycle-due detection:** the stack's size (row count, bytes, and the memory it takes when loaded) is measured
+  continuously. Past a threshold (a knob, with a suggested default from sub-0's measurements), a cycle is offered as a
+  planned action in the Isle App. Also shown: the oldest delta's age, and which isle owes the most.
+
+### 5.5 Overlap
+- **Data-model overlap** (cheap, known before any run): the classes two isles' app sets both hold. It fills the
+  owed-to lists.
+- **Data overlap** (after runs): rows with deltas from two or more isles. They are applied in the order made; every
+  change is kept until all isles have them (S3).
+- **Why this stays coherent:** only one isle is surfaced at a time, and a surfacing isle takes in everything it is
+  owed **before** its apps run. So every change is made on the latest version of its row, and two isles can never
+  have changed the same row from the same starting point. The row version enforces it: a save against an old
+  version is refused, never silently applied. No merge rules are needed for correctness.
 - The overlap advisor already does this analysis for simulation branches (selectors, "cannot prove disjoint" when a
   reference is dynamic). The ledger reuses its selector vocabulary, so a run's lock manifest, its advisor findings
   and its deltas all name rows the same way.
 
 ## 6. Submerge and surface (the swap)
 
-A swap is a plan item, chosen once (choosing the plan is the approval):
+A dedicated **isle-switch engine** does the swap. A swap is a plan item, chosen once (choosing the plan is the
+approval). The engine works out what to move by comparing the two isles' plans and module sets.
 
-1. **Quiesce** the surfaced isle's apps (`/api/quiesce`). The ledger records its position.
+1. **Quiesce** the surfaced isle's apps (`/api/quiesce`). Constant apps keep running.
 2. **Submerge** it:
-   - its modules are put away (`put-away`; tables kept);
-   - its data subset is snapshotted to its parking partition (a storage role; section 7, sub-4);
+   - its submersible modules are put away (`put-away`; tables kept);
+   - its modules, their images and its data are stashed on its **submersed-isle partition** (section 7, sub-4);
    - memory is freed.
-3. **Surface** the next isle:
-   - its snapshot is loaded (the `module_data_move` regimes);
-   - its **backlog is replayed** (clean deltas apply; conflicts stay held);
-   - its modules are admitted (`admit`).
-4. **Run.** Its simulations run under the existing one-simulation-at-a-time lock. Every result is tagged with the isle,
-   its position and the reproduction block. A result can therefore always be traced to the exact state it was
-   computed from: the user's "tied logically to the isle".
-5. **Write back** to the main isle only through a plan (decision S4). The main isle's position advances, and every
-   other isle's backlog grows by those deltas.
+3. **Surface** the next isle (S4):
+   - from its stashed database, load **only the overlapping rows** (classes it shares with what is surfaced, per the
+     module comparison) **plus the objects that reference those rows**. Rows only it holds are loaded when its own
+     modules need them (lazy boot);
+   - apply every delta in the stack that names it, in order, and strike it from their lists;
+   - load its images and admit its modules (`admit`).
+4. **Run.** Its simulations run under the existing one-simulation-at-a-time lock. Every result is tagged with the
+   isle and the reproduction block, so a result can always be traced to the exact state it was computed from: the
+   user's "tied logically to the isle". Every save writes a delta with its owed-to list.
+5. **Next swap or cycle.** Its deltas stay in the stack until every isle that could need them has taken them in.
 
-Swap time is predicted before it is offered: the snapshot size divided by the measured MB/s of the parking partition
-(IsleStorageDrive rows), plus module boot times from the lazy-boot history. "It will just take longer" becomes a
-number shown in the plan, not a surprise.
+Swap time is predicted before it is offered: the bytes to move divided by the measured MB/s of the submersed-isle
+partition (IsleStorageDrive rows), plus image load and module boot times from the lazy-boot history. "It will just
+take longer" becomes a number shown in the plan, not a surprise.
 
 ## 7. Steps (each its own branch; plan first, then build in order)
 
@@ -143,21 +164,25 @@ number shown in the plan, not a surprise.
 |---|---|---|
 | **sub-0** | Measure: memory and boot time per module and per app set (lazy-boot records already hold boot times), size of each module's data (per-class row counts and bytes in today's SQLite). It answers "how much isle fits surfaced at once". | Reads only |
 | **sub-1** | Row identity `_isle_key` + `_version`, opt-in per class; selftests on SQLite and MariaDB adapters | No |
-| **sub-2** | IsleDelta ledger written in the save transaction; positions; backlog query; selftests including replay in different orders giving the same result | No |
-| **sub-3** | Overlap engine: data-model overlap from manifests, data overlap from deltas; conflicts as planned decisions; reuse of overlap_advisor selectors | No |
-| **sub-4** | A `submerged` storage role (parking partition) and `isle` verbs to park and fetch a snapshot; swap-time prediction from drive measurements | Yes (sudo, the user) |
-| **sub-5** | SubmersedIsle and SubmersibleApp rows (engine-generated APIs), the submersible mark in an app's plan, submerge and surface as plan items | No (selftests); first real swap needs the user's go |
-| **sub-6** | First real swap: one small submersible app on pol-core, made-up data, after the restore drill has passed | Yes, the user's go |
-| **sub-7** | Isle App view: the main isle, each submersed isle, its backlog, its conflicts, predicted swap time | No |
+| **sub-2** | IsleDelta ledger written in the save transaction; the owed-to list from the object-to-module mapping; the submersion stack and per-isle backlog; selftests: any order of swaps ends with the same rows and an empty stack | No |
+| **sub-3** | The mark: every app and module submersible or constant; enabling submersible isles refused while any is unmarked; overlap from manifests; reuse of overlap_advisor selectors | No |
+| **sub-4** | A `submersed-isle` storage role, never on a partition that holds a backup role; `isle` verbs to stash and fetch an isle's modules, images and data; swap-time prediction from drive measurements | Yes (sudo, the user) |
+| **sub-5** | The isle-switch engine: SubmersedIsle rows (engine-generated APIs); surface loads overlapping rows plus referencing objects; submerge and surface as plan items | No (selftests) |
+| **sub-6** | `isle submersion cycle` and cycle-due detection (stack size and memory past a knob, offered as a planned action) | No (selftests) |
+| **sub-7** | First real swap: one small submersible app on pol-core, made-up data, after the restore drill has passed | Yes, the user's go |
+| **sub-8** | Isle App view: the main isle, each submersed isle, the stack and what each isle owes, cycle due, predicted swap time | No |
 
-sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-6 for a proven restore.
+sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-7 for a proven restore.
 
 ## 8. Risks named early
 
-- **Conflict volume.** Community-scale simulations may touch shared rows heavily. If most deltas conflict, swapping
-  degenerates into manual merging. sub-0 and sub-3 should measure this on a real simulation before sub-5 is built.
-- **Ledger growth.** Every save writes a delta. Retention is needed: deltas below every isle's position can be
-  compacted into the main isle's snapshot. That is the same "how many to keep" question the backups had.
+- **Overlap volume.** Community-scale simulations may touch shared rows heavily. Then most deltas are owed to most
+  isles, and every swap carries a large catch-up. sub-0 and sub-3 should measure this on a real simulation before
+  sub-5 is built.
+- **Constant apps cost memory everywhere.** They stay surfaced through every swap, so they eat into the room each
+  submersed isle has. sub-0 measures them first.
+- **Stack growth.** Every save writes a delta, and the stack only shrinks when isles are surfaced. Cycle-due
+  detection (5.4) is the answer; sub-0 sets its default from real numbers.
 - **Hidden state outside the database.** Engines and files in Docker volumes are not rows. A submersible app must
   declare its non-row state (volumes, files), or it cannot be submerged. That is the same rule as the device-backup's
   "not covered" list.
@@ -165,14 +190,16 @@ sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-6 for a p
 
 ## 9. Decisions for the user
 
-- **S1.** Is a submersed isle the same trust domain (same root, keys and devices: a logical isle and a data branch),
-  not a new network? *Proposed: yes.*
-- **S2.** "Submersing one isle in memory": the reading here is that the **surfaced** isle is in memory and running,
-  and submerged ones are parked on storage as a snapshot plus deltas. Is that right, or should several isles be held
-  in memory at once when they fit?
-- **S3.** When two isles changed the same row: *proposed default:* hold it as a planned decision. A class may declare
-  its own merge rule (for example, counters add, sets union).
-- **S4.** Does a surfaced isle's work reach the main isle only through a chosen plan (*proposed*), or automatically
-  when it is submerged again?
-- **S5.** Can a submersed isle hold apps that are **not** marked submersible, read-only, as context for its run?
-  *Proposed:* yes, read-only. Their rows are never written there, so they never conflict.
+Ruled by the user, 2026-12-04:
+
+- **S1. Same trust domain: yes.**
+- **S2.** Submerged isles have their modules, apps, images and related data stashed on reserved **submersed-isle
+  partitions**, entirely separate from backups. They are part of the isle itself, not a backup.
+- **S3.** When isles change the same row, every change is kept until every app that could need it (from the
+  object-to-module mapping, and so every submersed isle) has had it applied. A **cycle** command goes through all isles
+  and empties the stack, so the isle stays coherent however many changes and swaps happen. Cycle-due is detected from
+  how much memory the stack takes.
+- **S4.** On a switch, load from the target isle's database only the overlapping rows and the objects that reference
+  them. A dedicated isle-switch engine does the switch, using the plan and module comparisons.
+- **S5.** Yes, but an app that is not submersible must be **constant**: the same on every isle, kept through every
+  cycle. With submersible isles enabled, every app and module must be marked submersible or constant.
