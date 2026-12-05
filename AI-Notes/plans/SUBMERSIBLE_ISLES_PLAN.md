@@ -207,7 +207,8 @@ sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-7 for a p
     `POLARI_ISLE_SETS` (JSON, `main` required).
   - An isle that is named but not fully marked saves nothing and says why.
   - Overlap of two isles is given in the overlap advisor's write-item words (class-wide until a run narrows it).
-  - Commands: `pol modules submersion list | check | mark submersible|constant|none <module>... | sets [<json>]`.
+  - Commands: `pol modules submersion list | check | constant <module>... | submersible <module>... | unmark <module>... | sets [<json>]`
+    (shortened 2026-12-05 at the user's word: the mark, then the list of modules; no `mark` word in between).
   - **All 75 real modules are unmarked** (2026-12-04). Marking them is the user's choice, not derived.
   - Not yet: isle apps (the Docker apps of Isle-Mesh) carry no mark; core classes without an `id` column would be
     refused on save once submersion is on, and sub-0 must list them from a real database first.
