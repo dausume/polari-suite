@@ -18,7 +18,7 @@
   time, the others are submerged with their deltas kept, and periodic switching gives the equivalent of a much
   larger isle. It takes longer, but it runs.
 
-## 2. Words (S1-S5 ruled by the user 2026-12-04, section 9)
+## 2. Words (S1-S6 ruled by the user 2026-12-04, section 9)
 
 | Word | Meaning |
 |---|---|
@@ -167,7 +167,7 @@ take longer" becomes a number shown in the plan, not a surprise.
 | **sub-2** | IsleDelta ledger written in the save transaction; the owed-to list from the object-to-module mapping; the submersion stack and per-isle backlog; selftests: any order of swaps ends with the same rows and an empty stack | No |
 | **sub-3** | The mark: every app and module submersible or constant; enabling submersible isles refused while any is unmarked; overlap from manifests; reuse of overlap_advisor selectors | No |
 | **sub-4** | A `submersed-isle` storage role, never on a partition that holds a backup role; `isle` verbs to stash and fetch an isle's modules, images and data; swap-time prediction from drive measurements | Yes (sudo, the user) |
-| **sub-5** | The isle-switch engine: SubmersedIsle rows (engine-generated APIs); surface loads overlapping rows plus referencing objects; submerge and surface as plan items | No (selftests) |
+| **sub-5** | The isle-switch engine, custom code in the core (S6): the isles and what each names (replacing `POLARI_ISLE_SETS`; how the Isle App reads them is S7); surface loads overlapping rows plus referencing objects; submerge and surface as plan items | No (selftests) |
 | **sub-6** | `isle submersion cycle` and cycle-due detection (stack size and memory past a knob, offered as a planned action) | No (selftests) |
 | **sub-7** | First real swap: one small submersible app on pol-core, made-up data, after the restore drill has passed | Yes, the user's go |
 | **sub-8** | Isle App view: the main isle, each submersed isle, the stack and what each isle owes, cycle due, predicted swap time | No |
@@ -187,13 +187,30 @@ sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-7 for a p
   - The whole-tree flush (DELETE + REPLACE per class) is diffed against the stored rows, so an unchanged row records
     nothing and a dropped row is a deletion.
   - For a tracked class the schema-stability retry is off: it would write the row without its delta.
-  - Still env-driven (`POLARI_ISLE_NAME`, `POLARI_ISLE_TRACKED`, `POLARI_ISLE_OWED`) until sub-3 derives the tracked
-    classes and owed-to lists from the marks and manifests.
   - Not yet: the guard that refuses saves on an isle that still owes changes (part of the switch engine, sub-5);
     the shared-DB scope path is written but not yet exercised by a test; MariaDB not run.
-  - The delta and stack tables are infrastructure tables (like `polari_persist_state`), not row classes: a delta
-    cannot be a row saved through the ledger it feeds. Their read surface (stack, backlog) comes as engine-generated
-    row classes with sub-5/sub-8.
+  - The delta and stack tables are the core's own tables (like `polari_persist_state`), not row classes: a delta
+    cannot be a row saved through the ledger it feeds. Settled by S6.
+- **sub-3, 2026-12-04**: framework branch `pol/sub-marks` (`62d16277`, off `pol/sub-ledger`, not merged) and
+  polari-cli `pol/sub-marks` (`17fcf3a`). Following S6 the ledger moved into a core package, **`polariSubmersion/`**
+  (`ledger.py`, `marks.py`), listed in the core packages. `selftest_marks.py` 43 checks on made-up modules, through
+  the real save path; `selftest_ledger.py` 38.
+  - The mark is `app.submersion` in a module's `polari-app.json`: `submersible` or `constant`. It is hand-set, kept
+    through a manifest regeneration, and validated.
+  - What blocks turning submersion on: any unmarked module; a module the core requires marked submersible; a
+    constant module requiring a submersible one.
+  - An isle holds the submersible modules it names, the submersible modules those require, and every constant
+    module. The isles holding a class are the owed-to list of a change to it. A class no module claims is the
+    core's and is owed to every isle. A class only one isle holds is not followed at all.
+  - The tracked classes and owed-to lists can no longer be named by hand (`POLARI_ISLE_TRACKED` and
+    `POLARI_ISLE_OWED` are gone). Until the isle rows of sub-5, the isles and what each names come from
+    `POLARI_ISLE_SETS` (JSON, `main` required).
+  - An isle that is named but not fully marked saves nothing and says why.
+  - Overlap of two isles is given in the overlap advisor's write-item words (class-wide until a run narrows it).
+  - Commands: `pol modules submersion list | check | mark submersible|constant|none <module>... | sets [<json>]`.
+  - **All 75 real modules are unmarked** (2026-12-04). Marking them is the user's choice, not derived.
+  - Not yet: isle apps (the Docker apps of Isle-Mesh) carry no mark; core classes without an `id` column would be
+    refused on save once submersion is on, and sub-0 must list them from a real database first.
 
 ## 8. Risks named early
 
@@ -224,3 +241,13 @@ Ruled by the user, 2026-12-04:
   them. A dedicated isle-switch engine does the switch, using the plan and module comparisons.
 - **S5.** Yes, but an app that is not submersible must be **constant**: the same on every isle, kept through every
   cycle. With submersible isles enabled, every app and module must be marked submersible or constant.
+- **S6.** (the user, 2026-12-04, verbatim: "since this is critical core functionality we should define this as
+  custom code in the core of polari") Submersible isles are **custom code in the core of Polari**: the ledger, the
+  stack, the marks, and the switch engine and cycle still to come. They are not a module and not generated rows.
+  Home: `polari-framework/polariSubmersion/`. This is the stated exception to "no hand-wired code, use the engine's
+  generated tables and APIs", which stays the rule for app and module work.
+
+Open:
+
+- **S7.** How the Isle App reads the isles, the stack and what each isle owes (sub-5, sub-8): through a door the
+  core itself provides (custom, like the rest of S6), or through engine-generated row classes that the core fills.
