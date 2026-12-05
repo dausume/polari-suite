@@ -174,6 +174,27 @@ take longer" becomes a number shown in the plan, not a surprise.
 
 sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-7 for a proven restore.
 
+### Built (source-tested)
+- **sub-1 + sub-2, 2026-12-04**: framework branch `pol/sub-ledger` (`06be3a35`, off dev `45584688`, not merged).
+  `polariDBmanagement/isle_ledger.py` plus hooks in both managedDB write paths; `selftest_isle_ledger.py` 37 checks
+  (real SQLite, every surfacing order of three isles); the existing DB selftests unchanged and passing.
+  Shapes settled while building:
+  - Row key: `base/<id>` for a row that existed before submersion (every isle holds it under the same id),
+    `<isle>/<id>` for a row born later. Classes without an `id` are refused by name.
+  - Deltas are written into the surfaced isle's **own** database (`polari_isle_delta`), because only there can they
+    share the row's transaction. `Stack.harvest` moves them to the stack (`polari_isle_stack`, one database for the
+    whole isle) at submerge; a crash in between doubles nothing.
+  - The whole-tree flush (DELETE + REPLACE per class) is diffed against the stored rows, so an unchanged row records
+    nothing and a dropped row is a deletion.
+  - For a tracked class the schema-stability retry is off: it would write the row without its delta.
+  - Still env-driven (`POLARI_ISLE_NAME`, `POLARI_ISLE_TRACKED`, `POLARI_ISLE_OWED`) until sub-3 derives the tracked
+    classes and owed-to lists from the marks and manifests.
+  - Not yet: the guard that refuses saves on an isle that still owes changes (part of the switch engine, sub-5);
+    the shared-DB scope path is written but not yet exercised by a test; MariaDB not run.
+  - The delta and stack tables are infrastructure tables (like `polari_persist_state`), not row classes: a delta
+    cannot be a row saved through the ledger it feeds. Their read surface (stack, backlog) comes as engine-generated
+    row classes with sub-5/sub-8.
+
 ## 8. Risks named early
 
 - **Overlap volume.** Community-scale simulations may touch shared rows heavily. Then most deltas are owed to most
