@@ -175,7 +175,7 @@ take longer" becomes a number shown in the plan, not a surprise.
 sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-7 for a proven restore.
 
 ### Built (source-tested)
-- **sub-1 + sub-2, 2026-12-04**: framework branch `pol/sub-ledger` (`06be3a35`, off dev `45584688`, not merged).
+- **sub-1 + sub-2, 2026-12-04**: framework branch `pol/sub-ledger` (`06be3a35`, off dev `45584688`). Merged into dev on 2026-12-05 (`db8fd111`).
   `polariDBmanagement/isle_ledger.py` plus hooks in both managedDB write paths; `selftest_isle_ledger.py` 37 checks
   (real SQLite, every surfacing order of three isles); the existing DB selftests unchanged and passing.
   Shapes settled while building:
@@ -191,7 +191,7 @@ sub-0 to sub-3 can start now. sub-4 waits for the storage release, sub-7 for a p
     the shared-DB scope path is written but not yet exercised by a test; MariaDB not run.
   - The delta and stack tables are the core's own tables (like `polari_persist_state`), not row classes: a delta
     cannot be a row saved through the ledger it feeds. Settled by S6.
-- **sub-3, 2026-12-04**: framework branch `pol/sub-marks` (`62d16277`, off `pol/sub-ledger`, not merged) and
+- **sub-3, 2026-12-04**: framework branch `pol/sub-marks` (`62d16277`, off `pol/sub-ledger`; merged into dev on 2026-12-05, `db8fd111`) and
   polari-cli `pol/sub-marks` (`17fcf3a`). Following S6 the ledger moved into a core package, **`polariSubmersion/`**
   (`ledger.py`, `marks.py`), listed in the core packages. `selftest_marks.py` 43 checks on made-up modules, through
   the real save path; `selftest_ledger.py` 38.
