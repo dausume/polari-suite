@@ -1,6 +1,7 @@
 # Submersible isles: run more isle than the hardware holds (sub)
 
-**Status: PLAN ONLY, 2026-12-04.** Nothing built. Open decisions for the user are in section 9.
+**Status, 2026-12-05: sub-1..3 built and in dev, NOT ENABLED (the user's word, section 9); the rest is plan only.**
+Open decisions for the user are in section 9. S8 (every view shows the whole isle) is worked out in section 10.
 
 ## 1. The ask (the user, 2026-12-04)
 
@@ -248,7 +249,126 @@ Ruled by the user, 2026-12-04:
   Home: `polari-framework/polariSubmersion/`. This is the stated exception to "no hand-wired code, use the engine's
   generated tables and APIs", which stays the rule for app and module work.
 
+- **S8.** (the user, 2026-12-05, verbatim: "Perhaps the submerged segments can in their visualizations be blocked
+  off per visualization so we can still see that the modules exist somewhere on the isle (this way an accidentally
+  secondary install that causes conflicts cannot occur) and we will want to ensure visualizations can smoothly
+  represent the state of the full isle and the full context of polari itself, where the delta acts as the node that
+  \"relays\" to the submerged isles until they have fully emerged and been brought up onto the isle. We will need all
+  of the different visualizations and handling of data to account for the change in way we conceptualize and handle
+  isles and plans") Read as four rules, worked out in section 10:
+  1. A submerged part of the isle is **shown, blocked off**, in every view. It is never left out.
+  2. Because it is shown and known, **a second install of something that is submerged is refused**.
+  3. Every view can show the **whole isle and the whole of Polari**, not only what is surfaced.
+  4. The **delta is drawn as the node that relays** to each submerged isle, until that isle has surfaced and taken in
+     what it is owed.
+  It reaches every view and every reader of isle data, and how plans are held (section 10).
+
+Held by the user, 2026-12-05 ("let's not enable it for now but we should ensure it existing breaks nothing"):
+
+- **Submersion is not enabled.** No module is marked, and `POLARI_ISLE_NAME` is set nowhere. It stays that way until
+  the user decides; other issues come first. The marking of the 75 modules and S7 wait with it.
+- `POLARI_ISLE_NAME` must not be set on any instance for any other purpose: `moduleService/hardware_reach.py` also
+  reads it, and with it set and no isle sets, saves of tracked classes are refused.
+- Checked on 2026-12-05 that the code being present changes nothing (section 11).
+
 Open:
 
 - **S7.** How the Isle App reads the isles, the stack and what each isle owes (sub-5, sub-8): through a door the
   core itself provides (custom, like the rest of S6), or through engine-generated row classes that the core fills.
+  S8 adds to what that read must carry: every module and app of the isle with where it is, not only the surfaced ones.
+
+## 10. Every view and every reader knows the whole isle (S8) - PLAN ONLY
+
+Today "what is on this isle" is answered from what is running. With submersible isles that answer is wrong: a module
+that is submerged is not running, but it is on the isle. A view that leaves it out invites a second install of it,
+and the two copies then conflict when the first one surfaces.
+
+### 10.1 One answer to "where is it"
+
+Every module, app, engine and image of the isle is in exactly one of these states, and every reader gets the state,
+not a shorter list:
+
+| State | Meaning | How a view shows it |
+|---|---|---|
+| **surfaced** | Running on the surfaced isle | As today |
+| **constant** | The same on every isle, always running | As today, with the constant mark |
+| **submerged** | Stashed with a named submersed isle; its data is kept and changes are owed to it | Present and named, **blocked off**: not operable, with the isle that holds it and what it is owed |
+| **surfacing** / **submerging** | A swap is under way | Blocked off, with the swap's progress |
+| **absent** | Not on the isle anywhere | Not shown; installable |
+
+"Blocked off" is one shared look and one shared behaviour (a theme token and one component), so it reads the same in
+a graph, a table, a card and a navigation entry. It follows the click rule: a blocked-off item can still be selected
+to see where it is and what it is owed; it cannot be run, edited or opened.
+
+### 10.2 The delta as the relay node
+
+A submerged isle cannot be reached. What reaches it is the submersion stack: changes owed to it wait there. Every
+graph of the isle draws that as it is:
+
+    surfaced isle --(changes)--> [ delta: N owed to isle B ] --(waits)--> isle B (submerged, blocked off)
+
+- One relay node per submerged isle, labelled with how many changes it holds for that isle and how old the oldest is.
+- An edge that would have gone to a module of a submerged isle ends at that isle's relay node instead.
+- When the isle surfaces and takes in what it is owed, its relay node empties and is removed, the block comes off,
+  and its edges attach to the real modules again. "Fully emerged" is the stack holding nothing for it.
+- A cycle is the walk that empties every relay node in turn.
+
+### 10.3 No second install
+
+Install, admit and deploy paths ask the same "where is it" before they act. For something **submerged** they refuse
+with words: it is on the isle, in isle B, submerged; surface that isle, or move it out of that isle first. This
+covers the Store, `isle app deploy`, `isle polari instance deploy --modules`, `POST /modules/{m}/admit`, the manifest
+admission of a `polari-app.json`, and `pol modules` verbs. The check is against the whole isle, not the instance.
+
+### 10.4 Plans
+
+- A plan item that names something submerged is not an error and not dropped. It is **planned**, held against that
+  isle, and shown with the same block (the standing rule: what cannot be applied now is planned).
+- A plan view shows each item's isle. Items for submerged isles are grouped under that isle's relay node, in the
+  order they will be applied when it surfaces.
+- A swap and a cycle are themselves plan items (section 6), so a plan can be read as: run here, swap, run there.
+- A result is shown with the isle it was computed on. A result from an isle that is now submerged stays readable,
+  marked as from that isle.
+
+### 10.5 What has to change (first list from a search of dev, 2026-12-05; each is opened before its step is built)
+
+| Where | What it shows or decides today | What it needs |
+|---|---|---|
+| Isle App: `isle-mesh-graph`, `isle-polari-topology`, `isle-planned-topology` (the two layers, isle and Polari) | Devices, instances, modules that run | Submerged isles as blocked-off groups, the relay nodes, both layers |
+| Isle App: `isle-store`, `isle-placement-plan`, `isle-resource-view`, `isle-coherence`, `isle-devices`, `isle-hub` | What is installed, where it may go, what a device carries, memory and storage in use | The submerged state, the refusal of a second install, the space a submerged isle takes on its partition |
+| Topology: `topology-graph-view`, `topology-home`, `object-ownership` | Objects and which module owns them | Classes and rows held by a submerged isle, blocked off; overlap between isles |
+| Apps: `apps-home`, `my-apps-home`, `app-home`, `app-nav-panel` | Apps and navigation entries by `requires_module` | An app whose modules are submerged stays listed, blocked off, with its isle |
+| `module-bringup`, `module-status.service` | Modules pending, online, put away | The submerged state, told apart from put away and from failed |
+| Generic tables and displays (rows of a class) | Rows in this instance's database | Say when a class also has rows on a submerged isle, and when shown rows have changes owed to them |
+| Results, scores, simulation runs | Results in this database | The isle each came from |
+| Backend readers: `/api/health`, `/api/modules/status`, `/api/modules/health`, `/modules`, placement truth, the islemesh catalog and its targets, the PlanStore | The running instance | The whole-isle answer of 10.1, from the core (S7 decides the form) |
+| Isle side: device list, capabilities, storage survey, backups | Devices and partitions | The submersed-isle role and what each partition holds; a backup says which isles it covers |
+
+### 10.6 Steps this adds
+
+| Step | What | Needs devices? |
+|---|---|---|
+| **sub-9** | The whole-isle answer: one read of every module, app, engine and image with its state and its isle (10.1), built with sub-5 on the answer to S7 | No (selftests) |
+| **sub-10** | The blocked-off look and behaviour as one shared piece; the relay node in the shared graph code (10.2) | No |
+| **sub-11** | The refusal of a second install on every install, admit and deploy path (10.3) | No (selftests) |
+| **sub-12** | Each view of 10.5 moved onto sub-9 and sub-10, one view family per branch | No |
+| **sub-13** | Plans: items held per isle, grouped under the relay node, results marked with their isle (10.4) | No |
+
+sub-8 (the Isle App view of the isles and the stack) becomes the first view built on sub-9 and sub-10. With
+submersion off, every one of these must show exactly what it shows today.
+
+## 11. Checked: present and off, it changes nothing (2026-12-05)
+
+Framework dev `db8fd111`, the image of release 102's second build, against the live image (release 95 candidate):
+
+- No container or service on pol-core, isle-core or econ-core sets any `POLARI_ISLE_*` variable; nothing in the
+  suite sets one.
+- Both images, started alone with the live electronics instance's 16 modules and a new database, reach health and
+  answer 200 on the same six doors. The three data doors asked (`/api/hal/socs`, `/api/board/socs`,
+  `/api/board/benches`) return bodies of the same size; the three status doors differ by a few bytes to about 1 %
+  (bodies not compared field by field). No traceback in either log. The new image's database has no `polari_isle_delta`, no
+  `polari_isle_stack` and no `_isle_key` column. It has 9 more tables than the old one, which are the classes dev
+  gained since (storage, network links, hardware features, schematic components).
+- The existing selftests of `polariDBmanagement`, `moduleService` and `polariApiServer` give the same result in both
+  images, test by test, including the same failures in both.
+- All 75 manifests validate with no findings; all 75 are unmarked.
