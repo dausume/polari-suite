@@ -387,3 +387,28 @@ Where routine device-backups live - answered (the user, 2026-11-20 evening, verb
 live on the 500 GB HDD Internal. Container Images can be held by the 2 TB HDD." So the role `backup` goes on
 pol's internal disk and the role `registry` on the 2 TB dock disk. What that needs on the internal disk is said
 under "Built 2026-11-20" in section 6.
+
+## Drill rehearsal on the newer electronics and mech work, 2026-12-06 (pol)
+
+The user's ask: the restore drill "should be based on more recent mech and electronics work". The real drill on
+pol-core reads the deployed instance, which does not carry that work (no deploys). So the drill was first
+rehearsed on a made-up device whose instance database is a real one from that work.
+
+- The database: a throwaway instance (no network, removed afterwards) booted from the framework branch `dev-ea-1`
+  merged, in a scratch copy only, with econ's `econ/mech-app-20261126`; 27 modules, 27 of 27 online; copied out
+  with SQLite's own backup once its row counts stopped changing. 13.3 MiB, 613 tables, 14 758 rows, integrity ok.
+- The device: the made-up one of `test-device-backup.py` (temporary folders, a table for Docker). The code that
+  makes the device-backup, unpacks it and compares it is the isle CLI's own (`device_backup.py`,
+  `device_backup_drill.py`); tar and SQLite are real. No real disk, no root, no real instance.
+- Result: `create` wrote and re-read four items; the drill passed; the unpacked database has the same 613 tables
+  and the same count in each as the one it was made from. By group: electronics 7 206 rows (board 4 017, cmod
+  2 164, scoring 545, …; 182 of 344 tables hold rows), mech 2 562 rows (mech 2 213, mathshapes 267, composition
+  69, mechanical 8, voron 5; 47 of 94 tables hold rows), other 4 990.
+- Two things made to go wrong, both refused with exit 1: the unpacked database damaged on the way ("NOT what the
+  archive holds … the database is not whole"), and one byte of the kept archive changed ("DOES NOT MATCH its
+  record. Nothing was unpacked.").
+- What this does not show: the real verbs with root on a real disk, a real Docker volume, and that an engine
+  starts on the unpacked data. The real drill is still owed and is the user's to run on pol-core:
+  `sudo isle backup create --yes`, `sudo isle backup list`, `sudo isle backup restore <id> --drill`
+  (all three are in the CLI installed there now). `create` pauses the containers of every named Docker volume
+  while it copies them.
