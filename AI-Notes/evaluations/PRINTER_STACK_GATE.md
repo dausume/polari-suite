@@ -297,6 +297,35 @@ behind the isle agent would be that. They are heavy (wx/OpenGL deps)
 and desktop-shaped; Kiri:Moto stays primary because it is web-served
 and already speaks Moonraker.
 
+**2026-12-06: PrusaSlicer adopted as the second slicer, as a separate
+program (the user: "a prusaslicer container would be fine but we
+should define the other primary slicer we are trying to use as
+well").** What is used, read from inside the image, not from memory:
+
+- Debian trixie's package `prusa-slicer` **2.9.2+dfsg-1** (source
+  package `slic3r-prusa`), whose `/usr/share/doc/prusa-slicer/copyright`
+  states `License: AGPL-3` for the program. This is older than the
+  2.9.6 named in the table above: the Debian package is what installs
+  without a desktop, and its factory bundles are dated accordingly
+  (newer printers and presets are not in it).
+- How Polari uses it: `printing_suite/custom/slicers.py` starts one
+  throwaway container per slice, with no network, hands the model in
+  and takes the G-code back over the container's input and output, and
+  runs `prusa-slicer --export-gcode`. Nothing of PrusaSlicer is
+  imported, linked or copied into Polari's code. That is the "separate
+  app" of the paragraph above, so Polari stays GPLv3.
+- The preset bundles (`PrusaResearch.ini`, `Voron.ini`) stay inside the
+  image. Polari's rows hold only the NAMES of the presets to use, and,
+  for the Voron under Kiri:Moto, the two macro calls every Voron start
+  and end code makes (`print_start EXTRUDER=… BED=…`, `print_end`).
+- The AGPL §13 duty (offer the source to people who use it over a
+  network) is met by the image being stock Debian: the source is
+  Debian's `slic3r-prusa` source package at that version. If a Polari
+  page ever fronts the slicer to users, it must carry that link.
+- Kiri:Moto (MIT) is commanded the same way, through its own Engine API
+  inside the Electron it ships (upstream's command-line slicer does not
+  run at the pinned commit).
+
 ## 4. Voron design files — `VoronDesign` org
 
 | Repo | LICENSE file | GitHub metadata | Pin | Contents |
