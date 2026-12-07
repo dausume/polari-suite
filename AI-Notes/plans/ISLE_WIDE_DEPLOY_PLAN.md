@@ -172,7 +172,7 @@ without the user's go, and a release needs no steps around it.
 | Slice | What | Needs |
 |---|---|---|
 | **iwd-0** the code on dev | DONE 2026-12-07 for the backend: the mech merge and the slicing branch are on the framework's dev (`bf689390`, the user's word). Still open: econ's pages branch onto the frontend's origin, then merged | econ pushes the pages; the user's word for that merge |
-| **iwd-1** the missing images | cad-engines with FreeCAD from the 1.1.4 AppImage (ruling 4; pybullet and the font still to decide; no Blender, ruling 5); scope-engines; PrusaSlicer from its kept recipe | each build downloads: the user's go, per build |
+| **iwd-1** the missing images | cad-engines with FreeCAD from the 1.1.4 AppImage: BUILT and tested on isle-core 2026-12-07 (section 8; it exists only on isle-core and is not installed; pybullet and the font still to decide; no Blender, ruling 5). Still to build: scope-engines; PrusaSlicer from its kept recipe | each build downloads: the user's go, per build |
 | **iwd-2** the printer app as a container | DEFERRED (ruling 2: the Vorons do not plug in for a while). When it is taken up: Klipper + Moonraker + Mainsail in containers, one set per printer, the board's USB port mapped in; a "no printer" mode for tests; the camera the same way; the `voron-printer` and `printcam` rows gain this form beside the KVM one (ruling 3) | which printers, which boards, where they plug in; downloads |
 | **iwd-3** store entries with a published version | cad-engines, kirimoto, scope, formal, pcb and bridge are in the store but cannot be installed until a version is published (`isle store build`, `isle store publish`); the two slicer runner images need an entry of their own; the store has no `electronics` entry yet (ea-3) | iwd-1, iwd-2 |
 | **iwd-4** one release | the backend and frontend images from the merged trees, the store apps, and the command-line tools, in one packet (`isle release build ... --store-app ...`) | iwd-0 to iwd-3 |
@@ -198,11 +198,38 @@ the plan is revised before anything else is added.
 5. econ-core: scope-engines.
 6. isle-core: pcb-engines, then formal-engines.
 
-There is no `isle` or `pol` verb today that reports a device's memory and each
-container's share. One is owed before step 1 (every step is a command): a read-only
-verb that prints available memory, swap and memory per container for a device, and
-writes the reading where the `ModuleResourceProfile` rows can pick it up, so the
-measured cost of a piece sits beside the piece as data.
+**The reading is `pol resources` (built 2026-12-07 on the CLI branch
+`pol/resources`, the user's go; not merged, not in a release yet).** The backend
+already tracks resources in the `resources` module (a core module, always loaded):
+each device's row carries its CPUs, memory and disk, each module and worker has a
+cost row (`ModuleResourceProfile`), and there is a fit verdict. No command used
+those doors. The verb adds no ledger of its own; it wraps them:
+
+| Command | What it does |
+|---|---|
+| `pol resources device` | this device now: CPUs, memory, swap, the system disk and the containers' disk, memory per container. Local and read-only |
+| `pol resources device --record <node>` | the same, and writes the reading onto the device's row. Swap and a container's share are shown but not recorded: the row has no field for them |
+| `pol resources nodes` / `node <node>` | what is recorded for each device, and how old the reading is |
+| `pol resources refresh <node>` | the backend observes the device itself |
+| `pol resources profiles [<subject>]` | what each module or worker is said to cost |
+| `pol resources measure <subject> [--url U]` | measures a worker (or a module's data) and writes the result onto its cost row |
+| `pol resources fit <node> <module>[,<module>...]` | would these modules fit there: yes, tight or no |
+
+One step of ruling 7 is then: `pol resources device`, add ONE piece,
+`pol resources device` again, and `pol resources measure <the piece>` so the
+measured cost sits on the piece's own row.
+
+What the first live read showed (2026-12-07, read-only):
+- The recorded reading for pol-core was a day old, isle-core had never been
+  observed, and econ-core has no device row at all. The fit verdict can only be
+  trusted after each device records a fresh reading.
+- The printing and mech modules have **no cost row**. The fit verdict says so
+  ("not counted") instead of guessing, so a "yes" for them means nothing yet.
+  The measured 32-module figure of section 3 is the number to use until the rows
+  exist. Owed: declared cost rows for the new modules (data, not code).
+- pol-core's system disk has 12 GB free of 116 GB; the containers live on the
+  other disk (384 GB free). The reading shows both, and records the containers'
+  disk, because that is where a new piece lands.
 
 ## 6. The user's rulings (2026-12-07)
 
@@ -214,8 +241,10 @@ measured cost of a piece sits beside the piece as data.
    printer container (iwd-2) is deferred and no device is sized for it.
 3. **The printer app as a container sits beside the KVM form**, it does not
    replace it.
-4. **FreeCAD in the CAD worker: the 1.1.4 AppImage** (the pinned version; an
-   820 MB download that still needs its own go when the image is built).
+4. **FreeCAD in the CAD worker: the 1.1.4 AppImage** (the pinned version). The
+   download got its own go the same day: `FreeCAD_1.1.4-Linux-x86_64-py311.AppImage`
+   from FreeCAD's release page, 820,812,280 bytes, sha256 `f6dc6ba6...3434`
+   (checked after the download and again inside the build).
 5. **Blender stays on econ's host.** With it, a new need in the user's words: "we
    need to find ways to bind the normal install to polari so it can bind to the
    isle and act as the normal app at the same time". Section 9 is the first design.
@@ -224,6 +253,191 @@ measured cost of a piece sits beside the piece as data.
 7. **One instance on pol-core with everything: maybe.** The condition: "add things
    incrementally and monitor resource usage". Section 5 has the order and the
    reading that goes with each step.
+
+8. **One source, in Polari's own objects.** The user's words: "what we want is a
+   polari with object data models that can generate those blender and freecad
+   assets from a single source ... defined in our more streamlined and polari
+   native format while still being translatable to the other open source apps we
+   leverage". And on stored FreeCAD and Blender files: "that would cost money over
+   time so no". So: a part or an assembly is defined once, as Polari rows. FreeCAD,
+   Blender, STEP, STL and G-code files are made from the rows when they are needed,
+   by the CAD worker and the slicers, and are not kept in a repository.
+
+   What does not follow the rule today: the mech merge of this morning brought
+   118 FreeCAD and STEP files (42.6 MB) into the backend repository, under
+   `modules/mech/custom/reference/`. They are outputs of econ's scripts, kept as
+   reference for the tests (10 selftests read that folder). Owed, not started and
+   not decided: replace each stored file by a small fingerprint row (volume, box,
+   face count, checksum) and make the file again inside the test.
+
+   The user on these files, the same day: "Eventually I would like to be able to,
+   after testing we properly generate equivalents, replace them all. For now we
+   just want them to exist locally but not on github". So the end state is every
+   stored file replaced by a generated one, each proven equal by a test first; until
+   then the files stay on local disks and leave the hosted repository. How they
+   leave: the user, 2026-12-07, "just start untracking" — the files stop being
+   tracked from one commit on, the history is not rewritten, and every working
+   copy keeps (or restores) its local files.
+
+   Prepared (2026-12-07, branch `mech/untrack-reference-files` off backend dev,
+   not merged): the 118 files leave the index, `.gitignore` keeps them out, and
+   `modules/mech/custom/reference/restore-reference-files.sh` writes them back
+   from history (checked: 118 files, the same blobs). A working copy LOSES the
+   files when it moves across that commit (pull, merge, checkout) and gets them
+   back by running the script once; that holds for econ's copy and this one.
+   Check before the change: all 115 mech selftests in a plain image, with the
+   files and without, gave the same exit code and last line per test (77 pass
+   both ways; 38 do not pass there either way, for want of bpy, trimesh, FreeCAD
+   or time, and so prove nothing). The hosted repository keeps the files in its
+   history: the size already stored does not shrink, it only stops growing.
+
+   First test run of the rule (2026-12-07, on pol-core, nothing deployed): a sphere
+   and an involute gear defined as shape rows were meshed by Polari, written as STL,
+   sliced by both slicers with the seeded rows (PrusaSlicer for the MK3S, Kiri:Moto
+   for the Voron) and read back as data; four files, all usable. Not gone through:
+   Polari's own export door, which needs the CAD worker. Missing for a planetary
+   gear set made from rows: a ring (internal) gear, herringbone teeth, and a
+   clearance knob.
+
+   Those three were built the same day (the user: "go ahead and build those on a
+   feature branch"), on the backend branch `mathshapes/planetary-gears`, as knobs of
+   the existing gear shape row: `kind` internal, `helix_angle_deg` with
+   `herringbone`, `fit_clearance`, `rotation_deg`, and `root_fillet_coeff` (the
+   tooth root a rounded cutting rack leaves). `gears.custom.planetary_geometry`
+   places a sun, the planets and the ring and states their shape rows; its
+   `planetary_fit` measures the gap between the drawn teeth of every meshing pair.
+   Measured: with no clearance the teeth touch within 2 micrometres and never
+   overlap; with 0.2 mm clearance every pair shows 0.4 mm, as placed, at the
+   bottom face of a herringbone set, and rolled on. A set of sun 18 / planets 18 /
+   ring 54 (module 1.25, 79 mm across, 10 mm thick, herringbone) made from rows
+   gave five closed bodies and sliced with both slicers (PrusaSlicer for the MK3S:
+   50 layers, 6.7 m of filament, 138 minutes by the file; Kiri:Moto for the Voron:
+   50 layers, 9.6 m, 96 minutes). No model file is in a repository.
+
+   Two findings about gear rows that existed before: a gear with 42 teeth or more
+   was drawn with its flank dipping below the root circle (corrected; gears with
+   fewer teeth are unchanged to the last digit), and the plain drawn root leaves a
+   corner that a mating tooth tip touches (0.05 to 0.08 mm at module 1.5). Existing
+   rows keep the plain root; a row that sets `root_fillet_coeff` gets the generated
+   one. Not printed yet: no part of this has been on a printer.
+
+   The core fit (the user, 2026-12-07: "treat the center as something we need to
+   fit a bit into, but in this case since it is a fidget spinner what we are
+   fitting are actually ring sizes", with spinners for kids', women's and men's
+   finger sizes). The centre of a gear set is where something goes in, and that
+   thing decides the hole and so the smallest centre gear. Built on the same
+   branch: `gears.custom.core_fit` resolves one spec (`finger-ring` by US ring
+   size, ISO circumference or a measured diameter; `round-shaft`; `hex-bit` by
+   width across flats; plus `ease_mm`, the room added to a printed hole, default
+   none) to the bore of the centre gear, and `planetary_for_core_fit` picks the
+   fewest centre-gear teeth that can be assembled, cohere, and keep a stated wall
+   around the hole. The gear shape row gained a straight-sided bore
+   (`bore_sides` + `bore_across_flats`, 6 = a hex bit) beside the round one. The
+   US ring size is the jewellers' straight-line rule (inner diameter 11.63 mm +
+   0.8128 mm per size). Which sizes count as kids', women's and men's is a
+   retailers' statistic, not a standard, so it is not in the code: the caller
+   names the size.
+
+   First run: eleven sets from rows, US 1 / 2.5 / 4 (kids), 5 to 8 (women), 9 to
+   12 (men) — these size picks are the agent's, to be confirmed. Tooth size
+   module 1, planets 18 teeth x 3, 8 mm thick, herringbone 25 degrees, 0.2 mm
+   clearance, 0.2 mm ease, 2 mm wall. The rule gave centre gears of 21 to 30
+   teeth and sets 66 to 75 mm across; every set is five closed bodies and every
+   meshing pair measures 0.400 to 0.401 mm. Open: where named core fits live as
+   rows (their own table in gears, or mech's catalog); no chamfer on the finger
+   hole yet; clearance, ease and wall are first values to tune after a print.
+
+   Planet count and ring thickness (the user, 2026-12-07: "different numbers of
+   gears and thickenesses of the outer gear"): both were already knobs
+   (`n_planets`, `rim_thickness`). Twelve sets for US 7 from rows: 3, 4, 5 and 6
+   planets x a ring 2, 4 and 7 mm thick. The rule picked a 27-tooth centre gear
+   (ring 63) for 3, 5 and 6 planets and 26 (ring 62) for 4; 69 to 80 mm across;
+   every set closed, every pair 0.400 to 0.401 mm. Not sliced yet.
+
+   A texture on the outside of the ring (the user, same message: a surface "we
+   could take and render onto the surface of the gear and then turn into a part
+   of the print"): built as a RELIEF cut into the rim,
+   `mathshapes.custom.gear_relief`, knobs on the ring's row (`rim_relief` knurl |
+   flutes | heights, `rim_relief_depth`, `rim_relief_count`,
+   `rim_relief_lean_deg`, `rim_relief_heights`, `rim_relief_step`); a set states
+   it once as `ring_relief`. The rim stays the outermost surface, the cut must
+   leave wall beyond the tooth roots (refused otherwise), and the volume the
+   object states is the volume of the mesh. `heights` is the door for a height
+   map made from a picture: rows of heights 0..1, one repeat around, wrapping
+   without a seam. Proven with a grid made by a formula (scales); NO texture
+   file has been downloaded. Selftest `mathshapes.gear_relief_selftest` 26/26.
+   Licence position for a downloaded texture: CC0 (ambientCG, Poly Haven — both
+   state CC0 on their own licence pages) needs nothing; CC BY-SA 4.0 may be
+   adapted into this GPLv3 project with credit; CC BY-SA 3.0 (several
+   OpenGameArt packs) is NOT covered by that one-way compatibility. A stored
+   picture is an asset under ruling 8: it stays out of the repos; what the row
+   keeps is the small grid of heights and the credit. Open: which look the
+   user wants and their go for the download; whether a relief with steep
+   overhangs (the scale edges) prints cleanly — not sliced, not printed.
+
+   The user's pick (2026-12-07): "I would like a few, bark seems like a good
+   one, I'd like to do 6 different varieties that are a mix of different sizes,
+   textures, and gear. The sizes should start at the smallest and go up to the
+   highest and be evenly spaced", then "maybe start at 4 for kids and go up to
+   the hoghest". First mix, generated from rows (not sliced): US 4, 6, 8, 10,
+   12, 14 (whole sizes; 14 as the top is the agent's reading, to be confirmed)
+   with 3 / 4 / 5 / 3 / 6 / 4 planets, rings 3 to 6 mm thick, and bark, knurl,
+   bark, scales, bark, flutes. The three barks are formula stand-ins until a
+   real height map is approved for download. Built for that step:
+   `mathshapes.custom.height_grid` (grey levels -> the grid; crop, turn, clip,
+   invert, blend for the wrap; selftest 16/16); the picture is decoded by a
+   scratch script and never stored in a repo. Candidates named to the user:
+   Poly Haven (CC0) displacement maps `pine_bark`, `bark_willow`,
+   `palm_tree_bark`, 1k PNG, 1.7 / 1.7 / 4.6 MB.
+
+   Sliced (2026-12-07, pol-core, one capped container at a time, 52 slices, no
+   refusal): the eleven ring-size sets, the twelve variants and the three
+   textured sets, each for the MK3S (PrusaSlicer) and the Voron (Kiri:Moto).
+   All 40 layers. Ring-size sets: 3.9 to 4.6 m of filament and 104 to 114 min
+   on the MK3S, 5.0 to 5.8 m and 56 to 65 min on the Voron profile. Variants:
+   4.0 m / 107 min (3 planets, 2 mm ring) up to 6.9 m / 170 min (6 planets,
+   7 mm ring) on the MK3S. A relief costs almost nothing (knurl 4.50 m against
+   4.64 m plain). Seen, not explained: Kiri:Moto states 93 to 115 min for the
+   2 mm rings but 66 to 88 min for the 4 mm ones. The two slicers state
+   different filament for the same part (about 30 % apart): the profiles
+   differ, so the figures are not comparable across printers. None printed.
+
+   Later the same day the user ruled "we should just make them all the largest
+   size instead of varying them by ring size" and gave the go for the bark
+   downloads ("yes do the downloads as needed"). The six are now all US 14
+   (23.21 mm hole; "largest" read as the largest of the mix): 3 / 4 / 5 / 3 /
+   6 / 4 planets, rings 3 / 4 / 4 / 6 / 4 / 5 mm, pine bark, knurl, willow
+   bark, scales, palm bark, flutes. The three barks are strips of Poly Haven
+   CC0 displacement maps (Pine Bark by Dimitrios Savva; Bark Willow by Dario
+   Barresi and Dimitrios Savva; Palm Tree Bark by Dimitrios Savva and Rico
+   Cilliers), size and md5 checked against the site's listing, turned into
+   grids of 204 x 33, 138 x 33 and 84 x 33 heights (4, 6 and 10 repeats
+   around, 1.0 / 1.2 / 1.0 mm deep, a blend closing each wrap). The pictures
+   stay in scratch; a set's notes carry the credit, the file's sha256 and the
+   knobs used. All six closed, 0.400..0.401 mm between flanks. Sliced with the
+   formula barks: 4.7 to 6.4 m and 118 to 166 min on the MK3S, 5.9 to 8.6 m
+   and 69 to 93 min on the Voron profile.
+   Sliced again with the real barks (1, 3, 5): pine 4.67 m / 120 min, willow
+   5.69 m / 150 min, palm 6.32 m / 171 min on the MK3S; 5.96 m / 80 min,
+   7.50 m / 83 min, 8.53 m / 93 min on the Voron profile. All 40 layers, no
+   refusal. The six together on the MK3S: about 33 m (about 100 g) and a
+   little over 14 h. The owner asked for the files gathered for a USB stick:
+   a folder on the Desktop of pol-core, outside every repo (six G-code per
+   printer, six STL, a README with the settings and credits). NOT PRINTED:
+   whether the bark's overhangs and the 0.4 mm gaps print cleanly is open.
+
+   Print cost (the user, 2026-12-07; build AFTER the spinners): track what a
+   print costs per machine in its own units (kWh, device print hours,
+   supervisory hours, with how many machines one person can watch as a knob)
+   and in money (electricity by source incl. own solar, filament by supplier
+   or self-made). Rulings: machine repayment is its own account; replacement
+   parts are learned per machine from part-specific wear/breakage events
+   analysed against the forces and conditions the part sees, and a new
+   machine's estimate comes from older machines per part. Exists already:
+   supplychain `PriceCitation` (a PLA price is seeded), `mech-bom-cost`
+   (materials only, print hours beside it), rate rows per
+   `ManufacturingCapability`, `PrintJob` / `PrintOutcome`. Missing: an
+   electricity price, power draw per machine, wear events, a per-print result.
 
 Still open: **old images** (10.6 GB on isle-core and 21 GB on econ-core can be
 reclaimed; not needed for the fit).
@@ -240,12 +454,36 @@ reclaimed; not needed for the fit).
 - DONE (section 3): the memory of the 32-module instance once fully started, and
   how long the start takes on 2 CPUs. Still owed: the same reading with a used
   database, and why the 455 s before the server answers is so long.
-- The size of the cad-engines image with FreeCAD, and FreeCAD's memory on a shelf
-  part (iwd-1).
+- DONE 2026-12-07 on isle-core (built and tested there, NOT installed): the
+  cad-engines image with FreeCAD 1.1.4, `polari/cad-engines:freecad-1.1.4`, recipe
+  `polari-rf-node/cad-engines/Dockerfile.appimage`.
+
+  | What | Measured |
+  |---|---|
+  | Image size | 3.6 GB (the AppImage unpacks to 3.1 GB; the cost row says 688 MB) |
+  | Memory of the worker, idle (2 worker processes, FreeCAD loaded in each) | about 345 MB (the cost row says 300 MB) |
+  | Memory after the test jobs | about 370 MB |
+  | Time until the worker answers | 1 to 3 s; FreeCAD itself takes 8 to 9 s to load |
+  | Test, in a throwaway container with no network and a 2 GB cap | STEP in, STL out and in, STEP out, FCStd out and in, IGES out and in: all passed |
+
+  The test part was an extrusion-shaped bar made in the test (20 x 20 x 300 mm with
+  four slots and a bore, 55 faces). It is small. Still owed: the memory on a real
+  shelf assembly, and the cost row corrected to the measured numbers.
+
+  Two faults in the worker's FreeCAD path were found by this test and fixed in
+  `cad_service.py` (the path had never run, FreeCAD being off by default): a STEP
+  or IGES import failed on every file (a compound has no centre of mass), and the
+  FCStd and IGES exports wrote a BREP file under the other name.
+
+  The image is large because the AppImage carries the whole desktop app (Qt, the
+  solvers, the workbenches). Trimming it is possible and not done.
 - The memory of one printer container set (iwd-2).
 - The idle memory of scope, formal, pcb and bridge workers (iwd-5).
 
-## 9. A normal install bound to the isle (iwd-7, first design, nothing built)
+## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07, nothing built)
+
+The user accepted the host-worker design below as what they meant by binding the
+normal install. The slices are at the end of this section.
 
 **The need.** Blender and FreeCAD are installed on a device the ordinary way and
 are used there as desktop apps. Polari should be able to use the same install for
@@ -284,9 +522,9 @@ and without getting in the way of the person at the desktop.
 
 **The other direction (later).** "Act as the normal app" also means the desktop
 app can open what Polari holds: an add-on inside FreeCAD and Blender that lists
-the isle's parts and assemblies, opens one, and sends a changed file back as a new
-revision. Polari stays the source of truth (D-mxc-0); the add-on is a way in and
-out, not a second store.
+the isle's parts and assemblies, opens one, and sends changes back as changed
+values of the Polari rows (ruling 8), not as a stored file. Polari stays the source
+of truth (D-mxc-0); the add-on is a way in and out, not a second store.
 
 **Open questions.**
 - The host worker runs as the desktop user outside a container. What it may read
@@ -294,3 +532,24 @@ out, not a second store.
 - Whether one host worker serves several tools or each tool gets its own entry.
 - FreeCAD and Blender add-ons run Python inside the app: the add-on needs the
   isle's certificate authority and a sign-in, with TLS verified as everywhere.
+
+### The slices
+
+Each slice is small, ends in something that can be shown, and is a row or a store
+entry before it is code. None is started.
+
+| Slice | What it adds | Done when |
+|---|---|---|
+| **iwd-7a** the install as a row | A row class for an installed tool on a device (tool, device, program path, version, how it was found, last seen), with the engine's generated table and API. A `pol` verb that probes this device for the tools a manifest names (`kind: system` with a `probe`) and writes the rows | `pol` lists FreeCAD and Blender on econ-core with their real versions, and the list is rows, not a file |
+| **iwd-7b** the code reads the row | The two places that carry a path under a home folder in the source (`mech/custom/animation/executor.py`, `mech/custom/assembly_geometry.py`) ask for the tool through one small lookup: the row first, then the knob, then the PATH. The paths leave the source | the mech selftests that use Blender or FreeCAD pass on econ-core with no path in the source, and say "not installed here" plainly on a device without the tool |
+| **iwd-7c** the host worker | The job service of the CAD worker, made able to run on the host as the desktop's user: one job folder, one job at a time, the tool started with no window. Knobs: memory cap, priority, time limit. A job that would not fit is refused with the reason | a mesh job and a still render run on econ-core while the desktop app is open, and the desktop stays usable (a `pol resources device` reading before, during and after) |
+| **iwd-7d** the store entry and the binding | The host worker as an app as data: a store entry of a kind that installs a user service instead of a container, installed with `isle store install`. The install writes the `EngineProviderBinding` rows for the tools it found. This needs a new install kind on the isle side, so it is specified here and built with the isle's owner | from pol-core, a Polari screen runs a FreeCAD job on econ-core through the binding, with no address typed anywhere |
+| **iwd-7e** results name their install | A run keeps a reference to the install row that made it (tool and version) | a result opened a week later says which FreeCAD on which device produced it |
+| **iwd-7f** the way back in (later) | The add-on inside FreeCAD and Blender: list the isle's parts and open one, made from the Polari rows at that moment. Ruling 8 decides the way back: a change comes back as changed values of the Polari object (a length, a hole size, a position), never as a stored file that becomes a second source. What the desktop app can express and the rows cannot is reported, not kept silently | a length changed in the desktop app shows up in Polari as a new revision of the row with the editor's name, and the file made again from the row matches |
+
+Order: 7a and 7b first (they remove the paths written into the source and help
+even on one device), then 7c, then 7d. 7e can follow any time after 7a. 7f waits
+for a decision on sign-in from inside a desktop app.
+
+The CAD worker container (iwd-1) and the host worker answer the same job calls,
+so a screen does not care which one a device offers: the binding row decides.
