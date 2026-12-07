@@ -147,8 +147,9 @@ Disk is no limit anywhere: the new images come to about 6 GB on pol-core (alread
 there), est. 2 GB on isle-core and under 1 GB on econ-core.
 
 **The one place it does not fit:** an ESP build on econ-core while the development
-work there is heavy. Two ways out, the user's call: accept that such a build is
-slow, or move esp-engines to isle-core (an image of it is already there).
+work there is heavy. Ruled 2026-12-07 (ruling 6): esp-engines stays on econ-core
+and such a build is allowed to be slow. Moving it to isle-core (an image of it is
+already there) remains the way out if that stops being acceptable.
 
 ## 5. The work before anything can be installed
 
@@ -157,33 +158,62 @@ without the user's go, and a release needs no steps around it.
 
 | Slice | What | Needs |
 |---|---|---|
-| **iwd-0** the code on dev | the mech merge (`dev-mech-merge`, pushed, waits for the user's word); the slicing branch (`dev-slicers`, pushed, waits the same way); econ's pages branch onto the frontend's origin, then merged | the user's word for each merge into dev; econ pushes the pages |
-| **iwd-1** the missing images | cad-engines with FreeCAD (and a decision on Blender, pybullet, the font); scope-engines; PrusaSlicer from its kept recipe | each build downloads: the user's go, per build |
-| **iwd-2** the printer app as a container | Klipper + Moonraker + Mainsail in containers, one set per printer, the board's USB port mapped in; a "no printer" mode for tests; the camera the same way; the `voron-printer` and `printcam` rows gain this form beside the KVM one | which printers, which boards, where they plug in; downloads |
+| **iwd-0** the code on dev | DONE 2026-12-07 for the backend: the mech merge and the slicing branch are on the framework's dev (`bf689390`, the user's word). Still open: econ's pages branch onto the frontend's origin, then merged | econ pushes the pages; the user's word for that merge |
+| **iwd-1** the missing images | cad-engines with FreeCAD from the 1.1.4 AppImage (ruling 4; pybullet and the font still to decide; no Blender, ruling 5); scope-engines; PrusaSlicer from its kept recipe | each build downloads: the user's go, per build |
+| **iwd-2** the printer app as a container | DEFERRED (ruling 2: the Vorons do not plug in for a while). When it is taken up: Klipper + Moonraker + Mainsail in containers, one set per printer, the board's USB port mapped in; a "no printer" mode for tests; the camera the same way; the `voron-printer` and `printcam` rows gain this form beside the KVM one (ruling 3) | which printers, which boards, where they plug in; downloads |
 | **iwd-3** store entries with a published version | cad-engines, kirimoto, scope, formal, pcb and bridge are in the store but cannot be installed until a version is published (`isle store build`, `isle store publish`); the two slicer runner images need an entry of their own; the store has no `electronics` entry yet (ea-3) | iwd-1, iwd-2 |
 | **iwd-4** one release | the backend and frontend images from the merged trees, the store apps, and the command-line tools, in one packet (`isle release build ... --store-app ...`) | iwd-0 to iwd-3 |
-| **iwd-5** install by placement | `isle store install <name>` on the device of section 4; the modules into `polari-pol` | the release; the user runs each step |
+| **iwd-5** install by placement, one piece at a time | `isle store install <name>` on the device of section 4; the modules into `polari-pol`. Ruling 7: pieces are added one at a time and the device's memory is read before and after each (see "Adding one piece at a time" below) | the release; the user runs each step |
 | **iwd-6** the proofs | electronics: the light test through the installed app. Mech: a shelf part meshed by the CAD worker from a Polari screen. Printing: a part sliced from a Polari screen, the file read back as data; then a print on a Voron | iwd-5 |
+| **iwd-7** a normal install bound to the isle | Blender and FreeCAD as they are installed on a device, usable by Polari and the isle while they stay the normal desktop app (ruling 5; section 9) | a design the user accepts; no download |
 
 Order by the user's priorities: the fidget spinner needs none of this (slice on
 pol-core, print at the makerspace). The shelf test needs iwd-0 and the CAD worker
 of iwd-1. Printing on the Vorons needs iwd-2.
 
-## 6. Decisions that are the user's
+### Adding one piece at a time (ruling 7)
 
-1. **The mech merge into dev.** It is on `dev-mech-merge`. No selftest that exists
-   on dev changes its result; 34 mech selftests do not pass in today's image, each
-   the same on econ's branch alone.
-2. **Where the two Vorons plug in**, and the second Voron's model and board.
-3. **The printer app as a container**: beside the KVM form, or instead of it.
-4. **FreeCAD in the CAD worker**: the Debian package (simple; not the 1.1.x of the
-   pin) or the 1.1.4 AppImage (820 MB download; the pinned version).
-5. **Blender**: into the CAD worker (a large addition), or mech animations stay on
-   econ's host for now.
-6. **esp-engines**: stays on econ-core, or moves to isle-core.
-7. **One instance on pol-core with everything**, or one instance per app.
-8. **Old images**: 10.6 GB on isle-core and 21 GB on econ-core can be reclaimed.
-   Not needed for the fit.
+The order, smallest and most useful first. One piece, then a reading, then the
+next. A piece that leaves a device with less than 1.5 GB available is stopped and
+the plan is revised before anything else is added.
+
+1. pol-core: the printing modules into `polari-pol` (the slicer images are already
+   there, so slicing from a Polari screen works after this one step).
+2. pol-core: the Kiri:Moto page (43 MB idle, measured).
+3. isle-core: cad-engines.
+4. pol-core: the mech modules into `polari-pol`.
+5. econ-core: scope-engines.
+6. isle-core: pcb-engines, then formal-engines.
+
+There is no `isle` or `pol` verb today that reports a device's memory and each
+container's share. One is owed before step 1 (every step is a command): a read-only
+verb that prints available memory, swap and memory per container for a device, and
+writes the reading where the `ModuleResourceProfile` rows can pick it up, so the
+measured cost of a piece sits beside the piece as data.
+
+## 6. The user's rulings (2026-12-07)
+
+1. **The mech merge into dev: yes.** Done the same morning, together with the
+   slicing branch (framework dev `bf689390`). No selftest that exists on dev
+   changed its result; 34 mech selftests do not pass in today's backend image,
+   each the same on econ's branch alone.
+2. **The two Vorons: not for a while.** They do not plug in anywhere yet, so the
+   printer container (iwd-2) is deferred and no device is sized for it.
+3. **The printer app as a container sits beside the KVM form**, it does not
+   replace it.
+4. **FreeCAD in the CAD worker: the 1.1.4 AppImage** (the pinned version; an
+   820 MB download that still needs its own go when the image is built).
+5. **Blender stays on econ's host.** With it, a new need in the user's words: "we
+   need to find ways to bind the normal install to polari so it can bind to the
+   isle and act as the normal app at the same time". Section 9 is the first design.
+6. **esp-engines stays on econ-core.** An ESP build on a busy day there is slow;
+   that is accepted.
+7. **One instance on pol-core with everything: maybe.** The condition: "add things
+   incrementally and monitor resource usage". Section 5 has the order and the
+   reading that goes with each step.
+
+Still open: **old images** (10.6 GB on isle-core and 21 GB on econ-core can be
+reclaimed; not needed for the fit).
 
 ## 7. What this plan does not do
 
@@ -200,3 +230,53 @@ of iwd-1. Printing on the Vorons needs iwd-2.
   part (iwd-1).
 - The memory of one printer container set (iwd-2).
 - The idle memory of scope, formal, pcb and bridge workers (iwd-5).
+
+## 9. A normal install bound to the isle (iwd-7, first design, nothing built)
+
+**The need.** Blender and FreeCAD are installed on a device the ordinary way and
+are used there as desktop apps. Polari should be able to use the same install for
+its own jobs, from any device of the isle, without a second copy in a container
+and without getting in the way of the person at the desktop.
+
+**What exists today.**
+- A module's manifest can already name such a tool: `requires.engines[]` with
+  `kind: system` and a `probe` (the mech app names `freecad` and `blender` so).
+- The code finds the tool by a path under the home folder written into the source
+  (`mech/custom/animation/executor.py`, `mech/custom/assembly_geometry.py`), by the
+  `POLARI_BLENDER` knob, or on the PATH. That only works for a process on the
+  same device, run as the same user.
+- A worker in a container is bound to its users by an `EngineProviderBinding` row
+  (engine name, URL, the isle app it came from). Nothing writes such a row for a
+  tool installed on the host.
+
+**The design, in four pieces.**
+1. **The install as a row.** One row per tool per device: tool, device, path of
+   the program, version, how it was found, when it was last seen. It replaces the
+   paths written into the source. Small, separate, and referenced by the runs
+   that used it, so a result names the exact install that made it.
+2. **A host worker, as an app as data.** The same small job service the CAD worker
+   container runs, started on the host as the desktop's own user instead of in a
+   container. It starts the installed tool without a window for each job
+   (`freecadcmd`, `blender -b`). The desktop app and a job are separate processes
+   of the same install, so the person keeps working while a job runs. It is a store
+   entry and is installed with `isle store install`, never wired by hand.
+3. **The binding.** Installing the host worker writes the `EngineProviderBinding`
+   row (`freecad` or `blender`, the worker's isle address), the same way a
+   container worker is bound. Every instance in the isle then reaches the tool
+   through the row; no instance needs to be on that device.
+4. **Limits as knobs.** One job at a time, a memory cap and a lowest-priority
+   setting on the job, so a render cannot push the desktop into swap. A job that
+   would not fit is refused with the reason, not queued silently.
+
+**The other direction (later).** "Act as the normal app" also means the desktop
+app can open what Polari holds: an add-on inside FreeCAD and Blender that lists
+the isle's parts and assemblies, opens one, and sends a changed file back as a new
+revision. Polari stays the source of truth (D-mxc-0); the add-on is a way in and
+out, not a second store.
+
+**Open questions.**
+- The host worker runs as the desktop user outside a container. What it may read
+  and write must be one job folder, named in its store entry.
+- Whether one host worker serves several tools or each tool gets its own entry.
+- FreeCAD and Blender add-ons run Python inside the app: the add-on needs the
+  isle's certificate authority and a sign-in, with TLS verified as everywhere.
