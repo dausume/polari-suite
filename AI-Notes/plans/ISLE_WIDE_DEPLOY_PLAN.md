@@ -105,9 +105,22 @@ card is enough, and that works today on pol-core.
 ### The instance that holds the modules
 
 One instance with all of it (32 modules: electronics, mech, printing and their
-closure) was started in a capped container on pol-core on 2026-12-07. It takes
-many minutes to start on 2 CPUs. Memory while starting: about 460 MB, of which
-about 150 MB is file cache. See section 8 for the finished measurement.
+closure) was started in a capped container on pol-core on 2026-12-07 (2 CPUs,
+2 GB cap, no network, a new empty database, the tree of framework dev `bf689390`).
+
+| Reading | Value |
+|---|---|
+| all 32 modules online | yes, no error in the log |
+| memory once everything is online | 400 MB in total: 245 MB program memory, 128 MB file cache |
+| highest memory during the start | 419 MB |
+| time until the server answers | about 8 minutes (455 s) |
+| time until every module is online | about 8.5 minutes (505 s); the modules themselves take 50 s |
+
+For comparison, the live `polari-pol` backend with its 16 modules holds 249 MB. So
+the 16 added modules cost about 150 MB, far below the 1.2 GB this plan sets aside
+for everything new on pol-core. Two limits of the reading: the database was empty
+(a used one holds more rows in memory), and the start was on 2 of the 4 CPUs with
+other work running, so the 8 minutes is a worst case, not a typical one.
 
 ## 4. Placement
 
@@ -224,8 +237,9 @@ reclaimed; not needed for the fit).
 
 ## 8. Measurements still to add
 
-- The memory of the 32-module instance once fully started, and how long the start
-  takes on 2 CPUs.
+- DONE (section 3): the memory of the 32-module instance once fully started, and
+  how long the start takes on 2 CPUs. Still owed: the same reading with a used
+  database, and why the 455 s before the server answers is so long.
 - The size of the cad-engines image with FreeCAD, and FreeCAD's memory on a shelf
   part (iwd-1).
 - The memory of one printer container set (iwd-2).
