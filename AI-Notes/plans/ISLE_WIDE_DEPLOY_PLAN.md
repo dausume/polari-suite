@@ -593,8 +593,43 @@ NOT tested: a backend started with the new class (the generated table and API,
 the seed at start), and so the verb against a live backend. That needs the
 branches merged and an instance started from them, both on the user's word.
 
-Found on the way, not changed: on pol-core neither Blender nor FreeCAD is on the
-PATH, and the paths written in the two mech source files do not exist there (the
-installs are on econ-core, ruling 5). `resources.profiles_selftest` is 30/31 on
+**The purpose, in the user's words (2026-12-08):** "part of the purpose of binding
+them is so we can use the engines across the whole isle while also enabling the
+person or agent local to that device to be able to use it normally". So the row
+of 7a is only the first half: it says which device has which program. The second
+half is 7c and 7d: a device that has the program offers it to the whole isle (a
+Polari on pol-core, which has neither, sends its FreeCAD job to isle-core or
+econ-core and its Blender job to either), and the person or agent at that device
+keeps opening the same program the ordinary way. The isle's jobs run with no
+window, one at a time, under a memory cap and at low priority, in their own job
+folder, and never touch the files or settings the local user has open.
+
+**Where the two programs are (read on each device 2026-12-08, the user's
+correction: Blender is on econ-core, FreeCAD is also on isle-core).**
+
+| Device | Blender | FreeCAD |
+|---|---|---|
+| econ-core | two: 3.6.23 unpacked under `~/opt` (the one the mech code names) and an older 3.0.1 at `/usr/bin/blender`, which is the one the PATH gives | 1.1.4, the AppImage unpacked under `~/opt/freecad` (the one the mech code names); not on the PATH |
+| isle-core | 4.0.2 at `/usr/bin/blender` (the Ubuntu package) | 1.1.4 as a snap: `/snap/bin/freecad` and `/snap/bin/freecad.cmd`; plus the AppImage file kept for the CAD worker build |
+| pol-core | none | none |
+
+What this means for the slices:
+
+- The two paths written in the mech source exist on econ-core only. The programs
+  themselves are on two devices, in three different versions of Blender.
+- The manifest names FreeCAD's program `freecadcmd`. The snap calls it
+  `freecad.cmd`, so the PATH look does not find it on isle-core. Today that is
+  covered by `--path freecad=/snap/bin/freecad.cmd` or the knob `POLARI_FREECAD`.
+  A manifest entry that may name more than one program name is the proper fix
+  (7b).
+- On econ-core the PATH gives the older Blender, not the one the mech code was
+  written for. Which Blender a device offers must be a stated choice there
+  (`--path` or `POLARI_BLENDER`), never whatever the PATH gives.
+- An older Blender prints two warning lines before its version. The reader now
+  takes the first line that carries a number like 3.0, not the first line.
+- Results made with Blender 3.0, 3.6 and 4.0 will not always match, which makes
+  7e (a result names its install) worth doing early.
+
+`resources.profiles_selftest` is 30/31 on
 dev before this work (its source scan reads only the top folder of a module and
 so does not see row classes kept under `objects/`).
