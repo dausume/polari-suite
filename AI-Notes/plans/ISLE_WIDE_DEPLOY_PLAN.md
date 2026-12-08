@@ -480,7 +480,7 @@ reclaimed; not needed for the fit).
 - The memory of one printer container set (iwd-2).
 - The idle memory of scope, formal, pcb and bridge workers (iwd-5).
 
-## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07; 7a and 7b built on feature branches, not merged, not live)
+## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07; 7a, 7b and 7e (FreeCAD) built on feature branches, not merged, not live)
 
 The user accepted the host-worker design below as what they meant by binding the
 normal install. The slices are at the end of this section.
@@ -719,3 +719,43 @@ freecad=<program>` for the backend. econ has been told (information only).
   catch it if it happens; the regeneration itself is still owed.
 - Left for econ: a session scratch path of another machine in three files under
   `modules/mech`, and the review scripts with collab paths.
+
+### iwd-7e as built for FreeCAD (2026-12-08, feature branch, not merged, not on any device)
+
+Framework branch `mech/results-name-install` (off `mech/tools-from-rows`).
+
+**An answer names the FreeCAD of its run.** The answers of
+`mech-assembly-geometry` and `mech-assembly-step-proof` carry `engine`: the
+version the running worker itself reports (asked once per process, not read
+from a row), the interpreter and program used, how they were found (row, knob
+or PATH), and the name of the device's `NodeInstalledTool` row when the row
+found them.
+
+**A stored step keeps the FreeCAD that computed it.** A run reuses steps proven
+earlier, and those may come from another FreeCAD. So each stored step record
+(`MechAssemblyRun`) keeps `freecad` and `freecad_row` in the
+`engine_versions_json` it already had. No row class changed. Nothing that is
+hashed changed, so earlier records are still found and reused; they carry no
+`freecad` key, which reads as "not recorded".
+
+**Blender.** Nothing to add: a render result already carries the Blender
+version, and a render job refuses a Blender older than 3.6.
+
+**Checked.** `mech.mech_tools_selftest` 31/31 and `mech_assembly_steps` 47/47 on
+pol-core (no FreeCAD). Through the real FreeCAD 1.1.4 in a throwaway CAD worker
+container on isle-core (no network, 2 GB, 2 CPUs, nothing written to the
+device): `mech_step_proof_selftest` 34/34 in 143 s; all 52 stored records name
+1.1.4; the re-run still reuses 56 of 56 steps.
+
+**Not checked.** The row case (`found_by` = row) with a real backend; only a
+stub manager and the knob case have run.
+
+**Open, for a ruling.**
+
+- Reuse does not look at the version. A step proven by one FreeCAD is reused
+  under a newer one, and a finished render is reused whatever Blender made it
+  (both are keyed on the inputs only). The records now say which version made
+  them; whether a version change should force a recompute is undecided. It
+  touches econ's hashing, so nothing was changed.
+- A reused step inside an answer does not repeat its record's version; the
+  record is one lookup away by its name (`reused_record`).
