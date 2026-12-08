@@ -480,7 +480,7 @@ reclaimed; not needed for the fit).
 - The memory of one printer container set (iwd-2).
 - The idle memory of scope, formal, pcb and bridge workers (iwd-5).
 
-## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07; 7a built on feature branches, not merged, not live)
+## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07; 7a and 7b built on feature branches, not merged, not live)
 
 The user accepted the host-worker design below as what they meant by binding the
 normal install. The slices are at the end of this section.
@@ -536,8 +536,8 @@ of truth (D-mxc-0); the add-on is a way in and out, not a second store.
 ### The slices
 
 Each slice is small, ends in something that can be shown, and is a row or a store
-entry before it is code. 7a is built (see "iwd-7a as built" below); the others are
-not started.
+entry before it is code. 7a and 7b are built (see "iwd-7a as built" and "iwd-7b as
+built" below); the others are not started.
 
 | Slice | What it adds | Done when |
 |---|---|---|
@@ -633,3 +633,89 @@ What this means for the slices:
 `resources.profiles_selftest` is 30/31 on
 dev before this work (its source scan reads only the top folder of a module and
 so does not see row classes kept under `objects/`).
+
+### iwd-7b as built (2026-12-08, feature branches, not merged, not on any device)
+
+Framework branch `mech/tools-from-rows` (off `resources/installed-tools`), CLI
+branch `pol/resources-tools`.
+
+**One lookup.** `resources/custom/tool_lookup.py` answers "where is this program
+on the device this process runs on". Code that starts a program asks it and
+carries no path of its own. First hit wins:
+
+1. a path the caller states (a stated path that is no program gives nothing; it
+   is never replaced by another install);
+2. the `NodeInstalledTool` row of this device (needs a manager, and counts only
+   when the program is there in this process's own view, so a backend in a
+   container does not take a host path it cannot start);
+3. the knob `POLARI_<TOOL>`;
+4. the PATH, under each program name the manifests give.
+
+**Several program names.** A manifest's system engine may add `probe_also` to
+its `probe`. The mechanical app's FreeCAD entry now reads `freecadcmd`, then
+`freecad.cmd` (the snap's name on isle-core). The wanted list carries the names
+as `probes`, and `pol resources tools` tries each on the PATH in order.
+
+**The mech code.** No program path under a home folder is left in the source (a
+selftest check keeps it so):
+
+| File | Before | Now |
+|---|---|---|
+| `mech/custom/animation/executor.py`, `tree.py` | a Blender path under a home folder | `blender_path(explicit, manager)`; the executor and `run(...)` pass their manager |
+| `mech/custom/assembly_geometry.py` | the path of FreeCAD's Python under a home folder | `freecad_python(manager)`: the knob `POLARI_FREECAD_PYTHON`, else the `python` beside the device's freecad program; found once per process |
+| `mech/custom/assembly_motion.py`, `assembly_proof.py` | no manager passed | the three entry points pass their manager |
+| `mech/custom/freecad_motion.py` | a `freecadcmd` path under a home folder | found when the command is written; the bare name where FreeCAD is not installed |
+| `mech/custom/freecad/assembly_worker.py` | FreeCAD's lib folder under a home folder | read from the interpreter it runs under |
+| `mech/custom/freecad/rotation_roundtrip_probe.py` | a home default for its knob | its knob, then `POLARI_FREECAD`, then the PATH |
+| `mechanical/mechanical_api.py` | the PATH only | the same lookup, so the app's engine rows and the code agree |
+
+**FreeCAD's Python.** The worker runs under FreeCAD's own interpreter. It sits
+beside the real `freecadcmd` in an unpacked AppImage (econ-core) and in the CAD
+worker image. A snap has none beside its command (isle-core), and neither has a
+start script placed in front of the real program; both are said plainly, with
+the knob that fixes it. The snap is the host worker's case (7c), not this
+lookup's.
+
+**Checked.**
+
+- `resources.tool_lookup_selftest` 23/23, `mech.mech_tools_selftest` 25/25 (made-up
+  programs in a temporary folder), `resources.tools_selftest` 46/46,
+  `selftest_manifests` 34/34, CLI `resources-selftest` 128/128.
+- On pol-core, which has neither program: `mech_animation` 76/76,
+  `mech_assembly_steps` 47/47, `mech_motion` 41/41, both mechanical selftests;
+  `mech_step_proof` skips with the new sentence.
+- The real FreeCAD 1.1.4, in a throwaway CAD worker container on isle-core (no
+  network, 2 GB, 2 CPUs, the working code sent on the pipe, nothing written to
+  the device): without the knob the code says FreeCAD is not installed; with
+  `POLARI_FREECAD` it finds the Python beside the program, starts the worker, and
+  the worker finds FreeCAD's modules from its own interpreter. Then the whole
+  `mech_step_proof_selftest` under FreeCAD's own Python: 29/29 in 128 s (the cube
+  cubby step by step, the replay, the fastening jig; the three side-panel steps
+  graded invalid are the finding that selftest keeps on purpose).
+
+**Not checked.** No booted backend has run this, so the row step of the lookup is
+proven with a stub manager only. No real Blender has been started through it (a
+render needs econ-core, or isle-core's host Blender through 7c). econ-core has
+not run its own selftests on this branch.
+
+**What a device needs after a merge.** Code that runs without a manager (the
+selftests) cannot read rows. On econ-core the PATH gives Blender 3.0.1, which the
+render job refuses as older than 3.6, and nothing FreeCAD is on the PATH. So
+econ-core needs `POLARI_BLENDER` and `POLARI_FREECAD` set (the real `freecadcmd`
+of the unpacked AppImage, not the start script in front of it), and rows recorded
+with `pol resources tools --record <node> --path blender=<program> --path
+freecad=<program>` for the backend. econ has been told (information only).
+
+**Found on the way.**
+
+- The CAD worker image's plain `python3` has no numpy, and part of the mech code
+  needs it. FreeCAD's own Python has it. The job service in the image must run
+  mech code under FreeCAD's Python, or the image gains numpy (iwd-1).
+- A render result already names the Blender version that made it, and a render
+  job already refuses a Blender older than 3.6. FreeCAD results do not name
+  their FreeCAD. That is what is left of 7e.
+- Regenerating the mechanical manifest would drop its hand-set system engines,
+  and `probe_also` with them (they are not in the engine map). Two selftests
+  catch it if it happens; the regeneration itself is still owed.
+- Left for econ: a session scratch path of another machine in three files under
+  `modules/mech`, and the review scripts with collab paths.
