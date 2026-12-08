@@ -480,7 +480,7 @@ reclaimed; not needed for the fit).
 - The memory of one printer container set (iwd-2).
 - The idle memory of scope, formal, pcb and bridge workers (iwd-5).
 
-## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07, nothing built)
+## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07; 7a built on feature branches, not merged, not live)
 
 The user accepted the host-worker design below as what they meant by binding the
 normal install. The slices are at the end of this section.
@@ -536,7 +536,8 @@ of truth (D-mxc-0); the add-on is a way in and out, not a second store.
 ### The slices
 
 Each slice is small, ends in something that can be shown, and is a row or a store
-entry before it is code. None is started.
+entry before it is code. 7a is built (see "iwd-7a as built" below); the others are
+not started.
 
 | Slice | What it adds | Done when |
 |---|---|---|
@@ -553,3 +554,47 @@ for a decision on sign-in from inside a desktop app.
 
 The CAD worker container (iwd-1) and the host worker answer the same job calls,
 so a screen does not care which one a device offers: the binding row decides.
+
+### iwd-7a as built (2026-12-07, feature branches, not merged, not on any device)
+
+Framework branch `resources/installed-tools`, CLI branch `pol/resources-tools`
+(the CLI branch sits on `pol/resources`, so it needs that one merged first).
+
+- **The row.** `NodeInstalledTool` in the core `resources` module: tool, node,
+  program path, version, how it was found (`path`, `knob` or `stated`), state
+  (`found` or `missing`), last seen, last checked. Named `<tool>@<node>`. A tool
+  that was found and is gone keeps where and when it was last seen. No row is
+  seeded: a row is a reading.
+- **Where the look happens.** A backend in a container cannot see the programs of
+  the device, so the look is in `pol`, on the device. The backend only says which
+  programs the manifests name and keeps the reading.
+- **No route written by hand.** Three analyses as `AnalysisDefinition` rows
+  (`resources-tools-wanted`, `-record`, `-list`), each with a one-call
+  `SolutionDefinition` (`resources-run-tools-...`), run through the generic
+  `/executeSolutionStepped` door.
+- **The verbs.** `pol resources tools` (look, print, write nothing),
+  `pol resources tools --record <node>` (look and write the rows),
+  `pol resources tools --recorded [<node>]` (the rows as they stand). Flags:
+  `--module <module>`, `--path <tool>=<program>`, `--no-version`. Order of the
+  look: a stated path, then the knob `POLARI_<TOOL>`, then the PATH.
+- **Refusals.** An unknown `PolariNodeMachine` is refused; a reading with one bad
+  entry writes nothing; one tool named with two different programs in the
+  manifests is reported and not looked for.
+- **No second ledger.** `MechAppEngine` is unchanged (what one app needs); this
+  row is the fact about the device that 7b will make it read.
+
+Tested: framework `resources.tools_selftest` 46/46 (stub manager, the three
+solutions through the real solution engine); CLI `resources-selftest.sh` 124/124
+(fake curl, fake programs); the real manifest list joined to the CLI reader and
+the record analysis on pol-core with no server (27 tools named, 3 found on the
+PATH there: docker, make, sta).
+
+NOT tested: a backend started with the new class (the generated table and API,
+the seed at start), and so the verb against a live backend. That needs the
+branches merged and an instance started from them, both on the user's word.
+
+Found on the way, not changed: on pol-core neither Blender nor FreeCAD is on the
+PATH, and the paths written in the two mech source files do not exist there (the
+installs are on econ-core, ruling 5). `resources.profiles_selftest` is 30/31 on
+dev before this work (its source scan reads only the top folder of a module and
+so does not see row classes kept under `objects/`).
