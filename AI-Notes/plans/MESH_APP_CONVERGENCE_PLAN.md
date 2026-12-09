@@ -18,7 +18,7 @@ Decisions this plan is built on (recorded in
    via its `.isle` URLs.
 5. **Work split: this instance takes full responsibility over SSH**,
    in active communication with isle-core's Claude instance
-   (workspace `~/.claude/projects/-home-detts-Isle-Mesh`), since the
+   (workspace `~/.claude/projects/-home-<user>-Isle-Mesh`), since the
    goal is a singular system. The 2026-06-20 "isle networking stays
    on isle-core" rule is AMENDED accordingly: work happens over SSH
    in isle-core's repos, with a written contract + notes so the

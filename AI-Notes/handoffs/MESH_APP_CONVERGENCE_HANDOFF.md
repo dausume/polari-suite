@@ -308,7 +308,7 @@ the likely answer), and the swarm re-homing path.
 
 Dustin: this instance takes **full responsibility over SSH** on the
 isle side, in **active communication with isle-core's Claude**
-(workspace `~/.claude/projects/-home-detts-Isle-Mesh` exists) —
+(workspace `~/.claude/projects/-home-<user>-Isle-Mesh` exists) —
 "since this is attempting to merge the logic of both frameworks and
 bring them into being a singular system." The 2026-06-20 rule is
 amended accordingly (contract + notes keep the other instance

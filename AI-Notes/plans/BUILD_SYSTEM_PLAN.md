@@ -14,7 +14,7 @@ aquaponics work is parked. Guidepost toward isle-mesh-apps later._
 ## 0. The two reference systems (recon reports, 2026-07-08)
 
 ### 0a. Isle-mesh "jinja-script" (the model to follow)
-On isle-core `/home/detts/Isle-Mesh/embed-jinja/`. The ANNOTATED WORKING
+On isle-core `~/Isle-Mesh/embed-jinja/`. The ANNOTATED WORKING
 FILE is the source of truth — a normal compose/py/env/conf file carries
 Jinja logic inside its own native comments; tooling extracts it into a
 `.j2`, then renders finalized files into a mirror tree:
