@@ -13,7 +13,7 @@ rebuilt size against the converted FreeCAD reference at that size.
 
 Measured with `~/mech-app/tools/shape_probe.py` (FreeCAD). It reports volume, bbox, cross-section
 areas at 9 stations per axis, and cylinder centres. Raw output:
-`/tmp/claude-1000/-home-dausume/9e088d6e-22b0-466c-ae7c-2cb03890c497/scratchpad/probe.json`.
+`/tmp/claude-1000/-home-<user>/9e088d6e-22b0-466c-ae7c-2cb03890c497/scratchpad/probe.json`.
 
 ## A. Same design at several sizes: the formula can be proven now
 

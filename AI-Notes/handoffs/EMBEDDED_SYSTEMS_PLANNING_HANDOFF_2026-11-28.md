@@ -43,7 +43,7 @@ Everything as of this handoff is on branch **`mech-central`**:
 ## Read first
 
 - Rules memory:
-  - `~/.claude/projects/-home-dausume/memory/polari-foundations.md`
+  - `~/.claude/projects/-home-<user>/memory/polari-foundations.md`
   - `polari-write-rules.md`
   - `polari-fem-not-freecad.md`
   - `material-model-arc.md`

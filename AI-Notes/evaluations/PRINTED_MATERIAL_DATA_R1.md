@@ -1,6 +1,6 @@
 # Printed material data R1: cited values for the gaps fastening and the beam study named
 
-Date 2026-11-28. Framework worktree `/home/dausume/mech-app/framework`, branch `econ/mech-app-20261126` (base
+Date 2026-11-28. Framework worktree `~/mech-app/framework`, branch `econ/mech-app-20261126` (base
 `3554c69ea`). Nothing was committed. Slice tag in code: **cite-1**.
 
 ## What changed in the code
@@ -97,7 +97,7 @@ Read and confirmed, but not entered:
 ## Effect (no analysis code changed)
 
 See the before/after tables in the session report (and the reproduction script
-`/tmp/claude-1000/-home-dausume/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/probe/effect_probe.py`). In short:
+`/tmp/claude-1000/-home-<user>/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/probe/effect_probe.py`). In short:
 
 **Corner joint** (seeded ISO 4762 M5x8 screw, 2020 corner cube in pla `printed-XY`, extrusion-2020-L300 in al_6063, no tool):
 

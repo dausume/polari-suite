@@ -63,7 +63,7 @@ Cross-check from the NopSCADlib data table (S10, GPL-3.0). Columns are core / op
 
 **Conclusion:** I found no licence-clean design that is both a cube corner with counterbored end screws and available in 3 or more sizes. NopSCADlib is the closest multi-size parametric reference. For true cube-corner geometry, the CC-BY-SA single-size cubes (1515, 2020) are the nearest.
 
-**Downloaded:** `/home/dausume/mech-app/incoming/corner-refs/adgaudio-OpenSCAD_connectors/`
+**Downloaded:** `~/mech-app/incoming/corner-refs/adgaudio-OpenSCAD_connectors/`
 - Commit 643a09d799a0d3bd2e2380c02aa46a0dc9c6f62a, extracted to `src/`. Nothing was executed.
 - `OpenSCAD_connectors-643a09d.tar.gz` sha256 `d279bd18aa98cf00e6746ab5033ac4c0afea89bc040a0305b5460dc0ac07bb75`
 - NopSCADlib was not copied into corner-refs because it is copyleft, not permissive. Pinned commit 82eee70fdb2085421a6768ce6f6457f54a086bba. sha256 of the files read: extrusions.scad `63cad768d99c770215e83b3c2b71b01a9c2e4e5109afed1c9ae7fea0eb06ecd1`, extrusion_brackets.scad `e5daef7b980af730a10f81ca361b706e45066213b8358a10b9ba37c1fda2be1b`, extrusion_bracket.scad `dbb9204fc6725ac5dcdd8e2c6bffd6aab3c41f24d56ecf2f09a833af093e2edc`.

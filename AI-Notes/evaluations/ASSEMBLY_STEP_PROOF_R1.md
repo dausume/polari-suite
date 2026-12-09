@@ -40,7 +40,7 @@ From a generated assembly (its parts, poses and joints as rows), the engine does
 
 Run: the dev driver on the generated unit `pa-shelf-unit@6bcd474fcb10` (generator `shelf-unit`, defaults,
 `mid_joist_plate='shared'`, tiles and splits for the Prusa CORE One). Motion script:
-`/tmp/claude-1000/-home-dausume/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/shelf-unit-three-way/motion.json`
+`/tmp/claude-1000/-home-<user>/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/shelf-unit-three-way/motion.json`
 (4.9 MB, 863 bodies, 335 steps, 37 sub-assemblies; the animation validator accepts it). Meshes are beside it.
 
 **Geometry.** 27 variants, each built as one valid B-rep in 29 to 39 s cold. B-rep mass against the rows:
@@ -133,7 +133,7 @@ a shared-reaction frame solver is needed (cft-8, in materialsScience).
 ## 3. The cube cubby (240 x 200 x 250, default parameters, 49 part instances)
 
 Run: `mech.mech_step_proof_selftest`, section 7, plus the dev runs. Motion script:
-`/tmp/claude-1000/-home-dausume/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/cubby-three-way/motion.json`
+`/tmp/claude-1000/-home-<user>/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/cubby-three-way/motion.json`
 (meshes in `meshes/` beside it).
 
 **Geometry.** There are 10 variants. Each one built as a single valid solid. B-rep mass against the rows' derived
@@ -283,7 +283,7 @@ Every option is off by default. With the options at their defaults the assemblie
 | rung on its key | step attribute `bench_orientation` | **done.** When a sub-assembly step is unstable in its final orientation, the engine tries the other orientations (on a side first), re-proves each with the same support-polygon check, keeps the first stable one for that unit, and records `bench_orientation {down_in_assembly_frame, margin_mm, support, note}` on the step. Cubby: both rungs are built lying with -x / +x down, margin 14.0 and 14.4 mm. The sub-assembly is turned upright before it is fitted; that turn is not in the motion. |
 
 **Cubby r2** (`pa-cubby@a1f9f19a1d18`,
-`/tmp/claude-1000/-home-dausume/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/cubby-three-way-r2/motion.json`):
+`/tmp/claude-1000/-home-<user>/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/cubby-three-way-r2/motion.json`):
 
 | run | valid | provisional | invalid |
 |---|---|---|---|
@@ -295,7 +295,7 @@ Every option is off by default. With the options at their defaults the assemblie
 - 388 s, run under `nice` on a loaded machine.
 
 **Shelf r2** (`pa-shelf-unit@f8d1e55c0ac2`, corner_feet='yes', 867 bodies,
-`/tmp/claude-1000/-home-dausume/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/shelf-unit-three-way-r2/motion.json`):
+`/tmp/claude-1000/-home-<user>/25cc2314-3f48-4e1c-81e6-8d3daa50155b/scratchpad/assembly/shelf-unit-three-way-r2/motion.json`):
 
 | run | steps | valid | provisional | invalid |
 |---|---|---|---|---|
