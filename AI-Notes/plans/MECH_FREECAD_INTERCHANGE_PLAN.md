@@ -51,17 +51,56 @@ FreeCAD (release 1.1.4, 2026; AppImage 820 MB; isle-core has it installed, econ 
   (`tensormath/custom/fem_shapes.py`), and `motors/custom/motor_stress.py` (ductile von Mises vs. brittle Rankine verdicts, load cases from
   the machine's own physics incl. the handling case). FreeCAD's role in this plan is therefore geometry, assembly, kinematic motion, BOM and
   STEP only. A `.FCStd` that arrives carrying CalculiX results is ingested as artifacts (3.6) like any other member — never run as an engine.
+- **Native GUI evidence, 2026-11-05 UTC:** pinned 1.1.4 on private Xvfb/Qt xcb,
+  `custom/reference/gui-relay/`: native Generate and slider controls yield 32
+  frames for 0–3 s at step 0.1; frame 31 reads 3.10 s but position is 300 mm
+  (solver time 3.0 s), exceeding enabled LengthMax 250 mm with Distance still 0.
+  Native/scripted sampled positions agree within 1e-9 mm; proxy, property locks
+  and playback defaults differ. Native Add-motion editor/help and timer playback are now observed in
+  `gui-editor/`; independent FreeCADCmd restores reproduce both saved motions
+  exactly (`gui-relay-restore/`, `gui-editor-restore/`) but lose Simulation/Motion
+  proxies on the QtCore import error. Kinematics pass is not proxy restoration.
+  Physical-desktop operation remains unobserved; private-Xvfb GUI work is verified. Current raw STEP equality is established below and in `canonical-step-build/REFERENCE.json`.
 - **Verified headless on econ, 2026-11-03** (FreeCAD 1.1.4 extracted AppImage, `~/opt/freecad/bin/freecadcmd`): Part, Spreadsheet, Fem, STEP export,
   `Assembly::AssemblyObject` + JointGroup, GroundedJoint, `JointObject.Joint(obj, JointTypes.index('Slider'))` (index, not name), `asm.solve()`,
   and a time-driven kinematic run: `Assembly::SimulationGroup` → a FeaturePython Simulation (needs `App::GroupExtensionPython`; aTimeStart /
   bTimeEnd / cTimeStepOutput as PropertyTime, fGlobalErrorTolerance, jFramesPerSecond) holding a Motion (Joint, Formula, MotionType) in its
   `Group`; `asm.generateSimulation(sim)` → `numberOfFrames()` → `updateForFrame(i)` moves the parts. The Python Simulation module itself is
   Qt-bound and does not import headless; building the objects from properties is enough. Formula `100*time` ran (17 frames, 0–1.5 s);
-  `min()` is NOT in the solver's formula language (0 frames, no error) — the drawer stop must be a joint LengthMax, not a formula clamp.
+  `min()` is NOT in the solver's formula language (0 frames, no error) — the stop remains Polari-owned: neither a formula clamp nor an enabled LengthMax stopped the measured Motion run.
   RESOLVED in mxc-4 (re-run 7 ways, `custom/reference/REFERENCE.json`): there is NO ramp. Frame 0 is the pre-motion placement (wherever the
   assembly solve left the part); frame f ≥ 1 is t = (f−1)·cTimeStepOutput, uniform; numberOfFrames = t_end/step + 2. The probe's t_s column
   (frame/fps) was mislabelled. Also found: the Motion solver does NOT honour the joint's LengthMax (z reaches 300 at 3 s) — the end stop is
   Polari's hard stop only; joint.Distance is never updated per frame. Script: `modules/mech/custom/freecad_motion.py` (env vars, headless).
+  Current CX-035 follow-up (2026-11-05): native GUI editor/playback and independent
+  headless save/reopen kinematics agree (`gui-editor`, `gui-relay-restore`); native
+  Python proxy restoration still fails on the documented QtCore import. Fresh
+  fixture builds, GUI exports and regenerated GUI saves now have identical raw
+  STEP (`canonical-step-build`), as do required Gridfinity, MathShapes counterpart
+  and desk outputs (`gridfinity-gui`, `mathshapes-gui`, `desk-step-parity`). Desk
+  four-list CSV parity holds across all five edit cases. Native solved-rank and
+  literal hidden-bracket/profile requirements remain unresolved. No FEM work
+  or full interchange-worker acceptance follows from these reference probes.
+
+- **CX-035 headless follow-up, 2026-11-04 (desktop acceptance still open):** the relay's original one-subelement references were
+  rejected by `UtilsAssembly.isRefValid(ref, 2)` and silently used identity connector frames. Paired subelements plus explicitly detached
+  identity frames now survive save/reopen and retain the original CSV. `custom/reference/relay-restore/REFERENCE.json`: 32 frames,
+  z=300.0000000000001 mm with EnableLengthMax true / LengthMax 250, joint.Distance 0 before and after restore. Native GUI classes
+  constructed offscreen have the same solver property types but additional proxies and locked-property flags; editor equivalence remains
+  unverified. The GUI source labels frame time as frame×step (one frame ahead of the measured time). Formula probes also return zero
+  frames for exp/arctan despite the editor help advertising them. See `MECH_FREECAD_DESKTOP_FINDINGS.md` for evidence and limitations.
+
+CX-035 pinned-source audit resolves Motion limits: `AssemblyObject.cpp` omits limits when motions are present. Ondsel catches simulation-stop exceptions, explaining native return 0 with zero frames. Its parser lacks exp/min/max; arctan/asin parse but lack motion derivatives. The Assembly GUI DOF field is not updated with a solved rank in this revision, so the stated solver-report gate remains unavailable, not passed (`reference/motion-grammar/SOURCE_AUDIT.md`, findings D-astra-9).
+
+CX-035 also verified Stu142 Gridfinity WB 0.12.4 at `6caeb02812bf3b389110c205c6fd48638353e957` headlessly on 1.1.4: three bins and two plain plates save/reopen; normalized STEP and comparisons repeat exactly (`reference/gridfinity/REPRODUCTION.json`). WB defaults differ from Gridfinity-rebuilt: wall 1 vs 0.95, magnet diameter 6.2 vs 6.5, plain plate height 4.25 vs 4.75 mm; bin envelope includes a 4-mm lip above nominal height. No universal catalogue correction or GUI equivalence is claimed. See findings D-astra-7.
+
+CX-035 independent extrusion comparison now uses the bundled BIM TSLOT proxy:
+E2020 catalogue parameters give 57831.898018692 mm³ versus native
+57574.375814769 mm³ at L300 (0.4453%, within the 1% volume gate). The complete
+delta matches BIM's omitted four R1 corner fillets. Its default 20×20 preset
+is a different profile and differs by 13.7966%. `reference/extrusion-workbench/`
+records property controls, source hashes, valid STEP/reopen and exact headless
+repeats; no exact-shape or GUI equivalence is claimed.
 
 Open standard-part + Gridfinity sources (licence-checked, sizes measured — `data/sources.json`):
 - FreeCAD Fasteners WB (GPL-2.0, 0.21 MB of CSV tables) · NopSCADlib (GPL-3.0, 0.92 MB of variant tuples) · BOLTS (LGPL-2.1+ data) · FrameForge (LGPL-3.0) ·
@@ -168,6 +207,180 @@ MechConflict         (the BoardConflict analogue) ; assembly ; kind  key_mismatc
                      interference | thread_engagement_short | clearance_hole_small | slide_overload | cantilever_tip ; detail_json
 ```
 
+### 3.4.1 Assembly methods and executable assembly topology
+
+**User requirement, 2026-11-05:** assembly methods are reusable objects describing
+specific parts, physics, anchor/moving roles, joint formation and manual/tool
+operations. The assembly topology is the mechanical counterpart of the firmware
+application topology: a runnable description of how parts become an assembly.
+This section specifies the implementation contract; the objects/checks below are
+not yet implemented or validated by the earlier CX-035 geometry evidence.
+
+Reuse composition `RoutingDefinition` and `RoutingOperation` for routing and
+operation identity; keep `MechJoint` / `InterfaceDefinition` as the final physical
+connection. An assembly method realizes a joint through a process; it is not
+another joint taxonomy. Reuse core SimulationRun for execution evidence and
+AnalysisDefinition/SolutionDefinition for calls. No separate custom APIs, shell
+per assembly, or independent GUI execution logic.
+
+Proposed mechanical extensions/bindings:
+
+| Object | Required meaning |
+|---|---|
+| `MechAssemblyMethod` | Versioned reusable method: role/feature requirements, compatible profile/thread/material predicates, operation graph template, required tooling, physical models, provenance and applicability limits. Distinguish blind end-screw joints, integrated-grub inner brackets and external angle brackets. |
+| `MechAssemblyOperation` | Extension bound to one RoutingOperation: method ref, bound part/feature roles, target joint/interface refs, dependencies, entry predicates, action parameters, expected state changes and verification criteria. Anchor can be one part, a previously joined subassembly, or an explicit fixture; name every moved/held part. |
+| `MechAssemblyState` | Versioned execution state: present parts, placements and uncertainty, prepared holes/threads, engaged fasteners and tightening state, supports/clamps, active joints/contact modes, tool poses and reserved resources. Planned and measured states remain distinct. |
+| `MechToolDefinition` | Reusable tool/attachment geometry generators with dimensions, working frame, reach, drive/socket interface, engagement depth, permitted approach angles, rotation/stroke and force/torque capabilities. Bit, extension, chuck/body and handle are separate collision components where needed. |
+| `MechAssemblyRun` | Binding to SimulationRun: assembly/method/config/input hashes, operation events and branch choices, intermediate states, check results with evidence, unresolved assumptions and failure reasons. Dry-run validation is distinct from physical execution. |
+
+**Topology:** distinguish the physical graph (parts/features and joints), the
+operation dependency graph (what must precede what), and the shared-resource
+constraints (tool, fixture, operator/robot). Bind method roles to actual instances;
+expand reusable subassemblies without losing identity. Dependencies must include
+access and insertion ordering, not only final connections: insert a captive nut
+before closing the slot, drill/tap before joining, leave access open until a
+fastener is tightened, withdraw the tool before fitting a panel. Multiple valid
+orders and alternative methods are allowed; do not treat the first feasible
+order as uniquely correct or optimal. Rework/alignment loops are explicit guarded
+state transitions with bounded retry/termination, not cycles in a claimed DAG.
+
+**Operation lifecycle:** validate prerequisites → establish anchor/support →
+move/align parts → engage fastener/tool → perform operation → verify resulting
+state → withdraw tool/release support when valid. A local anchor frame is not
+proof that a part is physically grounded: record the supporting fixture, grip or
+already-built structure, including available reaction force/torque. Joining two
+mobile objects requires explicit support/relative motion, not an invented fixed
+world anchor. Tightening can occur in stages and alternating patterns; loose,
+seated, snug and final-tightened states are distinct where the method requires.
+
+**Physics and access checks per step:**
+
+- Feature alignment in named coordinate frames: axis/face coincidence, angular
+  tolerances, insertion direction, engagement and seating depths; retain relevant
+  remaining DOF while aligning instead of fixing everything prematurely.
+- Collision-free insertion/removal trajectories for parts and fasteners, including
+  slots, captive nuts and changes in available access caused by prior operations.
+- Swept volumes for tool approach, engagement, operation and withdrawal. Check the
+  shaft/bit, socket exterior, extension, chuck/drill body and handle, not only the
+  tip or final pose. Screwdrivers require axial reach and rotation access; socket
+  wrenches require socket engagement and handle swing/ratchet reset; drills require
+  approach, feed stroke, chuck clearance and specified breakthrough space.
+- Intended cutting/contact regions are explicit, phase-specific allowances. A
+  drill intersecting its target material is not the same as hitting a neighboring
+  part. No broad collision exclusion for an entire target component.
+- Force/torque transmission, support reactions, friction/retention, engagement and
+  material failure checks appropriate to the method. Applied torque is not a
+  measured preload: conversion uses cited/measured geometry and friction with
+  uncertainty. Tool reach alone does not prove load capacity or fastening quality.
+- Tolerances, uncertainty and required margins belong to each check with units and
+  `cited | measured | derived | knob` basis. Missing geometry, friction, stiffness,
+  support or tool data yields a named unknown/refusal, never an assumed pass.
+
+Separate outcome levels: final geometry fits; a particular insertion/tool path is
+clear; an assembly order is feasible under declared assumptions; loads/retention
+meet specified criteria; the physical operation was measured complete. Sampled
+collision-free poses are not proof of a continuously clear swept path. Report
+sampling scope or a conservative/continuous check and do not overstate it.
+
+**Shared AI/human execution contract:** one parameterized analysis/solution accepts
+assembly, method bindings, tools, fixtures, environment and candidate ordering.
+The visual topology and step view consume those same records/results: show anchor,
+moving parts, target joint, insertion/tool paths, clearance conflicts, prerequisites
+and expected next state. A human button or AI invocation selects the same operation
+and parameters. Simulated success does not issue physical robot/tool commands;
+physical execution requires a separately bound executor and observed feedback.
+The firmware analogy is an executable assembly recipe/state machine, not a claim
+that the final mechanical object contains software or every behavior is modeled.
+
+**First acceptance examples:** Voron-style blind end-screw connection and the
+approved external angle-bracket alternative. Bind exact profile, screw/head,
+end-tap, slot, access-hole and tool dimensions. Demonstrate a clear method, a tool
+that fits at the tip but is blocked at its body/handle, a captive-nut ordering
+failure, a panel installed too early, unsupported anchor reaction and an unknown
+preload input. Reordering/removing the relevant obstruction must recover only the
+checks it actually fixes. Preserve source identity; neither example silently
+validates the earlier incompatible inner-bracket/legacy-fastener combination.
+
+Implementation slices: (1) typed method/operation/tool/state rows integrated with
+routing and generic analyses; (2) binding/dependency/ordering validation and visual
+topology data; (3) geometry/trajectory and swept-tool checks; (4) force, retention,
+support and measured execution adapters. Geometry and solver providers are
+replaceable named engines; SolveSpace is the approved additional constraint/DOF
+candidate, not a substitute for contact, strength or tool-path verification.
+
+### 3.4.2 Reuse contract: Mech terminology over shared math and no-code
+
+**User ruling, 2026-11-05:** minimize new code and reuse existing terminology,
+interfaces, math objects, matrix equations and no-code execution. Mechanical
+specializations must be clearly `Mech*`. The candidate rows in §3.4.1 describe
+required semantics, not authorization to duplicate existing framework objects.
+Create a new row class only for persistent mechanical relationships or metadata
+that cannot be expressed cleanly by a named existing definition and its bindings.
+
+Current implementation seams inspected in the framework:
+
+| Mechanical meaning / visible term | Reuse and ownership |
+|---|---|
+| `MechAssemblyMethod` / `MechAssemblyTopology` | A thin mechanical definition or view binding existing RoutingDefinition/RoutingOperation and SolutionDefinition graphs. Use `polariNoCode.graph_builder`; dependencies and state transitions execute through the existing SolutionExecutionEngine, including SolutionInvocation. No new workflow language, scheduler or interpreter. |
+| `MechAssemblyOperation` | Mechanical binding to a RoutingOperation and reusable no-code solution. Reference actual MechPartInstance, MechFeature, MechJoint and InterfaceDefinition identities. No second copy of the physical joint or independent operation state machine. |
+| `MechPhysicsModel` | Mechanical model/binding name referencing EquationDefinition, MatrixDefinition and MatrixEquationDefinition. Store validity domain, units, reference frames, material/property bindings, assumptions and evidence; do not create MechEquationDefinition or MechMatrixDefinition clones. |
+| `MechToolDefinition` / mechanical collision geometry | Bind tool capability/drive/attachment semantics to existing MathShapeDefinition geometry and generator parameters; reuse ShapeAnchor/AnchoredOffset and shape equation references where applicable. A tool is a mechanical role applied to shared geometry, not a second geometry engine. |
+| `MechToleranceRequirement` | Mechanical requirement binding to a named outcome/equation, directions or frame, admissible bounds, load/environment cases, uncertainty method and provenance. Distinguish manufacturing variation, clearance/play, compliant deflection and solver residual tolerance. Reuse shared equation/comparison execution; no arbitrary universal tolerance. |
+| `MechMaterialRequirement` | Bind required property ranges and conditions to MechMaterialOption, MechMaterialPreference and composition role/property predicates. Reuse material identities and source basis. Record temperature, direction, rate and uncertainty where required by the physical model. |
+| `MechAssemblyState` / `MechAssemblyRun` | Thin mechanical state/provenance bindings over existing run/event/simulation infrastructure; avoid parallel execution journals. Distinguish planned, simulated and measured state. |
+| Mechanical knob-to-outcome relationships | Reuse composition DesignMatrixDefinition to describe coupling and the equation providing it. This is a dependency/design matrix, distinct from a numerical MatrixDefinition. |
+
+Concrete mathematical and execution interfaces already present:
+
+- `polariApiServer/equationDefinition.py` and
+  `polariNoCode/equation_executor.py`: saved scalar/calculus definitions.
+- `matrices/matrix_definition.py`, `matrix_equation_definition.py`, and
+  `matrix_equation_executor.py`: composable named matrices/equations, including
+  multiplication, transpose and linear solve. LaTeX is display, not execution;
+  operation definitions and operand bindings are authoritative.
+- `SolutionExecutionEngine`: CalculusOperation and MatrixEquationOperation execute
+  saved equations; AnalysisCall and SolutionInvocation compose existing analyses
+  and solutions. `mech_analysis_seed.py` already uses the generic graph pattern.
+- `mathshapes/custom/shape_equations.py`: primitive/CSG implicit fields reuse
+  MatrixDefinition and MatrixEquationDefinition; unsupported imported geometry
+  explicitly lacks equation form. Do not fabricate a field for it.
+
+Prefer equation rows for coordinate transforms, aligned-axis residuals,
+dimensional chains, clearance margins, supported compliance models and
+material-property inequalities. For example, a supported linear model can use
+`K u = f`, with supports/boundary conditions and validity assumptions supplied
+by the Mech binding. Reuse the existing solve operation; a singular matrix is
+not silently inverted. A local tolerance model can use `delta_y = J delta_x`;
+worst-case bounds and covariance propagation are distinct methods, and covariance
+requires explicit correlations. Do not infer a global clearance guarantee from
+a local linearization or sampled implicit-field values.
+
+Forward checks bind geometry/material/tolerance inputs and evaluate outcomes.
+Inverse requirements bind allowable outcomes/load cases and solve or search for
+admissible inputs through existing equation/optimization capabilities where
+available. Do not assume an existing matrix linear solve implements arbitrary
+nonlinear inequality optimization, continuous collision detection, contact,
+friction or geometric constraint solving. Audit available providers first; add
+only a narrowly scoped shared operator or named AnalysisDefinition adapter for
+a demonstrated missing capability. SolveSpace is one such constraint provider,
+not an alternative platform for all mechanical physics.
+
+Mechanical row/analysis/solution identities use `Mech*` classes where needed and
+`mech-*` names/tags for shared definitions (e.g. `mech-tool-access-margin`). Human
+labels identify the mechanical domain; underlying generic classes keep their
+existing names. The visual topology, equation/property panels and AI invocations
+resolve the same definitions, parameters, units and run results. New presentation
+should compose existing graph/geometry/equation viewers rather than reimplement
+execution inside a button. Unknown inputs and model limits remain visible.
+
+Acceptance for reuse: trace one Mech operation from role/feature bindings through
+its no-code graph, saved matrix/scalar equations, geometry/provider call and run
+evidence; prove the human and AI entry points use the same bindings/results.
+Test a changed tool, frame, tolerance or material binding through that same graph.
+Inventory every added callable and justify why a shared object/operator could
+not express it. This is a design contract, not a claim that these new bindings,
+inverse analyses or visualization integrations are already implemented.
+
 ### 3.5 Loads, motion, runs (the SPICE analogue)
 
 ```
@@ -226,7 +439,7 @@ Next: mxc-3 (FreeCAD ingest/export + the worker on isle-core), mxc-3b, mxc-5 (th
 |---|---|---|
 | **mxc-1** catalogue + features + materials | `mech` module. Import the Fasteners WB CSVs (ISO 4762 / 7380-1 / 10642 / 4026-9 / 4032 / 4035 / 7089 / 7093, DIN 508 T-nuts) and NopSCADlib tuples (E1515–E4080 extrusions, brackets, sliding/hammer T-nuts, 608/625 bearings, MGN rails, LM bushings) as `DimensionSource` + `MechPartFamily` rows with feature templates; `MaterialDefinition` / `MaterialRole` from the registry; a Gridfinity family (bin, baseplate, lid) from the rebuilt constants; a `drawer_slide` family (ball-bearing side-mount: 45 mm high, 12.7 mm per side, lengths 250–600 step 50, 3-fold full extension; rated load as a cited knob). Compatibility lookup. | Every family has a licence + sha'd source; M2–M8 ranges equal the WB `*range` tables; T-nut ↔ slot ↔ screw lookups pass and a wrong pairing (M6 nut in a B6/20 slot) is a `MechConflict`; no family without material roles. |
 | **mxc-2** assembly graph | `MechAssembly / Instance / Joint / Contact / Conflict`; the DOF solver (count free DOF per instance; over/under-constrained named); fit checks (thread engagement ≥ 1·d steel / 2·d aluminium / 2.5·d plastic — knobs; clearance holes per ISO 273; slot/T-nut pairing; grid cell occupancy). Fixture ladder mfx-1 (one 2020 beam + 2 inner brackets + 4 T-nuts + 4 M5 screws), mfx-2 (2×2 Gridfinity bin on a 2×2 baseplate with magnets). | mfx-1 has 0 free DOF with 4 valid joints; removing a screw → under-constrained, named; mfx-2 bin's bottom grid cells match the baseplate's; a 3×2 bin on a 2×2 plate is a conflict. |
-| **mxc-3** FreeCAD interchange | Ingest `.FCStd` (zip members → artifacts; Document.xml → object rows + coverage) and STEP; export the assembly as above; the `Polari` property group round-trips; `FreeCadCoverage` lists every object type; the worker on isle-core (FreeCAD 1.1.x) + optionally econ (AppImage). Engine selection like `pcb_engines`. | mfx-1/2 export → re-open → Assembly solves → re-ingest reads the same Polari.* on every part; STEP volume per part within 0.1 % of ours; FreeCAD BOM = our instance list. |
+| **mxc-3** FreeCAD interchange — CX-035 partial probes only, not accepted | Relay save/reopen, three native fixture exports, BOM equality and all 515 saved Polari identities verified headlessly (`custom/reference/relay-restore/`, `fixture-identity/`, `comparison/`). Native Simulation task-panel observation on isolated Xvfb confirms the frame-label offset and ignored LengthMax (`custom/reference/gui-relay/`); this is not physical-desktop evidence. Native editor/playback and independent headless saved-motion reproduction are verified, with failed Python proxy restoration explicitly recorded. Original native GUI exports fail (`custom/reference/gui-step/`). Explicit native GUI finishing now saves/reopens without joint errors and exports 11/2/5 solids (`gui-step-prepared/`, `gui-step-reopened/`); canonical pipeline integration is now verified: headless mfx1/2/3 saves emit native GUI state, and fresh GUI opening/export requires no repair helper (`gui-integrated-build/`, `gui-state-audit/`). The mfx-1 screw STEP defect found in `gui-step-validity/` is repaired with an equivalent outer-torus meridian (`screw-step/`); current GUI/headless exports validate, clean headless builds repeat, and per-part STEP volume checks pass (`gui-step-fixed/`). Current canonical fresh-builder, GUI and regenerated GUI-save STEP hashes are identical (`canonical-step-build/REFERENCE.json`); the preceding differing-hash probes are historical diagnostics, not the current byte gate. Solved-rank reporting remains unavailable; the pinned build does not expose the requested solved-rank report. These reference probes do not implement the ingest/coverage worker below. Ingest `.FCStd` (zip members → artifacts; Document.xml → object rows + coverage) and STEP; export the assembly as above; the `Polari` property group round-trips; `FreeCadCoverage` lists every object type; the worker on isle-core (FreeCAD 1.1.x) + optionally econ (AppImage). Engine selection like `pcb_engines`. | mfx-1/2 export → re-open → Assembly solves → re-ingest reads the same Polari.* on every part; STEP volume per part within 0.1 % of ours; FreeCAD BOM = our instance list. |
 | **ms-anchor** (mathshapes' own slice, not mxc) anchored offset tool (8.5) | `ShapeAnchor` + `AnchoredOffset` rows, ray pick on the field, the four-way reference toggle, offset field as a matrix equation in the anchor frame (constant / varying), executor gains atan2, mod/frac, list min/max, ∇F operand; its own API + page + selftest. Prerequisite for mxc-1's threads and pockets and for mxc-3b's Thickness/Helix mapping. | The acceptance list at the end of 8.5. |
 | **mxc-3b** MathShape ↔ FreeCAD parametric bridge (section 8) | Export a `MathShapeDefinition` as a FreeCAD feature tree (primitives, booleans, extrude/revolve of planar regions, patterns, Spreadsheet knobs from `parameters_json`); ingest a FreeCAD feature tree into a MathShape where a math form exists, else `family='parametric-only'` with the artifact sha and a sampled surface, equation form refused by name. The `mech` catalogue generators are written AS MathShapes (a profile = extrude of a region; a screw = revolve + boolean), so every standard part has both forms from the start. Gap list in 8.3 becomes mathshapes slices (mq-/ms- numbering, pol-core's call). | Round trip of each primitive and CSG op is exact (volume, sampled field equal); a 2020 B-type profile and an ISO 4762 M5 both go MathShape → FreeCAD → MathShape with volume within 0.1 %; a fillet comes back as a knob + `approx` basis, a loft as `parametric-only`; nothing silently dropped (coverage row per FreeCAD feature type). |
 | **mxc-4** motion + load | Polari 1-DOF engine; `MechLoadCase` from bin contents; the drawer motion checks; friction knobs by `MechContact` (ball slide μ 0.01–0.03, UHMWPE-on-aluminium 0.1–0.2, wood-on-wood 0.25–0.5; all knobs until measured); FreeCAD Motion (kinematic position) as the reference run; bottom-panel deflection and slide-rail stress as a `FEMModelDefinition` on Polari's `fem_engine` (one gap to close there, not in FreeCAD: `solve_elasticity_2d` is in-plane; a loaded drawer bottom is a plate in BENDING — add a Kirchhoff plate solve (scikit-fem's Morley element) or route a 3-D elasticity problem to the msci-engines worker, and keep the closed-form simply-supported-plate deflection as the knob-check both must bracket). mfx-3: one drawer cassette (2 slides, drawer box, front, handle, 2×3 Gridfinity baseplate inside). | Unloaded drawer opens 250 mm under a 5 N pull within the duration; loaded (8 bins, 1.5 kg) needs < 20 N and the tip moment at full extension stays under the slide rating; a legacy "wooden runner, no slide" variant needs > 20 N and is reported; Polari position(t) equals FreeCAD Motion position(t) for the same formula within 0.1 mm; Polari FEM deflection of a 3 mm PLA bottom vs 6 mm plywood differs in the direction the closed-form plate formula predicts and both sit within the mesh-convergence band; no call into FreeCAD's FEM workbench anywhere in `mech`. |
@@ -293,6 +506,15 @@ BOM CSV, motion CSV) live under `modules/mech/custom/upstream/<fixture>/SOURCE.j
   prefer cut-only frames and print-only bins, and a view can count the steps a design needs.
 
 ## 8. MathShapes ↔ FreeCAD parametric (his direction, 2026-11-03)
+
+CX-035 measured probe update (2026-11-04): framework
+`custom/reference/mathshapes/COMPARE.json` combines the native planar-pad match
+and the actual pinned Fasteners metric M5 thread comparison. The seed's
+rectangular groove differs from the workbench's sloping/rounded profile; its
+N=48/64/80 samples miss the 2% volume target, with both profile and sampling
+reasons recorded. Minor diameter and pitch match the probe tolerances; the
+workbench cutter tip extends beyond nominal major diameter. This is headless
+reference evidence, not mxc-3b round-trip or GUI acceptance.
 
 > "We do not want to replicate CAD, the purpose of mathshapes is to be customized to the physicist and mathematician. It is to allow
 > interchange between them, where the mathshape is defined by math equations and/or no-code for math and programming logic. While the
@@ -513,3 +735,82 @@ mathshapes' CAD import worker; core `simulations/` time-series store.
 - **Confirmations, not a new comparison row.** The bench topology arc keeps a simulated run's confirmation (sim | hardware | person) keyed to the
   sha256 of its reproducible initial conditions and voids it when the build changes. `MechMotionRun` mirrors that (`inputs_sha256`,
   `confirmation_json` with the arc's keys — added in mxc-4); mxc-7's "measured run beside the sim vectors" is that confirmation, not a new row.
+
+
+CX-035 desk evidence update (2026-11-05, framework 2a33fa23): canonical headless
+saves now carry native GUI visibility for all 35 finished desk objects. Separate
+GUI/FreeCADCmd Spreadsheet API edit runs reproduce four CSVs byte-for-byte across
+default, width, grid, runner and restored cases; physical profile-length sums match
+cut lists (desk-gui-edits/COMPARE.json). This is not human keyboard testing or
+fabrication acceptance. The hidden-bracket decision, complete manufacturing
+contract and exact GUI/headless STEP serialization remain open; see findings.
+
+CX-035 print-list update (framework 2880211e): desk exports now include measured
+per-solid model-axis dimensions, volume and source object, with explicit 1e-6
+reporting precision and mixed-size row refusal. GUI/headless edit CSV parity and
+14 refusal controls pass; full rebuild preserves non-print comparison fields and
+STEP geometry. See desk-dimensional-gui and PRINT_DIMENSIONS_REBUILD.json. Physical
+mounting, hidden brackets and manufacturing-process acceptance remain unresolved.
+
+CX-035 Gridfinity GUI evidence (framework 1c8aff7d): native workbench commands
+now generate all five required sizes; saved application proxies are forced to
+regenerate independently in FreeCADCmd. Geometry and compared properties exactly
+match existing headless references. Raw STEP differs; timestamp-only normalized
+content matches. See gridfinity-gui/REFERENCE.json and COMPARE.json. This adds
+GUI evidence without waiving the global byte-equality requirement.
+
+CX-035 MathShapes GUI evidence (framework 953f885e): native Pad task input and
+Fasteners tap/cut commands now have saved-model, external screenshot and forced
+headless-regeneration evidence in mathshapes-gui. Pad delta matches Polari at
+2000 mm³; thread geometry matches the prior workbench reference while field
+profile/discretization divergence remains explicit. Raw STEP byte equality is
+not established; tiny pad coordinate serialization differences remain unmodified.
+
+CX-035 acceptance checkpoint: reference/handoff-audit records scoped requirement
+statuses and current artifact/dependency hashes, with the existing 225 checks and
+manifest result. Exact STEP bytes, native solved-rank report and literal hidden
+brackets remain unmet/unavailable. Native GUI work is possible on private Xvfb;
+the physical lock screen is not a current blocker. Prototype limitations are
+recorded without adding a fabrication-certification requirement to the handoff.
+MathShapes aggregate now includes scoped GUI-command/regeneration evidence while
+retaining its field divergence and unmet raw-byte gate.
+
+
+CX-035 canonical fixture update: mfx-1/2/3 now use the shared native STEP writer,
+symbolic placement expressions and explicit native regeneration. Fresh builder,
+GUI and reopened GUI-save outputs match raw STEP hashes without text rewriting;
+canonical models/STEP and dependent motion, shell mass, fit, identity, extrusion
+and six-row comparison evidence are refreshed together. See canonical-step-build
+and handoff-audit references. B.exact-STEP passes; global byte reproduction remains
+partial for Gridfinity/desk/MathShapes. Native solved-rank and literal hidden
+hardware remain open. Geometry-only STEP is the tested interchange contract;
+colors/assembly hierarchy are not asserted or added as a new acceptance gate.
+
+
+CX-035 Gridfinity byte verification: shared native writer plus explicit feature
+regeneration now produces identical raw STEP for all five required sizes across
+fresh headless builds, native GUI command generation and reopened GUI saves.
+The combined seven-part workbench export also matches. Canonical references and
+fixture comparison dependencies are refreshed; constant/style/lid findings stay
+unchanged. Global byte work now remains for desk and MathShapes, in addition to
+the separate native solved-rank and literal hidden-hardware gaps.
+
+
+CX-035 MathShapes byte verification: fresh pad and metric-thread counterparts,
+native GUI command exports and regenerated GUI saves now have identical raw
+STEP hashes through the shared native writer. Canonical and aggregate evidence
+is refreshed; rectangular-field/profile and discretization divergence remains
+explicit. Desk is the remaining global STEP workflow conversion. Separate native
+solved-rank and literal hidden-bracket requirements remain unresolved.
+
+
+CX-035 desk byte verification: the promoted fresh model and five GUI edit cases
+now reproduce raw STEP and all four CSV lists when GUI saves are regenerated
+headlessly. Generated full-precision quaternion parameters survive native model
+serialization in explicit string properties and are restored before regeneration;
+no STEP postprocessing or coordinate rounding is used. Default lists are unchanged
+from the prior canonical model. Seven malformed rotation refusals and fourteen
+CSV refusals preserve existing outputs. `desk-step-parity` indexes the evidence;
+the earlier print-dimension rebuild remains tied to its archived model. Required
+STEP byte gates now pass; native solved-rank and literal hidden-bracket/profile
+requirements remain unresolved, so full A–G acceptance is not claimed.
