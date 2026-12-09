@@ -1084,6 +1084,19 @@ One release carries every piece; the install still adds one piece at a time
    the merged trees; cad-engines, scope-engines, pcb, formal and the slicer
    images with a published store version. Each build that downloads needs the
    user's go.
+   **Backend image BUILT 2026-12-09** (the user chose the full build: the new
+   `meshio` requirement means `pol build image backend` refuses a layer):
+   `polari-framework/prf-backend:2026.12.09-isle-wide-candidate` on pol-core,
+   from framework dev `5beb7caf` (exported with `git archive`, label
+   `org.opencontainers.image.revision` set), 1.11 GB, 378 s. Checked offline:
+   `meshio` 5.3.5 imports; 6142 files of the commit byte for byte, the other 13
+   are the files `.dockerignore` leaves out (absent, not different); the
+   35-module boot from the image's own `/app`: 35 of 35 online, 0 tracebacks,
+   peak 323 MiB, full at 631 s. Not published, not in a release.
+   Still owed in this step: the frontend image (which image the isle runs now
+   is to be found; the Angular change needs no package, so its build is
+   offline); store versions for the engine images, each build that downloads
+   with the user's go.
 4. **The release** (iwd-4): one packet, `isle release build ... --store-app ...`,
    run by the user. Nothing before or after it is the user's to do.
 5. **Install by placement** (iwd-5, the order of "Adding one piece at a time").
