@@ -1000,3 +1000,87 @@ device's `NodeInstalledTool` rows, names the one jobs folder and the limits,
 puts the isle's own door (name, certificate) in front of the port, and writes
 the `EngineProviderBinding` rows so a backend finds the worker by asking, the
 same way it finds the container.
+
+## 10. One release with assembly, mech and electronics together (2026-12-08)
+
+**The ask (the user, 2026-12-08):** "check in the status of everything on econ and
+all of our feature branches and start merging the. in a way so that we can do a
+deployment where the isle itself can have all of assembly, mech, and electronics,
+at the same time on a single plan. Binding the apps on isle and econ to the isle
+for engines. This way we can proof everything goes up together and won't break
+each other".
+
+### What is merged onto dev (2026-12-08 evening, the user's word)
+
+| Repo | dev | What came in |
+|---|---|---|
+| CLI | `83d76e5` | `pol resources` (+ `tools`), `pol batch-jobs`, privacy. One conflict (two new verbs on the same line of `index.js`), both kept |
+| Angular | `9cd3427` | generic displays cb-1..3, cb-6 (schematic cards, feature cards, the solution schematic). Type-check clean (warnings only, all older) |
+| framework | `9f059bab` | iwd-7a (installed tools as rows), 7b (code reads the row), 7e (results name their FreeCAD; lazy recompute), the batch-job runner, the home-folder privacy fix, the 118 FreeCAD/STEP reference files untracked, planetary gears as shape rows. No conflict. Then econ's `econ/mech-app-20261126` at `1027c375` (pushed by econ on the user's word 2026-12-08: mpe engines and solenoid studies, feedstocks, magnetics classes, motors, mech belts and gantries, engineered_items, techtree): one conflict (two selftest lists in `modules/mech/polari-app.json`), both kept. New dependency: `meshio==5.3.5` (MIT), so the backend image build downloads it |
+| rf-node | `77d2a03` | the host worker (iwd-7c), the ngspice board-engines image; pointers: framework and Angular dev above |
+| suite | the commit carrying this section | the plan notes, the privacy fixes, econ's mech notes (`codex/mech-freecad-desktop`, 46 files of notes and pictures, no CAD file; 9 home-folder paths in them replaced on the merge); pointers: rf-node and CLI dev above |
+
+CAD/mesh/print files tracked on any dev after the merge: 0 (ruling 8).
+
+### Checked before each push
+
+- Framework, the areas my branches touch (63 selftests, pol-core, host Python):
+  the merged tree passes 59, dev passes 51 of 55. The 8 new ones all pass; the 4
+  that fail fail the same on dev.
+- Framework, the areas econ's branch touches (139 selftests): the final tree
+  passes 102, econ's branch alone passes 100 of 137. The 2 extra are mine and
+  pass; the 37 that fail fail the same on econ's branch alone (FreeCAD, Blender,
+  trimesh and the like are not on this host). No test changed result because of
+  the merge.
+- CLI: `pol batch-jobs` 37/37, `pol resources` 128/128 on the merged tree.
+- Angular: the merged tree type-checks (`ngc --noEmit`), warnings only.
+- Every pushed file scanned for real identifiers: 0. CAD/mesh/print files
+  tracked: 0.
+
+Not checked: one instance booted with the union module set (step 2 below).
+
+### What is not in it yet, and why
+
+- **econ's custom mech pages** (`econ/mech-app-ui-20261126`): not pushed, by
+  the user's ruling (relayed by econ 2026-12-08): the custom Angular pages were
+  never meant to be built; the mech UI is to be configured Polari-native pages.
+- **econ's Blender visualization files** (`modules/mech/custom/blender/*`, 10
+  untracked files on econ-core): left out by econ on purpose (Codex's area; one
+  holds a home-folder path).
+- **Isle-Mesh** (Codex's domain on isle-core) is not touched by this merge. The
+  isle side of the binding (iwd-7d) is its work.
+
+### The single plan, in order
+
+One release carries every piece; the install still adds one piece at a time
+(ruling 7), with a `pol resources device` reading before and after each.
+
+1. **Code (this section). DONE 2026-12-08.** Everything above on dev, tested
+   as above. Still owed: the full selftest set in the backend image on
+   isle-core (the heavy device), where FreeCAD and the other tools exist.
+2. **One instance with the union module set** (electronics + mech + assembly +
+   printing and their closure, 32 modules as measured in section 3, plus what
+   econ added: engineered_items, magnetics, motors): started from the merged tree in a capped container, every module
+   online, the doors of each app answer, no traceback. This is the proof that the
+   apps go up together and do not break each other, before anything is built
+   for a device.
+3. **Images and store versions** (iwd-1, iwd-3): backend and frontend images from
+   the merged trees; cad-engines, scope-engines, pcb, formal and the slicer
+   images with a published store version. Each build that downloads needs the
+   user's go.
+4. **The release** (iwd-4): one packet, `isle release build ... --store-app ...`,
+   run by the user. Nothing before or after it is the user's to do.
+5. **Install by placement** (iwd-5, the order of "Adding one piece at a time").
+6. **Bind the engines** (iwd-7d): the host worker installed as an app on
+   isle-core (FreeCAD) and econ-core (Blender), each install writing its
+   `EngineProviderBinding` rows from the tool rows of iwd-7a. The desktop apps
+   stay the normal apps for the person at each device. The isle side (a store
+   kind that installs a user service) is built with Codex.
+7. **The proofs** (iwd-6): the light test through the installed electronics app;
+   a shelf part meshed by FreeCAD on isle-core from a Polari screen on pol-core;
+   a render by Blender on econ-core the same way; a part sliced from a Polari
+   screen. A stale proof recomputed by the batch-job runner without anyone
+   asking.
+
+Nothing in this section is deployed, built, installed or downloaded. Each step
+from 3 on needs the user's go.
