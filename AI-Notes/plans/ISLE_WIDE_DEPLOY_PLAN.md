@@ -1016,8 +1016,8 @@ each other".
 |---|---|---|
 | CLI | `83d76e5` | `pol resources` (+ `tools`), `pol batch-jobs`, privacy. One conflict (two new verbs on the same line of `index.js`), both kept |
 | Angular | `9cd3427` | generic displays cb-1..3, cb-6 (schematic cards, feature cards, the solution schematic). Type-check clean (warnings only, all older) |
-| framework | `9f059bab` | iwd-7a (installed tools as rows), 7b (code reads the row), 7e (results name their FreeCAD; lazy recompute), the batch-job runner, the home-folder privacy fix, the 118 FreeCAD/STEP reference files untracked, planetary gears as shape rows. No conflict. Then econ's `econ/mech-app-20261126` at `1027c375` (pushed by econ on the user's word 2026-12-08: mpe engines and solenoid studies, feedstocks, magnetics classes, motors, mech belts and gantries, engineered_items, techtree): one conflict (two selftest lists in `modules/mech/polari-app.json`), both kept. New dependency: `meshio==5.3.5` (MIT), so the backend image build downloads it |
-| rf-node | `77d2a03` | the host worker (iwd-7c), the ngspice board-engines image; pointers: framework and Angular dev above |
+| framework | `1cf64eb9` | iwd-7a (installed tools as rows), 7b (code reads the row), 7e (results name their FreeCAD; lazy recompute), the batch-job runner, the home-folder privacy fix, the 118 FreeCAD/STEP reference files untracked, planetary gears as shape rows. No conflict. Then econ's `econ/mech-app-20261126` at `1027c375` (pushed by econ on the user's word 2026-12-08: mpe engines and solenoid studies, feedstocks, magnetics classes, motors, mech belts and gantries, engineered_items, techtree): one conflict (two selftest lists in `modules/mech/polari-app.json`), both kept. New dependency: `meshio==5.3.5` (MIT), so the backend image build downloads it |
+| rf-node | `0caa82b` | the host worker (iwd-7c), the ngspice board-engines image; pointers: framework and Angular dev above |
 | suite | the commit carrying this section | the plan notes, the privacy fixes, econ's mech notes (`codex/mech-freecad-desktop`, 46 files of notes and pictures, no CAD file; 9 home-folder paths in them replaced on the merge); pointers: rf-node and CLI dev above |
 
 CAD/mesh/print files tracked on any dev after the merge: 0 (ruling 8).
@@ -1064,6 +1064,22 @@ One release carries every piece; the install still adds one piece at a time
    online, the doors of each app answer, no traceback. This is the proof that the
    apps go up together and do not break each other, before anything is built
    for a device.
+   **DONE 2026-12-08** on pol-core (capped container: 2 CPUs, 2 GB, no network,
+   empty database, release-102 backend image, framework dev): the first try
+   stopped at boot. econ's mech seed reads `motor_prices_2026-12-08.json`, which
+   the framework's `.gitignore` (`*.json`) had kept out of econ's push. One
+   missing data file stops every module, not only mech. With that file and the
+   stepper survey added to dev (`1cf64eb9`, `git add -f`), **35 of 35 modules
+   online** (electronics 16, mech, assembly, printing, econ's engineered_items,
+   magnetics and motors, and their closure), 0 tracebacks, peak 389 MiB, held
+   377 MiB, every module online 600 s after start (core at 535 s; worst case,
+   shared CPUs). Not checked: each app's pages and doors one by one (only the
+   health and module status doors were read); the image lacks `meshio`, which
+   is imported only when a field result is written.
+   Owed: the `*.json` ignore rule hides data files from every author (a
+   tracked-data check before a push, or a narrower rule); a seed whose data file
+   is missing should fail its own module, not the whole bring-up.
+
 3. **Images and store versions** (iwd-1, iwd-3): backend and frontend images from
    the merged trees; cad-engines, scope-engines, pcb, formal and the slicer
    images with a published store version. Each build that downloads needs the
