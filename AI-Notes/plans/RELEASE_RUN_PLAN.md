@@ -416,6 +416,41 @@ change). A release can now carry the two agent images.
   `isle polari deploy`, and no home folder of one machine in the AppArmor profiles and two scripts.
 - Order for the user, each one command on the core: first the dependency packet, then release 92.
 
+### The same isle commands on every machine - SOURCE-TESTED (2026-12-05, isle CLI dev `4c8f130`), for release 102
+The user, 2026-12-05: all devices must sync properly and be able to use all the same commands. What went wrong
+before: `isle storage drive ...` was handed over while it existed only in source and in a packet that was not run;
+every machine was on release 101 and none had it.
+- `isle release devices [--table]` (read-only, any machine): the release the core serves beside the package
+  versions every machine reported (the fact `isle.package_versions`). One state per machine: current, behind,
+  ahead, differs, quiet (no report within the hour), away (over 7 days: listed, not counted), not reported.
+  Exit 0 only when every counted machine is current.
+- After a command the installed isle CLI does not have, the CLI adds: the release this machine is on, the release
+  the isle is on, and whether this machine is behind or no release that was run carries the command. Covered: an
+  unknown top-level command and the `storage`, `release` and `hotfix` groups (each has its list of verbs in the
+  command table of `index.js`; `test-command-missing.py` holds each list to its script). The note comes only after
+  the failure and never changes the exit code. Other groups still say only what their own script says.
+- Limit: the note cannot name the release that brings a command. The packet's `release-run.json` refuses unknown
+  keys and the core publishes with the CLI it has installed, so a list of "added in release N" cannot travel in a
+  release record yet.
+- Tests: `test-release-devices.py` 18, `test-command-missing.py` 19, 13 of 13 deliberate breaks caught; every isle
+  CLI test file run at `4c8f130` (113 pass; `test-apt-local-priority.py` needs an installer folder this machine
+  does not have, as before). Run from the unpacked release 102 package against the live core (read-only): three
+  machines current on release 101, one old machine away.
+- Rule for handing over a step: check the verb's help on the installed CLI of the target machine first, and say
+  "after release N" when the verb only arrives with a release.
+
+### The packet of release 102, second build - STAGED on pol and on the core (2026-12-05), not run
+- The first build of 2026-12-04 (isle CLI dev `419abbe`, backend image from framework dev `45584688`) was never
+  run. It is replaced and must not be run: it has the same package versions with older content.
+- Second build: isle CLI dev `4c8f130` (the two additions above, and the drive verbs of `419abbe`); backend image
+  `polari-framework/prf-backend:2026.12.05-release102-candidate` from framework dev `db8fd111` (submersible isles
+  sub-1..3 in the core, and the KiCad netlist fix). Checked inside the image with the network off: the submersion
+  package imports and its two selftests pass (38 and 44).
+- Packages: isle-mesh-cli 0.1.222+release102, isle-app-store and polari-complete-offline 0.1.102+release102.
+  Three named devices, each a device-backup then the update; agent images unchanged; the backend image only.
+- `isle release check` on the core says the packet is valid. Run id `71f086c553418ad1...`. The next build's
+  `--previous` is the `members` folder of this build.
+
 ## Proof packet 2 - for the user's review (2026-11-18). Packet 2a RUN 2026-11-20, see Run 2 above.
 
 Purpose: prove what run 1 did not, with a packet that is also real work (CLI release 89).

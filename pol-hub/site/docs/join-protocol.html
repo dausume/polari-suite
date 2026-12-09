@@ -119,11 +119,11 @@
    └─&gt; nginx server_name: myserver.local myserver.isle</code></pre>
 <h2 id="components">Components</h2>
 <h3 id="router-side-join-protocol-service">Router-Side: Join Protocol Service</h3>
-<p><strong>Location:</strong> <code>/home/dustin/Desktop/IsleMesh/openwrt-router/scripts/router-setup/configure-join-protocol.sh</code></p>
+<p><strong>Location:</strong> <code>~/Desktop/IsleMesh/openwrt-router/scripts/router-setup/configure-join-protocol.sh</code></p>
 <p><strong>What it does:</strong></p>
 <ul><li>Runs on the OpenWRT router as a procd service</li><li>Scans for mDNS <code>.local</code> domains every 30 seconds using <code>avahi-browse</code></li><li>Extracts hostname and IP address from mDNS advertisements</li><li>Automatically creates DNS entries in <code>/etc/dnsmasq.d/isle-vlan-domains.conf</code></li><li>Maps <code>hostname.local</code> → <code>hostname.isle</code> (same IP)</li><li>Reloads dnsmasq when mappings change</li></ul>
 <p><strong>Installation:</strong></p>
-<pre><code class="lang-bash">cd /home/dustin/Desktop/IsleMesh/openwrt-router/scripts/router-setup
+<pre><code class="lang-bash">cd ~/Desktop/IsleMesh/openwrt-router/scripts/router-setup
 sudo ./configure-join-protocol.sh --isle-name my-isle --vlan-id 10</code></pre>
 <p><strong>Service Management:</strong></p>
 <pre><code class="lang-bash"># Check status
@@ -138,7 +138,7 @@ ssh root@192.168.1.1 &#x27;/etc/init.d/isle-join-protocol restart&#x27;
 # View DNS mappings
 ssh root@192.168.1.1 &#x27;cat /etc/dnsmasq.d/isle-vlan-domains.conf&#x27;</code></pre>
 <h3 id="agent-side-dual-domain-configuration">Agent-Side: Dual-Domain Configuration</h3>
-<p><strong>Location:</strong> <code>/home/dustin/Desktop/IsleMesh/isle-agent-mdns/scripts/configure-dual-domain.sh</code></p>
+<p><strong>Location:</strong> <code>~/Desktop/IsleMesh/isle-agent-mdns/scripts/configure-dual-domain.sh</code></p>
 <p><strong>What it does:</strong></p>
 <ul><li>Configures nginx to respond to both <code>.local</code> and <code>.isle</code> domains</li><li>Sets up container hostname</li><li>Updates Avahi hostname configuration</li><li>Creates example nginx vhost configurations</li><li>Configures SSH for DNS resolution</li></ul>
 <p><strong>Usage:</strong></p>
@@ -158,14 +158,14 @@ docker exec isle-agent-mdns /usr/local/bin/configure-dual-domain myserver</code>
 }</code></pre>
 <h2 id="setup-process">Setup Process</h2>
 <h3 id="1-deploy-join-protocol-to-router">1. Deploy Join Protocol to Router</h3>
-<pre><code class="lang-bash">cd /home/dustin/Desktop/IsleMesh/openwrt-router/scripts/router-setup
+<pre><code class="lang-bash">cd ~/Desktop/IsleMesh/openwrt-router/scripts/router-setup
 
 # Deploy the service
 sudo ./configure-join-protocol.sh \
     --isle-name production \
     --vlan-id 10</code></pre>
 <h3 id="2-configure-isle-agent-for-dual-domain">2. Configure Isle Agent for Dual-Domain</h3>
-<pre><code class="lang-bash">cd /home/dustin/Desktop/IsleMesh/isle-agent-mdns
+<pre><code class="lang-bash">cd ~/Desktop/IsleMesh/isle-agent-mdns
 
 # Start the agent (if not already running)
 docker-compose up -d
@@ -176,7 +176,7 @@ docker exec isle-agent-mdns /usr/local/bin/configure-dual-domain myserver
 # Restart nginx to apply changes
 docker exec isle-agent-mdns nginx -s reload</code></pre>
 <h3 id="3-verify-the-join-protocol">3. Verify the Join Protocol</h3>
-<pre><code class="lang-bash">cd /home/dustin/Desktop/IsleMesh/openwrt-router/scripts/router-setup
+<pre><code class="lang-bash">cd ~/Desktop/IsleMesh/openwrt-router/scripts/router-setup
 
 # Run verification tests
 ./verify-join-protocol.sh --vlan-id 10</code></pre>
