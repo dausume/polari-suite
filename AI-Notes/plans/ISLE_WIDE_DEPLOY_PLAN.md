@@ -480,7 +480,7 @@ reclaimed; not needed for the fit).
 - The memory of one printer container set (iwd-2).
 - The idle memory of scope, formal, pcb and bridge workers (iwd-5).
 
-## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07; 7a, 7b and 7e (FreeCAD) built on feature branches, not merged, not live)
+## 9. A normal install bound to the isle (iwd-7, design accepted 2026-12-07; 7a, 7b and 7e (FreeCAD) built on feature branches, 7c built and tried on isle-core but not committed; nothing merged, nothing live)
 
 The user accepted the host-worker design below as what they meant by binding the
 normal install. The slices are at the end of this section.
@@ -536,8 +536,8 @@ of truth (D-mxc-0); the add-on is a way in and out, not a second store.
 ### The slices
 
 Each slice is small, ends in something that can be shown, and is a row or a store
-entry before it is code. 7a and 7b are built (see "iwd-7a as built" and "iwd-7b as
-built" below); the others are not started.
+entry before it is code. 7a, 7b, 7e (FreeCAD) and 7c are built (see the
+as-built notes below); the others are not started.
 
 | Slice | What it adds | Done when |
 |---|---|---|
@@ -750,12 +750,253 @@ device): `mech_step_proof_selftest` 34/34 in 143 s; all 52 stored records name
 **Not checked.** The row case (`found_by` = row) with a real backend; only a
 stub manager and the knob case have run.
 
-**Open, for a ruling.**
+**Ruled (the user, 2026-12-08), on reuse across versions:** "we can schedule
+recompute jobs that are done lazily, we should be careful that if they fail we
+do not overwrite". As built for FreeCAD: the next note. The Blender half (a
+finished render is reused whatever Blender made it) is econ's code and is
+unchanged.
 
-- Reuse does not look at the version. A step proven by one FreeCAD is reused
-  under a newer one, and a finished render is reused whatever Blender made it
-  (both are keyed on the inputs only). The records now say which version made
-  them; whether a version change should force a recompute is undecided. It
-  touches econ's hashing, so nothing was changed.
-- A reused step inside an answer does not repeat its record's version; the
-  record is one lookup away by its name (`reused_record`).
+### iwd-7e, lazy recompute as built for FreeCAD (2026-12-08, not committed, not merged, not deployed)
+
+**What it does.** A stored step proof made by another FreeCAD than the one of
+the device (or naming none) is still reused, at once, as before. The answer
+says how many steps came from another FreeCAD and puts ONE recompute for that
+proof session on the backend's batch-job queue (`simulationLocks`; no second
+ledger), at a lower priority than a run somebody asks for. Nothing is
+recomputed inside the request that noticed it; the batch-job runner (next
+note) starts it when the device has room.
+
+**What a recompute may write** (the reading of "if they fail we do not
+overwrite"; the second and third lines are a reading, the user's to correct):
+
+- It never changes or deletes a stored record. Its result is a new
+  `MechAssemblyRun` row beside the old one, named
+  `asm-proof:<hash>@freecad-<version>`, whose `engine_versions_json.recompute_of`
+  names the old row. A row of that name already stored is never rewritten.
+- A step whose recompute raises writes no record. The old one stays served.
+- A recompute that finishes with a worse grade (invalid < provisional < valid)
+  is written beside but held (`engine_versions_json.held` says why) and is
+  never served. The old record stays served and the answer names the row that
+  disagrees. There is no door yet to accept a held row.
+
+**Served for a set of inputs.** The record made by the FreeCAD of now when one
+is stored, else the latest by another. Back on the older FreeCAD, its own
+record is served again.
+
+**Knobs** (environment; not part of the input hash):
+
+| knob | default | meaning |
+|---|---|---|
+| `POLARI_MECH_STALE_PROOFS` | `schedule` | `keep` = reuse and schedule nothing |
+| `POLARI_MECH_RECOMPUTE_TRIES` | `3` | failed queue entries for one session under one FreeCAD version after which no further one is queued; a newer FreeCAD is a new reason |
+
+**Where.** Framework branch `mech/lazy-recompute` (off
+`mech/results-name-install`): `modules/mech/custom/proof_recompute.py` (new),
+`assembly_proof.py` (`find_record`, `step_record`, `prove_assembly`),
+`simulationLocks/sim_queue.py` (`enqueue_entry`: queue without starting),
+`simulationLocks/runner.py` (the pump dispatches kind `mech-proof-recompute`).
+CLI branch `pol/batch-jobs` (off dev): `pol batch-jobs list | run-next |
+cancel <job> | promote <job>` over the queue's existing doors.
+
+**Found on the way, fixed on this branch.** A stored record only named its
+FreeCAD when the worker's version had been asked for before the proof ran. The
+selftest did that; the path through the analysis call asked afterwards, so its
+first records in a fresh process would have named none. `prove_assembly` now
+asks at the start.
+
+**Checked.**
+
+- Stand-ins for FreeCAD, real records, queue and pump, on pol-core: 30/30
+  (`mech_proof_recompute_selftest`): one step failing, one worse, one agreeing;
+  three failed tries then none; a waiting recompute does not jump a run.
+- Real FreeCAD 1.1.4 in the CAD worker image on isle-core (capped throwaway
+  container): `mech_step_proof_selftest` 40/40. Its section 7b marks the 52
+  stored records as made by another FreeCAD: the proof reuses 56 of 56 and
+  computes 0, queues one entry, the pump writes 52 rows beside in 41.4 s (0
+  held, 0 failed), every older row is unchanged byte for byte, each recompute
+  agrees with its old row (grade, level, every check verdict), and the next
+  proof queues nothing.
+- The queue's own selftest still 40/40; `pol batch-jobs` selftest 37/37 (fake
+  curl).
+
+**Not checked.** A booted backend with a real manager (rows persisted, the
+generated-object locks during a pump); the pump door over HTTP with this kind;
+`pol batch-jobs` against a live backend.
+
+**Owed.** A door to accept a held row. The same rule for Blender renders
+(econ).
+
+### The batch-job queue and its runner (2026-12-08, not committed, not merged, not deployed)
+
+**Ruled (the user, 2026-12-08):** "name it something like batch-job queue or
+something more obvious, and no do not wait until someone runs it, more like
+based in when there are available resources if we can do resource based
+batching".
+
+**The name.** A batch job is work scheduled to run later instead of inside the
+request that noticed it. The queue is the one the backend has kept since
+xsim-2 (`SimulationQueueEntry` rows, one run at a time behind the lease). What
+people see is now "batch-job queue": the verb `pol batch-jobs`, its help, the
+answers of a proof, this plan. The stored class, its table and the doors
+(`/api/simulation-queue`) keep their first name (ruled 2026-12-08: leave it).
+
+**The runner** (`simulationLocks/batch_runner.py`, started with the backend,
+one daemon thread). One look every `POLARI_BATCH_TICK_S` seconds:
+
+1. Nothing waits, a run holds the lease, or the backend is quiesced for a
+   move: nothing is started.
+2. The first waiting entry is of a kind that starts through its own door
+   (`msim-run`, `solution`), or of a kind `POLARI_BATCH_KINDS` leaves out: it
+   is left alone, and nothing behind it starts before it. Every other kind,
+   a simulation somebody queued included, starts by itself (ruled 2026-12-08:
+   yes).
+3. What the job needs: the `min_ram_mb` of its engine's resource profile row
+   (`ModuleResourceProfile`, resources module; declared until measured). For
+   kind `mech-proof-recompute` that is subject `prf-cad-engines`. No row: the
+   knob figure, named "assumed" in the report.
+4. What the device has now: the reading the resources module already takes
+   (`resources.custom.node_resources.local_node_specs`: memory available, CPU
+   in use). No new ledger, no new reading.
+5. It fits when memory available minus the need leaves
+   `POLARI_BATCH_KEEP_FREE_MIB` and the CPU in use is at or under
+   `POLARI_BATCH_MAX_CPU_PCT`. A reading that is not known does not fit.
+6. A job that fits is run through the same pump the door uses; then the device
+   is read again for the next one. One at a time, at most
+   `POLARI_BATCH_PER_TICK` per look.
+
+A job that does not fit stays queued. The last look (what ran, or why the
+first job has not started, with the figures) rides on the existing door
+`GET /api/simulation-queue` as `batchRunner`, and `pol batch-jobs list` prints
+it. No new door.
+
+| knob | default | meaning |
+|---|---|---|
+| `POLARI_BATCH_JOBS` | `resources` | `off` = jobs wait for `pol batch-jobs run-next` |
+| `POLARI_BATCH_KINDS` | `*` | every kind the pump can start; or a comma list of kinds |
+| `POLARI_BATCH_TICK_S` | `60` | seconds between looks |
+| `POLARI_BATCH_PER_TICK` | `4` | jobs per look |
+| `POLARI_BATCH_KEEP_FREE_MIB` | `512` | memory left free beside a job |
+| `POLARI_BATCH_MAX_CPU_PCT` | `50` | above this the device is busy: wait |
+| `POLARI_BATCH_JOB_MIB` | `1024` | need assumed for a kind with no profile row |
+
+The five numbers are starting values, not measurements.
+
+**Checked.** `simulationLocks/selftest_batch_runner.py` 31/31 on pol-core
+(stand-in device reading, job and profile row; the real queue, lease, pump and
+runner, the thread included): fits / no room / busy / reading not known; a job
+run with nobody asking; the device read again before each job; the per-look
+bound; a failing job closed as failed and not started again; off knob;
+quiesced; lease held; a queued simulation started by itself in queue order,
+and neither started nor jumped when the kinds knob leaves it out; a kind
+that starts through its own door; a look that breaks. The recompute selftest still 30/30,
+the queue's own still 40/40, `pol batch-jobs` 37/37 (fake curl).
+
+**Not checked.** A booted backend: the thread beside real requests on a real
+manager (the pump door has the same exposure when someone calls it), the CPU
+reading (it needs the backend's `hostSys`; with a bare stand-in manager it is
+"not known", so nothing runs), a real recompute started by the runner.
+
+**Limits, said plainly.**
+
+- It reads the device the backend runs on. The FreeCAD of a step proof is a
+  process of the backend, so that is the right device today. A job whose
+  engine runs on another device needs that device's reading
+  (`fetch_remote_specs` exists) and is not built.
+- The need is the profile row's figure for the engine, not for this job. The
+  recompute on isle-core was not metered; `prf-cad-engines` says 300 MiB
+  (declared) and is owed a correction.
+- Memory and CPU only. Disk and GPU are not looked at.
+- The fit is checked before a job starts, not during: the job is not capped
+  by the runner.
+
+**Owed.** Feed a job's measured cost back into its profile row (the resources
+module's `measure` door). A profile row per batch kind when one engine row is
+too coarse (a queued simulation has none: its need is the assumed knob
+figure). The other device's reading for remote engines. Git history of the
+public repos still holds the home-folder names removed on
+`privacy/no-home-folder-paths` (ruled 2026-12-08: leave it).
+
+
+### iwd-7c as built (2026-12-08, tried on isle-core's own installs, not committed, not installed anywhere)
+
+**What it is.** A folder `host-worker/` in polari-rf-node, beside `cad-engines/`:
+the job service of a device's own FreeCAD and Blender. Standard library only, so
+it runs under the device's own `python3` with nothing installed.
+
+| file | what |
+| --- | --- |
+| `job_runner.py` | one job: its folder, the one-at-a-time lock, the fit check, low priority, the memory cap, the time limit, the report |
+| `tools.py` | which program to start (knob `POLARI_FREECAD` / `POLARI_BLENDER`, then the PATH) and the version it prints |
+| `ops.py` | the three fixed jobs and the capability answer |
+| `jobs/freecad_job.py`, `jobs/blender_still.py` | the scripts run inside the programs |
+| `host_worker.py` | the HTTP face |
+| `selftest.py`, `real_check.py` | made-up programs / the device's real programs |
+
+**The calls.** `GET /capability`, `GET /system-info`, `POST /cad/import`,
+`POST /cad/export` in the shapes of the cad-engines worker, and a new
+`POST /render/still` (one mesh, one PNG, Cycles on the CPU, no display). The
+backend's `mathshapes/cad_remote` was pointed at it unchanged and got capability,
+an export and a refusal through it (made-up programs, on pol-core).
+
+**What a job gets.**
+
+- It takes data, never a script. The worker runs as the desktop's user, so a
+  caller can only ask for one of the jobs shipped with it.
+- One folder (`~/polari-jobs/<stamp>-<id>`), removed after the answer. FreeCAD's
+  settings folder for the job is inside it, so the person's own settings are
+  not read or written.
+- One at a time: a second job is refused (409) with the reason. A job that
+  would not fit in the memory available now is refused (503) with both numbers.
+  Nothing is queued.
+- Memory cap (2048 MiB by default): the worker adds up the memory of the job's
+  processes five times a second and stops the job above the cap. Where the
+  device allows it the kernel also holds a limit a quarter above the cap, for a
+  job that grows faster than the worker reads. Each answer says who held it.
+- Priority nice 19 and idle I/O class; a time limit (900 s); 2 threads.
+- Every limit is a knob (see `host-worker/README.md`).
+- It listens on the device only (`127.0.0.1:9610`).
+- Each answer names the install that made it (tool, version, program, how it
+  was found) and what the job used (seconds, peak memory, who held the cap).
+
+**Measured on isle-core (2026-12-08, FreeCAD 1.1.4 snap, Blender 4.0.2 from the
+distribution, both desktop programs open at the time, load about 1).**
+
+| job | time | peak memory | cap held by |
+| --- | --- | --- | --- |
+| FreeCAD: a 10 mm cube written as STEP | 0.7 to 1.1 s (7.7 s the first time) | 61 to 90 MiB | the watch |
+| FreeCAD: that STEP read back as a mesh | 0.7 to 1.9 s | 61 to 90 MiB | the watch |
+| Blender: a 480 x 360 still, 16 samples | 2.1 to 2.6 s | 225 MiB | the kernel and the watch |
+| Blender: the same with a 48 MiB cap | stopped after 0.2 to 1.0 s | | the kernel (60 MiB) or the watch |
+
+Also seen there: a second job while the render ran was refused; the jobs folder
+held only its lock afterwards; no unit and no process of a job was left; the
+selftest passes 40/40 on isle-core and on pol-core. The trial's two folders were
+removed from isle-core afterwards.
+
+**Found by the trial.**
+
+- A snap program leaves the kernel's limit (snap moves it to its own group), so
+  for the FreeCAD snap only the watch holds the cap. The answers say so.
+- The distribution's Blender is built without the denoiser; Cycles asks for it
+  by default and the render failed until the job turned it off.
+- `freecad.cmd <script>` runs the script and exits, reads and writes the job
+  folder under the home folder, and needs no display.
+
+**Not checked.** A real part (only a cube and a triangle have gone through); the
+row step (the knobs are to be set from the `NodeInstalledTool` rows by 7d); a
+call from another device; a long render while a person works at the desktop
+(both programs were open during the trial, nobody was using them); econ's
+Blender 5.1.
+
+**Owed.** The import and export code exists twice (`cad-engines/cad_service.py`
+and `jobs/freecad_job.py`). The mechanical app's renders still start Blender
+themselves; a remote variant of its render executor that asks this worker is
+econ's code.
+
+**What 7d has to be (isle side, specification only).** A store entry of a new
+kind: it installs the worker as a service of the desktop's user (not a
+container, not root), sets `POLARI_FREECAD` and `POLARI_BLENDER` from the
+device's `NodeInstalledTool` rows, names the one jobs folder and the limits,
+puts the isle's own door (name, certificate) in front of the port, and writes
+the `EngineProviderBinding` rows so a backend finds the worker by asking, the
+same way it finds the container.
