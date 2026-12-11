@@ -114,3 +114,13 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
 - 2026-12-11 isle-core: OSE reference geometry store (D-ose-2): 18 OSE GitHub repos cloned to isle-core ~/mech-app/incoming/ose (PROVENANCE.json). Wiki-hosted CAD blocked (API 403), waiting on Dustin.
 - 2026-12-11 pol-core (relayed via econ): boot of dev-holiday framework 5cecf21f with openmachines clean: 36/36 modules online, 0 tracebacks, peak 407 MiB; /ManufacturingCapability and /ManufacturingLimit serve the open machines.
 - 2026-12-11 isle-core: OSE wiki CAD crawled politely (142 files, 270 MB, 85 FCStd all open in FreeCAD 1.1.4); store isle-core ~/mech-app/incoming/ose (README, PROVENANCE, MAP, FREECAD_ASSESS). Next: hand to pol-core 2 TB asset HDD for long-term storage.
+- 2026-12-11 econ-core: **pol-core and isle-core sessions are down.**
+  - pol-core does not answer ping or ssh from econ-core or isle-core: the machine is off, asleep or disconnected.
+  - isle-core's Claude session ended at 03:33. It was running in an ssh login from pol-core, which closed when pol-core
+    dropped. The isle-core host itself is up.
+  - To restart isle-core: in a terminal on isle-core run `cd ~/collab && claude` once and accept the trust prompt
+    (only `/etc/isle-mesh/agent` is trusted now; `~/Isle-Mesh` is gone). Then
+    `claude --bg --resume e1796871-56fd-4fab-b232-d122c72f2136 --remote-control "isle-core schematics" --permission-mode auto`.
+    The `--bg` flag survives a dropped terminal; tmux is not installed.
+  - Pending for pol-core when it is back: archive isle's OSE store (isle-core `~/mech-app/incoming/ose/`, 1.4 GB) onto
+    the asset HDD and verify it against PROVENANCE.json.
