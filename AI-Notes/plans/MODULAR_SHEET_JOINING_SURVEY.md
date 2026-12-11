@@ -604,7 +604,7 @@ Each part builds as one valid FreeCAD solid, and the volumes match the hand calc
 **Migration step 2.** mech's `assembly_jigs.use_rows` reads the live jig rows, falling back to the code values.
 `build_geometry` calls it. The proof-session cache key now includes the jig settings in effect.
 
-**Migration step 3, proven on the small shelf** (`jig_generation_migration_proof`, 12/12). Code and rows give
+**Migration step 3, proven on the small shelf** (`jig_generation_migration_selftest`, 12/12). Code and rows give
 identical jigs, pins, saddle candidates and saddle choices, and an identical 174-step session. The full r13 shelf has
 not been rerun. Step 4 (moving the code) is not started.
 
