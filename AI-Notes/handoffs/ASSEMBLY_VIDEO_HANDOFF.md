@@ -72,7 +72,7 @@ Earlier runs (r3–r12b) lived in a session-temporary folder and are not kept. T
 - Awaiting Dustin's rulings: existing databases not getting the new material links (converge vs re-seed), rename of
   mech's `materials` page, about 25 custom API doors, two direct DB writes, undeclared module dependencies,
   `tools/mech_reference/grabcad_fetch.py` (recommended: remove), 46 MB of reference STEP files, sweep membership.
-- No live boot or in-container selftest run has been done by the agents (they do not run docker or `pol`).
+- No live boot or in-container selftest run has been done by the agents (none was attempted; this was not a restriction from Dustin, see the standing rules).
 
 ## Standing rules (unchanged)
 
@@ -82,4 +82,7 @@ Earlier runs (r3–r12b) lived in a session-temporary folder and are not kept. T
   removed without a tested replacement. Structural FEM stays in materialsScience.
 - B-rep is the proof; mesh is a pre-filter only.
 - Never invent values, sources or URLs; name gaps. Only open-source, commercial-use licences; no pulled designs.
-- Agents: no docker/`pol`, no `pgrep` wait loops, do not touch `dev-mech` / `mech-central`.
+- Agents: do not handle things on the isle directly. The isle automates container handling and docker swarm, so do
+  not conflict with it (leave `isle-*` containers, swarm services and their images to the isle's own tooling). Docker
+  is otherwise allowed. (Corrected 2026-11-30: an earlier "no docker/`pol`" wording here was an agent's, not Dustin's.)
+- Agents: no `pgrep` wait loops, do not touch `dev-mech` / `mech-central`.
