@@ -598,3 +598,36 @@ Each part builds as one valid FreeCAD solid, and the volumes match the hand calc
 - No jig stiffness check.
 - No machine routes for the existing bench jigs.
 - No generators yet for the 9 planned strategies.
+
+### jgn-2 (2026-12-10): migration steps 2 and 3, work-support generator
+
+**Migration step 2.** mech's `assembly_jigs.use_rows` reads the live jig rows, falling back to the code values.
+`build_geometry` calls it. The proof-session cache key now includes the jig settings in effect.
+
+**Migration step 3, proven on the small shelf** (`jig_generation_migration_proof`, 12/12). Code and rows give
+identical jigs, pins, saddle candidates and saddle choices, and an identical 174-step session. The full r13 shelf has
+not been rerun. Step 4 (moving the code) is not started.
+
+**Work supports (jgn-sup-1).** The generator makes an assembly stand, a sawhorse pair and a roller stand. Each part is
+a valid FreeCAD solid whose volume matches the analytic mass volume.
+
+The swing tipping check gives this result for a 1.5 mm steel, 300 mm fold on an 800 mm plywood stand:
+- tipping 208 N·m at 67° against 21.6 N·m of restoring weight, so it fails;
+- the remedy is floor bolts or about 63 kg of ballast;
+- the machine version passes.
+
+Selftest 56/56.
+
+### jgn-3 (2026-12-10): screw tooling and fold-jig stiffness
+
+**Screw tooling (D-msr-4).**
+- Thread gauge (centre gauge with a pitch comb): adds a `prism` spec kind to mech's FreeCAD worker.
+- Ball-nut loading arbor: no design without a measured root diameter.
+- Still not built: the anti-backlash nut preload fixture (waits on the own nut design, msr-2) and the whirling ring.
+
+**Fold-jig stiffness.** Clamp-bar and leaf sag are computed against stated limits; leaf twist is unknown because
+plywood's shear modulus is not held.
+- Plywood fails by far for 1.5 mm steel. Use steel bars at the reported I_needed.
+- The design hash is unchanged.
+
+Selftest 75/75.
