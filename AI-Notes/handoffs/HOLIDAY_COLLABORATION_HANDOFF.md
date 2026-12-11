@@ -53,13 +53,18 @@ merge, finish or hand something over. A session's own memory is not the record; 
    - **When two sessions disagree:** the one with the test evidence on the merged tree goes ahead. Anything still
      open after that waits for Dustin and is listed in the log.
 
-## What stays out of dev-holiday
+## Auto-registration goes into dev-holiday
 
-- **econ's auto-registration** (`econ/auto-registration-20261209`). Dustin, 2026-12-09: it waits for its own
-  release with rigorous testing ("touches core functionality ... be safe and do separate"). It stays on its own
-  branch, kept up to date with `dev-holiday`. Its tests can run meanwhile: a used-database restore, the full
-  selftests, the 35-module boot, and dyn-2 admission with dyn-8 "served elsewhere" for gated-out modules. It is
-  not merged.
+Dustin, 2026-12-11: "auto registration goes into dev-holiday, i was telling you not to put it in before we got 104,
+which we already did". Release 104 is the release without it. `econ/auto-registration-20261209` merges into
+`dev-holiday` first, or in the same merge as the modules that need it: material_origami, material_standards and the
+mech part-requirement classes live under `modules/<pkg>/objects/` and register only through it.
+
+Before that merge, run its test set on the merged tree:
+- a used-database restore
+- the full selftests, compared with `dev-holiday`
+- the 35-module boot
+- dyn-2 admission and dyn-8 "served elsewhere" for gated-out modules
 
 ## State at the start (2026-12-11)
 
@@ -89,7 +94,7 @@ merge, finish or hand something over. A session's own memory is not the record; 
 | Schematics (mech/assembly msc, electrical kxc); the Open Source Ecology machines and designs survey | isle-core | |
 | Engine binding, isle side (iwd-7d): the host worker as a store app that writes `EngineProviderBinding` rows | unclaimed | plan §9; the host worker is in polari-rf-node `host-worker/`; not in the relayed split |
 | econ's finished work onto dev-holiday (plant_composites bpc-1, seed-convergence fix, jig cleanups); material families mfr-2..6; binderless bpc-2; remaining jig generators | econ-core | pol-core runs the 35-module boot of each backend merge on request |
-| Auto-registration: its rigorous test set, on its own branch | econ-core | never merged here |
+| Auto-registration: its rigorous test set, then the merge into dev-holiday (with or before the modules that need it) | econ-core | ruled 2026-12-11 |
 | Print-cost system | held | only after a spinner has been printed (Dustin) |
 | Spreading modules over the devices (iwd-5) | held | needs Dustin |
 
@@ -100,3 +105,4 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
 - 2026-12-11 pol-core: `dev-holiday` made in all six repos from `dev` (release 104 state); this file written.
 - 2026-12-11 pol-core: removed the per-area ownership rule (Dustin: no one claims sole access to frontend or backend).
 - 2026-12-11 pol-core: task list set from Dustin's split as relayed by econ-core (pol-core: canvas, seed isolation, hardware map, orm, configured pages for the four new modules, mirror builds, topology features).
+- 2026-12-11 pol-core: Dustin ruled auto-registration goes into dev-holiday (104 was the release without it).
