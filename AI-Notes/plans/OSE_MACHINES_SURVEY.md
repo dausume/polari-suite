@@ -42,7 +42,7 @@ versioned build pages) were mostly **not** read; each table says which.
    - no open steam-explosion rig;
    - the CINVA-Ram patent status is not found;
    - 21 of 31 OSE GitHub repos were not read;
-   - the LifeTrac and CEB-Press repos show no licence field. Use the wiki pages (CC BY-SA), not those repo files, until the repo licence is checked. (§5)
+   - the LifeTrac and CEB-Press repos show no licence field; they are CC BY-SA under D-ose-1. (§5)
 
 ---
 
@@ -55,14 +55,14 @@ versioned build pages) were mostly **not** read; each table says which.
 | Footer, every wiki page | "Content is available under CreativeCommons by-sa4.0 unless otherwise noted." | (all pages read) |
 | CEB Press page | "Open source hardware, controller, and software (CC-BY-SA 4.0, GPLv3)" | https://wiki.opensourceecology.org/wiki/CEB_Press |
 | Universal Rotor page, Talk:Induction_Furnace | "OSHWA and OSI compliant. CC-BY-SA-4.0 International, GPLv3, DIN SPEC 3105." | https://wiki.opensourceecology.org/wiki/Universal_Rotor |
-| GitHub org OpenSourceEcology (10 of 31 repos read, licence label from the org listing) | iconic-cad, iconic-tutor: AGPL-3.0 · circular_knitic(+pick-a-needle): MIT (fork of var-mar) · ansible: GPL-3.0 · **LifeTrac, CEB-Press, ose-library-workbench, ose-library-site, vcs-library: no licence label shown** | https://github.com/OpenSourceEcology |
+| GitHub org OpenSourceEcology (10 of 31 repos read, licence label from the org listing) | iconic-cad, iconic-tutor: AGPL-3.0 · circular_knitic(+pick-a-needle): MIT (fork of var-mar) · ansible: GPL-3.0 · LifeTrac, CEB-Press, ose-library-workbench, ose-library-site, vcs-library: no licence label shown, so they are **CC BY-SA 4.0 under D-ose-1** | https://github.com/OpenSourceEcology |
 | Precious Plastic | "Creative Commons Attribution-Sharealike 4.0". The footer says only "Creative Commons Attribution"; the SA wording is taken as controlling | https://preciousplastic.com/about/open-source |
 | Farm Hack | Licence set per tool. The tools read are CC BY 4.0 | https://www.farmhack.org/tool-licenses/creative-commons-attribution-40-international-license |
 | Appropedia | Licensing page: content defaults to CC BY-SA 4.0, hardware to CERN-OHL-S. The page-data table says CC BY-SA 3.0 (conflict) | https://www.appropedia.org/Appropedia:Licensing |
 
 **Verdicts.**
 - OSE wiki content and design files: **pass**. Record CC BY-SA 4.0 and keep attribution plus share-alike on anything derived.
-- OSE repo files with no licence label: **unclear**. Use the wiki page, not the repo files, until the repo is checked.
+- OSE repo files with no licence label: **pass**, CC BY-SA 4.0 (D-ose-1, ruled 2026-12-11: OSE's nonprofit mission statement covers all its projects). Using their files as geometry is still D-ose-2.
 - Precious Plastic: **pass** (CC BY-SA 4.0).
 - Farm Hack tools read: **pass** (CC BY 4.0).
 - Excluded or unclear:
@@ -201,8 +201,9 @@ seeds:
 
 ## 6. Open questions for Dustin
 
-- **D-ose-1:** OSE repo files with no licence label (LifeTrac, CEB-Press). Should we treat the wiki's CC BY-SA 4.0
-  statement as covering them, or wait for a licence file in the repo? Recommended: wait; use the wiki only.
+- **D-ose-1 (RULED 2026-12-11):** OSE repos with no licence file (LifeTrac, CEB-Press and the rest) are covered by
+  CC BY-SA 4.0. Dustin: "OSE explicitly states all of it's projects are covered by CC BY SA in their nonprofit mission
+  statement". Rows taken from those repos record CC BY-SA 4.0 and cite this ruling.
 - **D-ose-3 (RULED 2026-12-11):** the Aluminum Extractor is taken in with a warning even though it fails byproduct closure (§2.1a).
 - **D-ose-2:** The same pulled-files question as CNC_REFERENCE_BUILDS §3. OSE CAD is FreeCAD and CC BY-SA. Should we
   regenerate it from cited numbers, or allow the CC BY-SA files as reference geometry with provenance recorded?
