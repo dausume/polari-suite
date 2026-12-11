@@ -182,3 +182,12 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
   - **Findings:**
     - a plain hand screw cannot clinch even at the row's 25 kN low end: 667 N on a 0.3 m bar;
     - no frame passes long-term use until the frame steel has a cited `enduranceLimitRatio` row (S235 has none).
+- 2026-12-11 econ-core: merged `econ/jgn-place-20261211` into framework `dev-holiday` as **f21078a2** (`--no-ff`,
+  pushed): jig_generation jgn-place-1, the unit-placement grid datum (D-msj-4), with strategy
+  `jig:unit-placement-datum` designed.
+  - Checklist:
+    - selftests: jig 139/139, migration 12/12, manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 tracebacks, strategy converged, no data table lost rows;
+    - privacy scan clean.
+  - **Owed data:** `thermalExpansion` rows for birch plywood and the aluminium alloys. Without them the thermal
+    check is unknown.
