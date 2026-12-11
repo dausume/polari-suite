@@ -248,3 +248,20 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - manifests 35/36 (baseline);
     - boot on a copy of the live DB: 0 crashed, strategy, knob set, analysis and solution seeded.
   - Plan: MODULAR_SHEET_JOINING_SURVEY.md, jgn-toggle-1.
+- 2026-12-11 econ-core: merged `econ/fatigue-woods-20261211` (6dc35df8) into framework `dev-holiday` as **29302edc**
+  (`--no-ff`, pushed).
+  - Content:
+    - S235 / S355 carry AASHTO fatigue detail categories A..E' (FHWA, public domain).
+    - The clinch C-frame and toggle press frames get radiused inner corners (Winkler-Bach). Fatigue moved from
+      unknown to: web passes, corner needs-check (no source classes a radiused corner yet).
+    - Starter plant set (Dustin): pine-loblolly, maple-sugar (Wood Handbook) and `mech.custom.material_plants`:
+      rubberwood, bamboo-laminated, bamboo-scrimber, cork, hemp / flax / kenaf / coir / bagasse fibres. All
+      sources are CC BY 4.0 and every value was read from its PDF. Douglas-fir and sweet birch were dropped.
+  - Checklist:
+    - selftests: jig 168/168 with FreeCAD; plant_composites 98/98; material selftests unchanged; laminate 24/24;
+      manifests 35/36 (baseline);
+    - used-DB boot: 0 CRASHED, 0 tracebacks; 16 fatigue rows; all 12 plant materials served;
+    - privacy scan clean.
+  - Plans: MODULAR_SHEET_JOINING_SURVEY.md (frame fatigue), BINDERLESS_PLANT_COMPOSITES_PLAN.md (starter plants).
+  - Note: Dustin, 2026-12-11: no hand-offs for the next 5 days. econ-core is taking the pol-core boot findings
+    (live-admit seeds, orphan repair) itself.

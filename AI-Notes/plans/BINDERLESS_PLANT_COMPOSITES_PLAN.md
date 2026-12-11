@@ -592,7 +592,8 @@ Data and read-only checks only; no hardware. Framework `modules/plant_composites
 - **Selftest:** `plant_composites_selftest` 85/85.
 
 **Next (bpc-3 onward, not started):**
-- more species rows (Douglas-fir, loblolly pine, sweet birch: Table 5-1 / 5-2 rows were read with the birch row);
+- starter plant set rows (pine, maple, rubberwood, laminated bamboo, bamboo scrimber, cork, hemp, flax, kenaf, coir,
+  bagasse), 2026-12-11; see below;
 - the wood moisture model and the cohesive-zone interface;
 - a BayBE campaign.
 
@@ -624,3 +625,30 @@ the objects as tree objects so we can make them into reference objects".
   `plant_composites_selftest` 87/87 (with the composipy cross-check and the row preview).
 - **Not covered:** imperfection knock-down, post-buckling, transverse shear, bond lines, failure criteria other
   than max stress, fatigue and creep (long-term limits stay hard).
+
+**Starter wood species (2026-12-11).** Dustin: not a catalogue of plywood variants; take only the starter set of
+plants wanted anyway (bamboo composite, pine, maple, rubberwood, and other plants with unique properties or that a
+closed economy wants regardless). These are in `mech.custom.material_woods`, from Wood Handbook ch. 5, the same
+source and derivation as birch-yellow:
+- `pine-loblolly`: Table 5-2 gives no mu_RL or mu_TL (dashes), so they are not held;
+- `maple-sugar`: Table 5-1 gives no G_RT (dash), so it is not held.
+
+Dustin then added hemp + flax, cork oak, coconut coir, kenaf + sugarcane bagasse. The rest of the set is in
+`mech.custom.material_plants`, every value read from the source PDF, all sources CC BY 4.0:
+- `rubberwood`: Lima et al. 2020 (Scientia Forestalis, five clones at 33 years, about 12 % MC, NBR 7190): density 610,
+  MOR 75.76 MPa, bending MOE 10043 MPa (held as flexuralModulus, not converted to E_L), compression parallel
+  43.23 MPa. No orthotropic constants in any CC BY source, so rubberwood cannot be a CLT ply yet (ply_constants
+  refuses). Rahin et al. 2026 (J Wood Sci, CC BY) has more, but Springer's site gates it from here: unread, unused.
+- `bamboo-laminated`, `bamboo-scrimber`: Sharma et al. 2015 Table 2 (Moso; laminated = soy-resin sheets +
+  polyurethane; scrimber = phenol formaldehyde). Neither is binderless; they are reference points, not routes.
+  Strengths parallel and across, shear, bending strength and modulus. No E across, G or Poisson.
+- `cork`: Sergi et al. 2022 review: density 120-400 kg/m3, k 0.045 W/m.K, Gibson compressive moduli R 20 / L 13 /
+  T 13 MPa and Fortes Poisson ratios (R/NR 0.097, NR/R 0.064, NR/NR 0.26) under condition `compression`.
+- Fibres (`hemp-bast-fibre`, `flax-bast-fibre`, `kenaf-bast-fibre`, `coir-fibre`, `bagasse-fibre`): ranges along
+  the fibre from McKay 2024 (tensile, modulus, elongation), density and moisture from Zwawi 2021, cellulose /
+  hemicellulose / lignin wt % from Kumar 2021 (new vocabulary: moistureContent, celluloseContent,
+  hemicelluloseContent, ligninContent). Single vs technical fibre is not stated in the reviews. No bagasse moisture.
+- Gaps: rubberwood and bamboo orthotropic constants; any binderless / bio-adhesive engineered bamboo with
+  structural values; transverse fibre moduli.
+
+plant_composites selftest: 98/98.

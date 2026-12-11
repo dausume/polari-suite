@@ -751,6 +751,33 @@ Dustin 2026-12-11: "we can try and find an open source toggle press design", the
 - **Still owed:** a clinch force-stroke curve (it decides needs-check), an S235 endurance row (fatigue unknown), and
   the ram guide and clevis lugs (named, not designed). Selftest jig 163/163.
 
+### Frame fatigue by detail category (2026-12-11)
+
+The C-frame and the toggle press share one frame check (`clinch_cframe.frame_checks`). Its fatigue part now reads a
+public-domain design threshold instead of a polished-specimen ratio.
+- **Source:** FHWA-IF-12-052 Vol. 12 (*Steel Bridge Design Handbook: Design for Fatigue*, Mertz, Nov 2012). Its
+  Table 1 gives the constant-amplitude fatigue thresholds and its Table 2 the constants A, both read from the page
+  images. FHWA-NHI-16-016 (2016) is also used:
+  - §6.3.1.2: category A is plain non-weathering base metal, rolled or cleaned surfaces, flame-cut edges to a
+    specified finish, with no change in geometry (e.g. a cope);
+  - §2.3.1: the categories are independent of steel grade.
+  - Both are US government works. The AASHTO table itself is not copied, only its numbers as the FHWA publishes them.
+- **Rows:** `steel-s235` and `steel-s355` hold `fatigueThreshold` and `fatigueDetailConstant` per category A to E'.
+  Each category is a strength section with condition `aashto-detail-<cat>`, and both properties are in the
+  vocabulary. They are read by exact condition, with no fallback.
+- **Check:**
+  - the web (a straight plain section) is checked against category A: passes at or below the threshold, fails above
+    it, with the finite cycles N = A / S^3 given;
+  - each inner corner now has a radius knob (`corner_r_mm`, 25). Its peak stress is a Winkler-Bach curved-bar stress
+    under the web moment, and it also enters the static check. Category A excludes geometry changes and the source
+    does not classify a radiused corner, so below the threshold the corner is needs-check (it cannot pass), and
+    above it the corner fails. A sharp corner fails as a notch.
+  - The frame solid now has R fillets in both inner corners; its FreeCAD volume matches.
+- **Result:** clinch C-frame at 25 kN: web 56.1 MPa passes, corner 117.1 MPa is needs-check, against a 165.5 MPa
+  threshold. The toggle frame: web 33.8, corner 80.7. The verdict moves from unknown to needs-check: the corner
+  classification is the one open item.
+- **Selftest:** jig 168/168 with FreeCAD.
+
 ### jgn-place-1: unit-placement datum (built 2026-12-11)
 
 `jig_generation.custom.unit_placement:unit_placement`. Strategy `jig:unit-placement-datum` is now designed, with
