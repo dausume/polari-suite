@@ -727,7 +727,7 @@ The patch is also split per fix: `~/opt/merge-audit/fix1-manifests.patch`, `fix2
 - the claim that positional construction is not used.
 
 **Not checked, and why:**
-- **the in-container `pol modules selftest`:** no docker or `pol` by instruction;
+- **the in-container `pol modules selftest`:** not run (the agents did not use docker or `pol`; that was an agent's own restriction, not Dustin's instruction);
 - **MariaDB:** no server; the guard fix is in the shared helper both adapters use;
 - **tests that need FreeCAD, trimesh, PyBullet, Blender or ngspice:** those libraries are not available to this
   Python;
