@@ -565,3 +565,36 @@ All seven ruled as recommended. D-msj-1 still needs the one-time USPTO status ch
   - FOLD import and export;
   - `jig_generation`: seed `JigStrategy` and `JigKnobSet` rows from the `assembly_jigs.py` REGISTRY, then prove
     identical hashes.
+
+### jgn-1: jig_generation, built 2026-12-10
+
+Framework `modules/jig_generation`; the module README there.
+
+**Rows**
+- 10 `JigFamily` rows, including work supports (benches, sawhorses, stands; Dustin 2026-12-10: jigs clamp to a table or bolt to a stand).
+- 17 `JigStrategy` rows:
+  - the 7 `assembly_jigs.REGISTRY` entries, seeded from the code;
+  - 10 new ones: the fold, seam, clinch, tab, merge, placement and thread-making strategies.
+- 6 `JigKnobSet` rows: JIG, FENCE, PIN, SADDLE and PEG @asm-jig-1, plus FOLD-LEAF @jgn-fold-1.
+
+**Migration from `assembly_jigs`, step 1 proven.** The rows equal the code, and their design hashes are equal.
+`assembly_jigs.py` is unchanged.
+
+**First new generator: `fold-clamp-leaf`.** It produces four parts:
+- a base plate;
+- a clamp bar whose nose sets the inside radius;
+- a hinged leaf;
+- a lever, for the hand variant.
+
+Its two variants:
+- **Hand:** force = M / L, which must be ≤ 200 N.
+- **Machine:** the motor must supply the fold torque M on the hinge axis.
+
+Each part builds as one valid FreeCAD solid, and the volumes match the hand calculation.
+
+**Selftest:** 29/29.
+
+**Gaps**
+- No jig stiffness check.
+- No machine routes for the existing bench jigs.
+- No generators yet for the 9 planned strategies.
