@@ -803,3 +803,66 @@ chain of units.
     A CTE range takes the worst pairing of its bounds.
   - Owed: moisture-movement rows for plywood (the dimensional-change data in the handbook's shrinkage tables or a
     plywood source).
+
+### Owed data resolved (2026-12-11, branch econ/jgn-owed-20261211)
+
+- **Radiused corner fatigue class.** FHWA-NHI-16-016 §6.3.1.2 (public domain) puts "reentrant corners, copes, cuts,
+  blockouts" in category C (threshold 68.9 MPa; category A is 165.5 MPa).
+  - The frame's corner is now checked against C (`corner_fatigue_detail`, default 'C'): it passes or fails, never
+    needs-check. A sharp corner still fails.
+  - The depth loop sizes the frame to yield + opening + both thresholds. The clinch C-frame at 25 kN went from about
+    145 to 245 mm deep (web 26.3 MPa, corner 67.7 MPa).
+- **Lubricated pin and thread friction.**
+  - Source: Wikipedia "Leadscrew" (rev 1372857424, CC BY-SA 4.0), steel on steel with machine oil, μ 0.11–0.17.
+  - Held as `carbon-steel` tribology section 'machine-oil', `frictionKineticSelf`, read by exact condition.
+  - The clinch and toggle presses take `lubrication` (seed 'machine-oil'). Self-locking uses the low bound.
+  - Result: the oiled screw-toggle passes the stroke check at 74 N, so the toggle press passes overall. Dry
+    operation stays needs-check.
+- **Aluminium CTE.** AA 1967 Aluminum Construction Manual §6.1b (incorporated by reference in 24 CFR 200, so public)
+  gives 0.000012 /°F = 21.6 × 10⁻⁶ K⁻¹ for 6061-T6 and 6063. Both are now held, so a 6063 plate with 6061 units
+  passes the thermal check.
+- **Plywood moisture movement.** The Wood Handbook FPL-GTR-282 ch. 13 Table 13-5 dimensional change coefficients
+  (6–14 % MC, public domain) are held as `moistureExpansion` (1/%MC) at condition 'moisture-6-14':
+  - birch-yellow: radial 0.00256, tangential 0.00338;
+  - maple-sugar: 0.00165 / 0.00353;
+  - pine-loblolly: 0.00165 / 0.00259;
+  - the along-grain value is the ch. 4 range 0.1–0.2 % shrinkage over 30 % MC, derived.
+  A plywood plate's in-plane movement uses the iso-strain cross-ply rule. At 4 % MC change and r 950 mm it moves
+  0.853 mm, so a birch plywood datum fails at 20 units (moisture, not heat, decides).
+- **Still owed:**
+  - a clinch force-stroke curve, needed only for dry operation and for the plain clinch screw;
+  - plywood thermal expansion (moisture dominates, so it is not urgent).
+
+### msr-2 / jgn thread and seam tooling (2026-12-11, same branch)
+
+- **Own spring split nut** (`mech_screw.custom.split_nut:split_nut`, analysis `msr-split-nut`):
+  - Basis: US4131031 (Erikson/Kerk, expired 1997) gives the split halves, spacer and compression spring around it.
+  - Ours, as stated knobs (SPLIT_NUT): the anti-rotation keys, all sizes, and a bought spring (rate 5 N/mm, free
+    14, solid 4).
+  - Checks: preload k(L_free − gap) against the reversing load; flank pressure (eq-screw-nut-bearing-pressure; the
+    limit is unknown per D-msr-2); thread shear against yield/√3; spring fit at the set and assembly lengths; key
+    placement; wear take-up (F_p − F)/k; drag torque (unknown: no PETG-on-stainless friction row).
+  - At 30 N reversing load: preload 40 N, flank 0.64 MPa, 2 mm wear take-up.
+- **Split nut assembly clip** (`screw_tooling:split_nut_clip`, `jig:anti-backlash-nut-preload` now designed):
+  - a U clip that holds the halves closed against the spring while the nut is threaded on;
+  - hand force 42.5 N;
+  - the jaw thickness steps up until the opening stays within half the assembly overtravel (PETG, 5.5 mm).
+- **Whirling ring** (`screw_tooling:whirling_ring`, `jig:whirling-ring` now designed), after US4278374:
+  - the ring is eccentric and turns the same direction at 50× the work speed (stated);
+  - its axis is tilted at the helix angle (Tr8x8: 19.99°);
+  - cutter planes sit one pitch apart, 0.25 mm per plane, so Tr8x8 has 4 planes, with two opposed bits per plane;
+  - each tip radius is solved so the tip lies on its plane's depth on the inclined work axis (checked by 3-D
+    point-to-line distance);
+  - the bore clears the work over the ring length.
+  - Cutting force and power are unknown (no cutting-energy rows), so the verdict is unknown.
+- **Pittsburgh roll pass set** (`jig_generation.custom.seam_roll:seam_roll`, `jig:seam-roll-pass-set` now designed;
+  grooved seam not yet):
+  - Five stands in US2436383's order and with the angles it states. The offset is not finished in stand 1, the V is
+    folded under at 45° in stand 4, and everything is flat in stand 5. Values it does not give are stated knobs.
+  - Allowances: W + W + 3/16 in and a flange of W − 1/16 in (NAVEDTRA 14251/14119, public domain).
+  - Roll gap t + 0.1 and 100 mm stand pitch after Yang 2023 (CC BY 4.0).
+  - Fold radii come from the origami rows. A closed hem fails the 0.5 t row, so the hem is a teardrop.
+  - The crank force is a lower bound from plastic work, m Σ|Δθ| R. For DC01 at 0.6 mm it is 11 N, which is
+    needs-check, never passes: a bench test is owed.
+  - Shaft torsion is also checked.
+- **Selftests:** jig_generation 197/197 with FreeCAD (every new solid is one valid solid); mech_screw 41/41.

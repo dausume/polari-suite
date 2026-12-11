@@ -265,3 +265,37 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
   - Plans: MODULAR_SHEET_JOINING_SURVEY.md (frame fatigue), BINDERLESS_PLANT_COMPOSITES_PLAN.md (starter plants).
   - Note: Dustin, 2026-12-11: no hand-offs for the next 5 days. econ-core is taking the pol-core boot findings
     (live-admit seeds, orphan repair) itself.
+- 2026-12-11 econ-core: **correction to the used-DB boot claims above.** Polari opens only
+  `dirname(DATABASE_PATH)/managerObject_DB.db`. The proof scripts pointed DATABASE_PATH at a copy named `x`, so every
+  "used-DB" boot logged above actually booted FRESH. Fixed the scripts; a genuine used-DB boot of the dev-holiday tip
+  (covering all of those merges) is recorded below.
+- 2026-12-11 econ-core: merged `econ/jgn-owed-20261211` (edc0a12a) into framework `dev-holiday` as **f1f83f41**
+  (`--no-ff`, pushed).
+  - Owed data:
+    - frame corners against AASHTO category C (NHI 6.3.1.2): clinch frame 245 mm deep;
+    - carbon-steel machine-oil friction 0.11-0.17 (Wikipedia Leadscrew, CC BY-SA): the oiled toggle press passes;
+    - 6061-T6 / 6063 CTE 21.6e-6 (AA 1967 manual, public). Note: 6061-T6 also keeps a condition-scoped Hydro row,
+      23.58e-6 for 20-100 C; the unconditioned read gets the AA design value;
+    - wood moistureExpansion (Wood Handbook Table 13-5): a plywood datum fails at 20 units on moisture.
+  - Tooling:
+    - mech_screw `msr-split-nut` (own spring split nut, US4131031);
+    - jgn split-nut clip, whirling ring (US4278374) and Pittsburgh seam roll (US2436383 + Navy allowances +
+      Yang 2023). The seam-roll crank force is a lower bound, so the verdict is needs-check.
+  - Checklist:
+    - selftests: jig 198/198 with FreeCAD, mech_screw 41/41;
+    - genuine used-DB boot ("Existing sqlite database found"): 0 CRASHED, 0 tracebacks; new knobs, strategies,
+      analyses, solutions and material rows present;
+    - privacy scan clean.
+- 2026-12-11 econ-core: merged `econ/admit-seeds-20261211` (b585b471) into framework `dev-holiday` as **87a71d66**
+  (`--no-ff`, pushed). This fixes the pol-core boot findings.
+  - Fixes:
+    - live admission now also seeds the module's rows in shared classes (AnalysisDefinition, SolutionDefinition,
+      Refinement*, MaterialUseStandard*);
+    - orphan repair and dynamic-class restore no longer serve gated-out module tables.
+  - Proof, a genuine used-DB boot with jig_generation and plant_composites gated out:
+    - 15 tables left unserved; GET /JigStrategy returned 404;
+    - POST admit: 65 and 63 rows;
+    - after admit, jgn analyses 11 and solutions 11 (6 before), bpc solutions 9 (7 before), RefinementProcess 35
+      (the table did not exist before);
+    - 0 CRASHED.
+  - selftest_live_admit_seeds 16/16.
