@@ -737,3 +737,11 @@ chain of units.
 - **Not covered:** plate flatness, pin wear, joining loads on the pins, out-of-plane placement.
 - **Selftest:** jig_generation 139/139 with FreeCAD. The 3 × 2 plate's solid volume equals the plate minus 6 holes
   and 6 slots.
+- **2026-12-11, moisture:** the Wood Handbook FPL-GTR-282 ch. 4 (public domain) says that unless wood is very dry
+  (≤ 3–4 % MC), moisture-driven shrinkage or swelling exceeds thermal expansion, even along the grain.
+  - So a wood plate or wood units now report a **moisture check: unknown** (moisture movement is not held). The
+    default plywood plate is therefore never passed on CTE alone.
+  - `birch-yellow` holds the ch. 4 along-grain CTE for ovendry wood (3.1–4.5 × 10⁻⁶ K⁻¹, any species), as a range.
+    A CTE range takes the worst pairing of its bounds.
+  - Owed: moisture-movement rows for plywood (the dimensional-change data in the handbook's shrinkage tables or a
+    plywood source).

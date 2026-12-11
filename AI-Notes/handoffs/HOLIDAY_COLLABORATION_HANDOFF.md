@@ -211,3 +211,12 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - manifests 35/36 (baseline);
     - boot on a copy of the live DB: 0 tracebacks, the new column reached the old table, no data table lost rows.
   - **For anyone touching materials:** `mech.custom.material_core` now also calls `material_woods.wood_new_materials()`.
+- 2026-12-11 econ-core: merged `econ/wood-moisture-20261211` into framework `dev-holiday` as **073ecdb0** (`--no-ff`,
+  pushed).
+  - Content:
+    - unit placement adds a moisture check, unknown and cited to Wood Handbook ch. 4, for wood plates or units;
+    - `birch-yellow` gains the ch. 4 along-grain CTE range for ovendry wood.
+  - Checklist:
+    - selftests: jig 142/142, plant_composites 85/85, material selftests;
+    - manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 tracebacks, the new row seeded on the old DB, no data table lost rows.
