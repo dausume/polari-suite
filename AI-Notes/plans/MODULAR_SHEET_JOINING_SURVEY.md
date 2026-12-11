@@ -692,3 +692,48 @@ Selftest 99/99; migration selftest 12/12.
   deflection.
 - **Selftest:** jig_generation 116/116 with FreeCAD (`POLARI_FREECAD` pointing at the extracted AppImage's
   `usr/bin/freecadcmd`).
+
+### jgn-clinch-1: clinch C-frame (built 2026-12-11)
+
+`jig_generation.custom.clinch_cframe:clinch_cframe`. Strategy `jig:clinch-screw-cframe` is now designed, with knob
+set `knobs:CLINCH-CFRAME@jgn-clinch-1` and analysis `jgn-clinch-cframe`. It is a plate C whose upper arm carries a
+screw with a swivel tip; the punch and die are bought tooling.
+- **Joint:** the material and temper must be allowed by the joint-round-clinch row (6061-T6 is refused), with the
+  stack within 1–6 mm. The force is the input; when none is given, the row's 75 kN upper bound is assumed and stated.
+- **Screw:**
+  - von Mises while driving (VDI 2230 R8) against the ISO 898-1 class limit;
+  - Euler K = 2 on the free length;
+  - torque by ISO 16047 with the tip term;
+  - hand force = T / bar, against 200 N.
+- **Frame:**
+  - the depth is stepped up until F e/Z + F/A ≤ yield and the Castigliano opening ≤ 0.1 mm (a knob);
+  - **fatigue is unknown**: S235 holds no `enduranceLimitRatio`, so no frame passes long-term use until an endurance
+    row is cited (long-term limits are hard).
+- **Example:** 5052-H32, 3 mm stack, 100 mm throat, 25 kN.
+  - frame: a 25 × 145 mm section, 56 MPa, opening 0.098 mm;
+  - screw: M16 8.8 at 434 of 580 MPa;
+  - **hand route fails**: 200 N·m, i.e. 667 N on a 0.3 m bar.
+  - At the row's 75 kN, M16 8.8 fails (1301 MPa), and M16 is the largest size held.
+- **Finding:** a plain hand screw cannot clinch even at the low end of the force range. The hand route needs a force
+  multiplier (a toggle or lever press, or a hydraulic bottle jack), or the motor route. That is a new strategy, not
+  a relaxed check.
+- **Owed:** an endurance row (enduranceLimitRatio) for the frame steel, from an open source.
+- **Selftest:** jig_generation 128/128 with FreeCAD.
+
+### jgn-place-1: unit-placement datum (built 2026-12-11)
+
+`jig_generation.custom.unit_placement:unit_placement`. Strategy `jig:unit-placement-datum` is now designed, with
+knob set `knobs:UNIT-PLACEMENT@jgn-place-1` and analysis `jgn-unit-placement`. It implements D-msj-4's grid datum: a
+datum plate with a round pin and a slotted pin per grid node (3-2-1). Node positions come from the grid, not from the
+chain of units.
+- **Chain** (shown only, the alternative the grid avoids): n e worst case and √n e RSS along the longest run. For 20
+  units at 0.25 mm per joint that is 4.75 / 1.09 mm, as in §2.3.
+- **Grid per unit:** hole position tolerance (0.1 mm knob) + pin radial clearance + thermal mismatch
+  |α_plate − α_unit| ΔT r_max. It must be ≤ the allowed error, which is the input or, when none is given, the
+  joint-tab-slot slip fit of 0.25 mm (assumed, stated). The grid error does not grow with the unit count.
+- **Thermal:** unknown without both CTE rows. A plywood plate with 6061 units is unknown today: neither holds
+  `thermalExpansion` in the core rows. That is owed data, like the frame-steel endurance value.
+- **Slot:** the free length must take up twice the mismatch over one pitch plus the hole tolerance.
+- **Not covered:** plate flatness, pin wear, joining loads on the pins, out-of-plane placement.
+- **Selftest:** jig_generation 139/139 with FreeCAD. The 3 × 2 plate's solid volume equals the plate minus 6 holes
+  and 6 slots.

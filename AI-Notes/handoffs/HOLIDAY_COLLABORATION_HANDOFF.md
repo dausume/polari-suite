@@ -173,3 +173,12 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - selftests: jig 116/116, migration 12/12, material_origami 33/33, manifests 35/36 (baseline);
     - boot on a copy of the live DB: 0 tracebacks, 0 CRASHED, strategy converged, no data table lost rows;
     - privacy scan clean.
+- 2026-12-11 econ-core: merged `econ/jgn-clinch-20261211` into framework `dev-holiday` as **fc5f2e8d** (`--no-ff`,
+  pushed): jig_generation jgn-clinch-1, the clinch C-frame, with strategy `jig:clinch-screw-cframe` designed.
+  - Checklist:
+    - selftests: jig 128/128, migration 12/12, mech_screw 32/32, manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 tracebacks, strategy converged, no data table lost rows;
+    - privacy scan clean.
+  - **Findings:**
+    - a plain hand screw cannot clinch even at the row's 25 kN low end: 667 N on a 0.3 m bar;
+    - no frame passes long-term use until the frame steel has a cited `enduranceLimitRatio` row (S235 has none).
