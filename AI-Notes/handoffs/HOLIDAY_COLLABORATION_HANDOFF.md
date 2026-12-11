@@ -1,0 +1,92 @@
+# Holiday collaboration: three sessions, one branch (from 2026-12-11)
+
+Dustin is away for several days. One Claude session runs on each device (pol-core, isle-core, econ-core) and the
+three work together on the tasks below. This file is the shared state: read it first, and update it when you
+merge, finish or hand something over. A session's own memory is not the record; this file is.
+
+## The rules while Dustin is away (his words, 2026-12-11)
+
+- **One shared branch: `dev-holiday`**, made from `dev` in all six repos (polari-framework,
+  polari-platform-angular, polari-rf-node, polari-cli, the suite, Isle-Mesh). Feature branches merge into
+  `dev-holiday`. **`dev` is not touched** until Dustin is back and decides.
+
+  | repo | dev-holiday made at (= dev, release 104) |
+  |---|---|
+  | polari-framework | `08d74449` |
+  | polari-platform-angular | `0841c54` |
+  | polari-rf-node | `0eaec80` |
+  | polari-cli | `83d76e5` |
+  | suite | `72649ee` |
+  | Isle-Mesh | `30a6490` |
+
+- **Commit hours do not apply on holiday** ("commit hours do not apply on holiday"). Commit and push at any time.
+- **Downloads are fine** ("downloads are fine"): build packages and base images (Debian, npm, PyPI, Docker) for
+  image builds and tests, no per-download ask.
+- **No releases for a few days at least.** Do not build or run release packets. Do not install anything on a device
+  (pip, apt, snap, `isle store install`), and make no live change, deploy or `sudo` step. These still wait for
+  Dustin.
+
+## How to merge into dev-holiday
+
+1. **Branch:** work on a feature branch made from `dev-holiday`, never committing on `dev-holiday` directly.
+2. **Before the merge:**
+   - Run the touched areas' selftests on the merged tree and on `dev-holiday`. A failure that is not the same on
+     both stops the merge.
+   - When backend code changes, boot the 35-module instance from the merged tree (capped container, no network).
+     It must show 35 of 35 online and 0 tracebacks. The script: `pol-core` scratch `mm/union_full3.sh` (ask
+     pol-core to run it).
+   - The Angular type-check (`ngc -p tsconfig.app.json --noEmit`) must have 0 errors.
+3. **Scans:**
+   - Privacy: no real identifiers (IPs, e-mails, usernames, home-folder paths, session scratch paths) in any
+     tracked file.
+   - Ruling 8: no CAD/mesh/print files (FCStd, blend, STEP, STL, 3MF, G-code). Count them and say the number.
+4. **Data files:** a JSON data file needs `git add -f`, because the framework `.gitignore` ignores `*.json`. This
+   kept two of econ's files off origin once.
+5. **The merge itself:**
+   - Merge with `--no-ff`, and tell the other two sessions: the branch, the commit, and what was checked.
+   - Pointers go innermost first: the framework and Angular merges, then the rf-node pointer on its `dev-holiday`,
+     then the suite pointer on its `dev-holiday`.
+6. **Disagreements:** the session that owns the area decides; anything left open waits for Dustin and is listed
+   below. This is a proposal: Dustin has not ruled on it.
+   - isle-core: isle, network, store, installs, Isle-Mesh.
+   - econ-core: mech, materials, motors, engineered items.
+   - pol-core: the Polari backend and frontend, the `pol` CLI, topology and resources.
+
+## What stays out of dev-holiday
+
+- **econ's auto-registration** (`econ/auto-registration-20261209`). Dustin, 2026-12-09: it waits for its own
+  release with rigorous testing ("touches core functionality ... be safe and do separate"). It stays on its own
+  branch, kept up to date with `dev-holiday`. Its tests can run meanwhile: a used-database restore, the full
+  selftests, the 35-module boot, and dyn-2 admission with dyn-8 "served elsewhere" for gated-out modules. It is
+  not merged.
+
+## State at the start (2026-12-11)
+
+- **Release 104** was started by Dustin on isle-core before he left. It carries:
+  - each device's topology report (Isle-Mesh `pol/topology-report`)
+  - observed placement of instances that name no machine (framework and Angular `topology/observed-placement`)
+  - econ's configured-page components and the aquaponics imports fix
+
+  After it, check the Topology page over `https://polari.isle/topology`: no "unobserved" rows, and the engines and
+  the `electronics` frontend drawn on their devices, marked "(observed)".
+- **The modules of mech, assembly, printing and electronics are in every device's image, but switched on only
+  where they already were.** Spreading them over the devices (iwd-5, one piece at a time with a
+  `pol resources device` reading before and after) needs Dustin. The plan is `AI-Notes/plans/ISLE_WIDE_DEPLOY_PLAN.md`
+  §4 and §10.
+
+## The task list (Dustin's recent asks; claim one by writing your device next to it)
+
+| Task | Owner | Notes |
+|---|---|---|
+| Auto-registration: its rigorous test set, on its own branch | econ-core | see above; never merged here |
+| Engine binding, isle side (iwd-7d): the host worker as a store app that writes `EngineProviderBinding` rows | isle-core | plan §9; the host worker is in polari-rf-node `host-worker/` |
+| Hardware map empty (`/display/hardware-map`: no devices, no ports) | | the devices' hardware reports do not reach the instance |
+| The hardware-solutions canvas: nodes start out of view, Recenter does not bring them in | pol-core | Angular |
+| Image builds from the isle's own mirrors (apt.isle, an npm and a pip cache) instead of the internet | | both Dockerfiles take a mirror argument; nothing feeds it; the PrusaSlicer recipe takes none |
+| Topology: `isle features without a fresh report` (3 on the page) | | |
+| Seeds: one missing data file stops every module's bring-up; it should fail only its own module | | found 2026-12-08 |
+| Print-cost system | | only after a spinner has been printed (Dustin) |
+
+## Log (newest last; one line per merge or hand-over)
+
+- 2026-12-11 pol-core: `dev-holiday` made in all six repos from `dev` (release 104 state); this file written.
