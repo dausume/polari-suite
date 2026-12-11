@@ -18,7 +18,7 @@ This file is the summary; those two notes hold the detail, links, figures and wh
 | `~/mech-app/framework` | `econ/mech-app-20261126` | `80403d264` (pushed) | none |
 | `~/mech-suite` | `codex/mech-freecad-desktop` | `1c7f556` (pushed) | the two notes above (new), this handoff (new), small corrections to `ASSEMBLY_VIDEO_HANDOFF.md` and `MERGE_READINESS_AUDIT_R1.md` |
 
-Commit and push only when Dustin asks. Author "Dustin Etts <dustinetts@gmail.com>", the agent only as a
+Commit and push only when Dustin asks. Author "Dustin Etts <his git e-mail, as in his git config>", the agent only as a
 `Co-Authored-By` trailer. The repos' git config would get the author wrong, so pass
 `-c user.name=... -c user.email=...` on the commit.
 

@@ -99,7 +99,7 @@ Mech owns belt/load physics; structural FEM remains in MaterialsScience. First d
 
 ## Standing rules and related work
 
-- Commit/push only when Dustin asks. Commit author must be `Dustin Etts <dustinetts@gmail.com>` using explicit git `-c` overrides; agent only as Co-Authored-By.
+- Commit/push only when Dustin asks. Commit author must be `Dustin Etts <his git e-mail, as in his git config>` using explicit git `-c` overrides; agent only as Co-Authored-By.
 - No custom APIs or direct DB access; no removal without a tested replacement.
 - B-rep is geometry proof; mesh is only a pre-filter. Never relax engineering criteria to get a passing result.
 - No invented source values, ratings, URLs or measured status. Preserve licence/provenance restrictions in `REFERENCE_BUILDS_AND_DRIVES_HANDOFF.md`; do not execute downloaded source scripts.
