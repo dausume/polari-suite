@@ -687,4 +687,40 @@ plant_composites selftest: 98/98.
   Press time is not a parameter because no row states a range for it.
 - **Selftest:** 16/16.
 
-**Still next:** the cohesive-zone bond-line interface.
+**Torch note (2026-12-11):** tensormath already used PyTorch before BayBE arrived; the two do not conflict.
+- tensormath runs torch as a compute device for its tensor implementations. It resolves the engine through a ladder:
+  first the polari-torch-tools worker (TORCH_ENGINES_URL), then a local torch import, then a refusal.
+- experiment_optimization uses torch only inside BayBE (botorch / gpytorch), and only when it is installed locally.
+  The worker does not serve BayBE.
+- Local torch is pinned to the worker's 2.14.0.
+- The difference is stated in the tensormath README, the exo `_shared` docstring and the manifest's
+  `requires.engines`.
+
+## 18. Built: bpc-5 (2026-12-11), bond line as a cohesive zone (branch econ/bpc-cohesive-20261211)
+
+- **Source:** Camanho & Dávila, NASA/TM-2002-211737 (2002). It is a US Government work, public use permitted. The PDF
+  is a scan, so the equations were read off the page images, eq. (24)–(41).
+- **`PlantCompositeInterface` row:** one bond line, sitting on top of ply `below_order`.
+  - Fields: N, S, G_Ic, G_IIc, the B-K exponent η and the penalty stiffness K. A 0 means not held; nothing defaults.
+  - `strength_source='results'` takes N from the layup's IB mean (EN 319) and S from its face-bond mean (EN 314-2).
+- **`bpc-bondline-law`:** the bilinear law in mode I, in shear and at a given mixity β.
+  - Onset follows eq. 33 (quadratic, S = T) and the final displacement follows B-K, eq. 40.
+  - It can return traction-separation points.
+  - Verdict is always unknown: the law is input for a decohesion element, not a check.
+  - Missing toughness leaves the result incomplete, though the onset values are still given.
+- **`bpc-bondline-bending`:** interlaminar shear at every bond line in three-point bending (V = P/2).
+  - Uses composite-beam shear flow over the plies' rotated E_x, checked against eq. 27, which reduces to (τ/S)² in a
+    beam.
+  - A bond line with no row or no S gives unknown.
+- **Not covered:**
+  - free-edge stresses;
+  - propagation, which needs the FEM element;
+  - moisture and temperature dependence of the bond;
+  - fatigue.
+- **Data owed:** no plant-composite G_Ic / G_IIc / η / K is held. The law stays incomplete until DCB / ENF / MMB
+  tests or an open source supply them.
+- **Selftest 114/114, checked by hand:**
+  - eq. 33 onset satisfies eq. 27 at β = 1;
+  - the area under the law equals B-K G_c;
+  - three equal plies reproduce 1.5V/(bh)(1 − (2z/h)²);
+  - for [0/90/0], τ = V E_L Q/(b EI*) is higher than the homogeneous value, because the core is soft.

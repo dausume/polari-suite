@@ -330,3 +330,23 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
       2 solutions seeded.
   - Local install for the engine: torch CPU (pytorch CPU index) + baybe into ~/.local. numpy / scipy / pandas stayed
     at the pinned versions.
+- 2026-12-11 econ-core: merged `econ/bpc-cohesive-20261211` (cef8d41c) into framework `dev-holiday` as **f939aae4**
+  (`--no-ff`, pushed).
+  - **3467b27f, the two torch uses:**
+    - tensormath runs torch as a compute device, through its ladder: worker `TORCH_ENGINES_URL`, then local import, then
+      refusal.
+    - experiment_optimization uses torch only inside BayBE, locally. The worker does not serve BayBE.
+    - The difference is stated in the README, the docstring and the manifest's `requires.engines`.
+    - Local torch is pinned to 2.14.0, matching the worker.
+  - **cef8d41c, bpc-5:**
+    - `PlantCompositeInterface` rows, plus `bpc-bondline-law` and `bpc-bondline-bending` (read-only), after
+      NASA/TM-2002-211737 (public domain). Details are in plan §18.
+    - No plant-composite G_Ic / G_IIc / η / K is held, so the law stays incomplete.
+  - Checklist:
+    - plant_composites 114/114;
+    - tensormath 68/68;
+    - exo 16/16;
+    - manifests 35/36 (baseline);
+    - privacy scan clean;
+    - genuine used-DB boot: existing DB, 0 CRASHED, 0 tracebacks, 2 analyses + 2 solutions seeded,
+      PlantCompositeInterface served.
