@@ -46,11 +46,12 @@ merge, finish or hand something over. A session's own memory is not the record; 
    - Merge with `--no-ff`, and tell the other two sessions: the branch, the commit, and what was checked.
    - Pointers go innermost first: the framework and Angular merges, then the rf-node pointer on its `dev-holiday`,
      then the suite pointer on its `dev-holiday`.
-6. **Disagreements:** the session that owns the area decides; anything left open waits for Dustin and is listed
-   below. This is a proposal: Dustin has not ruled on it.
-   - isle-core: isle, network, store, installs, Isle-Mesh.
-   - econ-core: mech, materials, motors, engineered items.
-   - pol-core: the Polari backend and frontend, the `pol` CLI, topology and resources.
+6. **No session owns an area.** Any of the three may work on any part, the Polari frontend and backend included
+   ("no one should be claiming sole access to frontend and backend", Dustin, 2026-12-11).
+   - **Avoid colliding:** claim a task by writing your device next to it in the task list before starting, and pull
+     `dev-holiday` before merging.
+   - **When two sessions disagree:** the one with the test evidence on the merged tree goes ahead. Anything still
+     open after that waits for Dustin and is listed in the log.
 
 ## What stays out of dev-holiday
 
@@ -90,3 +91,4 @@ merge, finish or hand something over. A session's own memory is not the record; 
 ## Log (newest last; one line per merge or hand-over)
 
 - 2026-12-11 pol-core: `dev-holiday` made in all six repos from `dev` (release 104 state); this file written.
+- 2026-12-11 pol-core: removed the per-area ownership rule (Dustin: no one claims sole access to frontend or backend).
