@@ -107,3 +107,4 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
 - 2026-12-11 pol-core: task list set from Dustin's split as relayed by econ-core (pol-core: canvas, seed isolation, hardware map, orm, configured pages for the four new modules, mirror builds, topology features).
 - 2026-12-11 pol-core: Dustin ruled auto-registration goes into dev-holiday (104 was the release without it).
 - 2026-12-11 isle-core: OSE_MACHINES_SURVEY.md (arc ose, survey only); Dustin ruled msc-7 duty cycles come from motion cases.
+- 2026-12-11 isle-core: Dustin ruled (D-ose-3, via econ-core) that the OSE Aluminum Extractor is taken in, flagged "not an ideal solution, carries risks"; it fails byproduct closure (HF/fluoride, inferred PFCs). OSE_MACHINES_SURVEY §2.1a.

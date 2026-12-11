@@ -80,10 +80,51 @@ Status as stated on each page [V]. "No numbers" means the page gives none.
 |---|---|---|---|---|---|
 | Induction Furnace | wiki/Induction_Furnace (2025-11-12) | "currently in the research phase" | "Modular in power units of 5 or 10 kW" [V]. [V-talk]: crucible 300 mm Ø × 400 mm, coil radius 170 mm from 16 mm tube, 20 × 100 mm Cu bus bars, part-price estimates; development template 0 % on all 22 items | FreeCAD `InductionFurnaceCore.fcstd` linked from the talk page (not fetched). BOM subpage not read. Build and user manuals are redlinks. Untested Arduino controller sketch | Capability `ose-induction-furnace` (process `induction-melt`, operation `condition-change`), is_prior. Limit: power module 5 / 10 kW cited. Implementation of steel@scrap → steel@ingot when mfr-4 lands (OPEN_ROUTES_LOCALIZABILITY_PLAN) |
 | Open Source Electric Arc Furnace | wiki/Open_Source_Electric_Arc_Furnace (2020-04-08) | none stated. "As of 2020 this page is mainly on small welder run style devices" | No numbers. A welder, a carbon rod and 1–2 firebricks [V] | BOM and design sections empty | Capability `ose-welder-arc-furnace`, research, no limits (a named gap) |
-| Aluminum Extractor | wiki/Aluminum_Extractor (2021-03-06) | none stated | Aluminium from clay in a closed **hydrofluoric acid** loop; runs only on grid surplus (starts at 50.5 / 60.5 Hz, full power at 51.0 / 61 Hz) [V] | No CAD or BOM | **Hold.** HF must pass byproduct closure (D-mfr-9) before any process row. Record as a research pointer only |
+| Aluminum Extractor | wiki/Aluminum_Extractor (2021-03-06) | none stated | Aluminium from clay in a closed **hydrofluoric acid** loop; runs only on grid surplus (starts at 50.5 / 60.5 Hz, full power at 51.0 / 61 Hz) [V] | No CAD. BOM lists only cryolite | **Taken in with a warning (D-ose-3, Dustin 2026-12-11).** Fails byproduct closure; see §2.1a |
 | Metal Casting | wiki/Metal_Casting (2011-01-23) | stub | two external links | none | Pointer only |
 | Press Forge | wiki/Press_Forge (2017-03-09) | "Research Phase"; waits on the Induction Furnace | No numbers. Press, die, feeder, roller and control box; uses a hydraulic motor and the Power Cube | BOM and manuals are redlinks | Capability, research, no limits |
 | Rod and Wire Mill | wiki/Rod_and_Wire_Mill (2017-03-09) | "research phases"; waits on the Induction Furnace | No numbers | redlinks | Capability, research, no limits |
+
+### 2.1a Aluminum Extractor: taken in with a warning (D-ose-3)
+
+**Ruling (Dustin 2026-12-11, relayed by econ-core):** "if they have an explicit alumnium extractor that has byproducts
+we cannot break down, let's take it for now but flag it with a warning that it is not an ideal solution and comes with
+risks".
+
+**Warning carried on every row:** NOT AN IDEAL SOLUTION, AND IT CARRIES RISKS. Its byproducts fail byproduct closure
+(D-mfr-9). It does not meet closure. No emission tolerance is set, because closure allows none.
+
+Pages read 2026-12-11:
+- [main] Aluminum_Extractor, edited 2021-03-06;
+- [R&D] /Research_Development, edited 2018-02-15;
+- [BOM] /Bill_of_Materials, edited 2018-02-13;
+- [Clays] Aluminum_Extraction_From_Clays, edited 2012-06-29.
+
+The pages contradict each other:
+- [main] says HF in a "closed-loop cycle". [R&D] and [Clays] describe HCl leaching.
+- Several sections are marked "speculative" by their authors.
+- No page states loop recovery rates, what leaves the loop, or any safety precaution.
+
+| Byproduct / stream | Where the page names it | Closure (a): broken down to non-harmful? | Closure (b): fate if it leaks | Verdict |
+|---|---|---|---|---|
+| Hydrogen fluoride / fluoride (the HF loop) | [main] "closed-loop cycle involving hydroflouric acid" | No breakdown is possible: ATSDR, "Fluorine cannot be destroyed in the environment; it can only change its form." Binding fluoride as a mineral salt (e.g. CaF₂) is a change of form, not a breakdown, and the pages state no such step [I] | ATSDR: HF gas "will be absorbed by rain ... to form hydrofluoric acid, which will fall to the ground". "Fluorides will accumulate in plants and animals ... primarily in the bones". HF is "very irritating to the skin, eyes, and respiratory tract" | **fails** |
+| Fluoride bath (cryolite, "little fluoride" in the Hall cell) | [BOM] "Cryolyte for dissolving alumina"; [Clays] Hall process needs "little fluoride to lower melting point" | as above (fluoride) | as above | **fails** |
+| Perfluorocarbons CF₄ / C₂F₆ | **Not named on the pages.** Inferred [I]: the [Clays] Hall process uses "some carbon source to smelter electrodes", and carbon-anode fluoride cells emit PFCs during anode effects (textbook, not fetched) | none known | EPA: "Once emitted, PFCs ... persist in the atmosphere for hundreds or thousands of years". "For CF4, with a lifetime of 50,000 years" | **fails** (inferred stream) |
+| Chlorine (AlCl₃ electrolysis variant) | [Clays] "no CO2 exhaust but Cl, maybe recycleable to clay extraction" | recycling is "maybe", not shown | not assessed here | not shown, so it cannot qualify |
+| HCl leach liquor | [R&D] "leached out with hydrochloric acid"; "70% efficiency" | not stated | not assessed here | not shown |
+| CO / CO₂ (carbothermal variant), graphite anode consumption | [R&D] carbon "oxidized to produce carbon mon- and di-oxide"; [Clays] "graphite consumption" | not assessed here (econ's D-mfr-9 assessment) | — | not assessed |
+
+Sources:
+- ATSDR ToxFAQs, Fluorides, Hydrogen Fluoride, and Fluorine (last reviewed 2014-05-06):
+  https://wwwn.cdc.gov/TSP/ToxFAQs/ToxFAQsDetails.aspx?faqid=211&toxid=38
+- EPA, Understanding Global Warming Potentials (updated 2026-12-09):
+  https://www.epa.gov/ghgemissions/understanding-global-warming-potentials
+
+Other figures: the Hall route "needs huge amount electricity (15kwh/kg)" [Clays] [V]. The grid-frequency trigger [main]
+[V] is described in §2.1.
+
+**Rows:** the capability is seeded with its warning, and its processes are left unqualified. When mfr-4 lands, econ's
+process row carries the verdict "fails closure: accepted with warning (Dustin 2026-12-11)".
 
 ### 2.2 Presses and hydraulics (hot press, CEB)
 
@@ -162,5 +203,6 @@ seeds:
 
 - **D-ose-1:** OSE repo files with no licence label (LifeTrac, CEB-Press). Should we treat the wiki's CC BY-SA 4.0
   statement as covering them, or wait for a licence file in the repo? Recommended: wait; use the wiki only.
+- **D-ose-3 (RULED 2026-12-11):** the Aluminum Extractor is taken in with a warning even though it fails byproduct closure (§2.1a).
 - **D-ose-2:** The same pulled-files question as CNC_REFERENCE_BUILDS §3. OSE CAD is FreeCAD and CC BY-SA. Should we
   regenerate it from cited numbers, or allow the CC BY-SA files as reference geometry with provenance recorded?
