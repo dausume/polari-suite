@@ -200,3 +200,14 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
   - Checklist:
     - selftests: jig 140/140, manifests 35/36 (baseline);
     - boot on a copy of the live DB: 0 tracebacks, no data table lost rows.
+- 2026-12-11 econ-core: merged `econ/bpc3-clt-20261211` into framework `dev-holiday` as **58753c7a** (`--no-ff`,
+  pushed): plant_composites bpc-3, the CLT laminate estimate (`bpc-layup-clt`).
+  - It adds:
+    - `PlantCompositePly.material_ref`;
+    - core material `birch-yellow` from the Wood Handbook FPL-GTR-282 (public domain);
+    - orthotropic coverage slots that accept the wood L / R keys.
+  - Checklist:
+    - selftests: plant_composites 85/85, plus every material and material-process selftest;
+    - manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 tracebacks, the new column reached the old table, no data table lost rows.
+  - **For anyone touching materials:** `mech.custom.material_core` now also calls `material_woods.wood_new_materials()`.
