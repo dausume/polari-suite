@@ -240,3 +240,21 @@ Not fetched, and why: Recyclebot-v5 (an outside lab's project, licence not check
 **Wiki-hosted CAD is NOT fetched yet.** Examples: InductionFurnaceCore.fcstd, the D3D circuit mill assembly, and the
 D3D part library. The wiki's MediaWiki API answered HTTP 403 to an automated listing request, so nothing was retried
 around it. That needs Dustin: ask OSE for a bulk export or permission, or fetch the files by hand.
+
+### 7.1 Map and first assessment (2026-12-11)
+
+Details are in the store: `README.md`, `MAP.json` and `FREECAD_ASSESS.json`, beside PROVENANCE.json.
+
+- **1,029 CAD files:** 73 FCStd, 319 SCAD, 579 STL, 52 DXF, 4 SKP. Every FCStd is FreeCAD 0.16–0.18.
+- **All 73 open in FreeCAD 1.1.4** [M].
+  - 34 have objects that fail recompute (old sketches and topological naming).
+  - 10 shapes are invalid.
+  - 8 files have no top-level solid.
+- **No file assigns a material** [M]. Material profiles come from our rows.
+- **Best starting points:**
+  - CEB Press Belize (409 solids with OSE part numbers, for the BOM / assembly profile);
+  - CEB-Press OpenSCAD (parametric);
+  - MicroTrac (28 FCStd);
+  - the vcs-library copies of wiki models (power cube, CEB drawer guide).
+- **Storage:** long-term storage is pol-core's 2 TB asset HDD (Dustin 2026-12-11), handed over once mapping and
+  assessing are finished.
