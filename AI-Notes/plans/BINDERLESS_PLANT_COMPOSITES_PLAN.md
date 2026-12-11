@@ -489,3 +489,83 @@ resistance can be avoided with sol-gel coatings I believe"
       smouldering, i.e. uncontrolled pyrolysis;
     - a **straw / grass setpoint of 200–210 °C**, until trials show chloromethane and charring stay absent at higher
       temperature.
+
+---
+
+## 15. Built: bpc-1 (2026-12-11), module `plant_composites`
+
+Data and read-only checks only; no hardware. Framework `modules/plant_composites/`, selftest 52/52.
+
+**Rows** (treeObject classes, auto-registered):
+- `PlantCompositeFeedstock`: 16 feedstocks, each with its binderless evidence label and setpoint family.
+  - Rice straw and rice husk are `excluded`, with the D-bpc-7 reason.
+  - Switchgrass and the hemp / flax / kenaf bast fibres are named gaps.
+- `PlantCompositeBenchmark`: 15 published results from the research table and the evidence file.
+  - Each carries its conditions, MOR / MOE / IB / TS, source, primary-source year and evidence label.
+  - 0 means "not reported"; nothing is filled in by estimate.
+- `PlantCompositeProcessLimit`: the D-bpc-4 / D-bpc-8 process limits.
+  - Temperatures: 220 °C setpoint, 235 °C abort, 250 °C review exception, straw / grass 200–210 °C.
+  - Flags: no hot stacking, fume chain required.
+  - Citric-acid glue: ≤ 200 °C, ≤ 10 min.
+  - The **time-at-temperature cap is `open`** (value not set). Until a recipe sets it, no press run can qualify:
+    the check says `unknown`, never `passes`.
+- `PlantCompositeByproduct`: the D-bpc-8 closure table, each row naming the limits that prevent it.
+- `PlantCompositeLevel`: L0–L6 with the research verdict and the gate for each. Only L0 is validated.
+- `PlantCompositeLayup` / `PlantCompositePly` / `PlantCompositePressRun`: the formulation (plan §9), its plies and
+  logged press cycles. Qualification is derived, never stored.
+- Test methods are rows of material_standards (`MaterialUseStandard` + `MaterialUseStandardEdition`):
+  - EN 310:1993, EN 319:1993, EN 317:1993, EN 312:2010, EN 314-2:1993, ISO 16985:2003, ASTM D1037-12 (2020);
+  - all `summary-only`;
+  - no EN 312 requirement rows, because the P-type thresholds are unread.
+
+**Read-only analyses and solutions** (`bpc-run-*`):
+- `bpc-press-force`: reproduces the §6.4 table and the plw sheet forces.
+- `bpc-press-run-check`
+- `bpc-layup-check`: excluded / gap feedstocks, mid-plane symmetry, ply thickness sum, temperature vs the family
+  limit, density without steam, degassing at high density, citric-acid limits, coated system (D-bpc-2), areal mass,
+  press force.
+- `bpc-feedstock-rank`
+- `bpc-benchmark-limits`: which published results are usable positive controls under our limits.
+  - Coconut husk at 180 °C qualifies.
+  - Bagasse at 260 °C and the rice results are reference only.
+  - The steam-exploded hemp at 220 °C exceeds the straw / grass setpoint.
+- `bpc-coupon-plan`: EN 310 strip 20t + 50 mm, 50 mm squares. Specimen counts (EN 326-1) are unread, so it reports
+  only what fits.
+- `bpc-factorial`: two-level full factorial; the default is the research 2³.
+
+**bpc-2, first part (2026-12-11, uncommitted): the press and the pretreatment as refinement rows**
+- Built on mfr-4's core classes, seeded by plant_composites. Two physics rows: `self-bonding-hot-pressing` and
+  `steam-explosion` (with the severity formula log R0).
+- **Three processes, all `lab`** (published boards exist; none have been made here):
+  - **wood-like mat press at 220 °C:** the `platen_setpoint_max_C` limit row. Press VOCs are captured and break down,
+    so closure is closed;
+  - **straw / grass press at 200 °C:** the family limit row. Chloromethane stays undeclared until straw trials
+    measure it;
+  - **steam explosion at 220 °C, 2 min, log R0 3.83:** the Tupciauskas 2022 condition. Pressure is not entered;
+    condensate closure is undeclared.
+- No energy, pressure or time figure is entered without a source.
+- PAH / tar is not an output: the limit rows prevent it (D-bpc-8), so it is never accepted with a warning.
+- **Implementations:** the L1 coupon press, the L3 multi-opening press, and a pressure-cooker class steam vessel
+  (no open design yet).
+- `plant_composites_selftest` 62/62 (10 new checks).
+
+**bpc-2, second part (2026-12-11, uncommitted): test results feed back to the formulation**
+- **New row `PlantCompositeTestResult`:** press run, layup, method edition, property, mean, unit, specimen count,
+  standard deviation, conditioning. A standard deviation of 0 means "not stated", never zero spread.
+- **Read-only analysis `bpc-layup-results`** (solution `bpc-run-layup-results`):
+  - **Per result:** it counts only when the method edition exists and measures that property (EN 310 → MOR / MOE,
+    EN 319 → IB, EN 317 → TS, ASTM D1037 → all) and the specimen count is stated.
+  - **Notes on a result:** a result from an unqualified press run still counts as a measurement, but is marked "not
+    a qualified product". A summary-only method edition is noted, because its specimen rules are not checked.
+  - **Per property:** results are pooled by specimen count, with units converted (N/mm² = MPa, GPa → MPa).
+  - **Coverage:** the L1 test set still unmeasured (density, MC, MOR, MOE, IB, TS / WA 24 h).
+  - **Reference:** the same feedstock's published benchmarks, as a ratio (ours / published). This is a reference,
+    never a pass mark.
+- **No grade is judged:** the EN 312 thresholds are unread.
+- `plant_composites_selftest` 74/74.
+
+**Next (bpc-2 onward, not started):**
+- test-result rows feeding properties back to formulations;
+- CLT laminate estimates, cross-checked against composipy / saullocastro composites;
+- the wood moisture model and the cohesive-zone interface;
+- a BayBE campaign.

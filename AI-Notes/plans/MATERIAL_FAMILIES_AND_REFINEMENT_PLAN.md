@@ -173,6 +173,123 @@ A **route** stays an ordered chain of `RefinementProcess` rows from a source to 
 - **Selftest** `materialsScience.selftest_material_families`: 20/20.
 - **Known alias overlap:** `aluminium-6061-t6` carries the aliases `aluminum-6061` / `al_6061`, which name the untempered alloy. Left as is; the aliases may be worth moving to `aluminium-6061` (D-mfr-9, open).
 
+## 3b. Built: mfr-2, mfr-3, mfr-4 (2026-12-11, uncommitted)
+
+- **mfr-2 `MaterialRelation`** (`materialsScience/material_relations.py`): kinds refines-to, recycles-to,
+  substitutes-for, by-product-of, downgrades-to; `constituent-of` is refused with a pointer to MaterialConstituent.
+  - Endpoints are typed material / feedstock / source. A source (ore body) has no table yet, so it reads `unchecked`.
+    Molybdenite stays a source (D-orl-31).
+  - Process kinds must name their process. Substitutions need a role, by-products the main products.
+  - A temper's refines-to must name the same process as its lineage row (D-mfr-3).
+  - Rows may carry a `warning`, which every check shows.
+  - 10 seeded relations, including: 316L → 316 downgrade; 304 for 316 (D-orl-30); molybdenite by-product of copper
+    porphyry; the two tempers; alumina → aluminium and silica → silicon; three scrap streams.
+  - Analyses `material-relations`, `material-relation-check`. Selftest `selftest_material_relations` 27/27.
+- **mfr-3 standard-meeting children** (lineage rule `{"meets": [requirement names]}`):
+  - `material-family-check` judges each requirement through material_standards. It uses the child's own value, else
+    the parent's, marked `via_parent` (sound because the child's windows lie inside the parent's).
+  - Status is `valid` only when every requirement gives meets; otherwise `fails` or `not-yet-shown`.
+  - Rows: `stainless-304-nsf51` (valid: Cr 18–20 % from 304) and `pom-food-contact-177.2470` (needs-evidence until a
+    supplier declaration is held). New family `acetal-family` with `pom` under it.
+  - The bought rod / pellet stay feedstock specs (D-mfr-5). Selftest `selftest_material_families` 24/24.
+- **mfr-4 `RefinementPhysics` / `RefinementProcess` / `RefinementImplementation`**
+  (`materialsScience/refinement_processes.py`):
+  - **14 physics rows**, biomining abstract (D-mfr-8).
+  - **Silicon port:** all 11 sifet steps, built from sifet's own seed list. Parity: identical numbers, models and
+    citations, and sifet's `apply_step` gives the same impurity output. The sifet rows stay.
+  - **Byproduct closure (D-mfr-9)** per output: treatment + fate gives closed / undeclared / fails /
+    fails-accepted-with-warning. The ported silicon steps read `undeclared`; sifet never held closure, and none is
+    invented.
+  - **Aluminium and CNT processes:**
+    - carbothermic alumina (concept; CO closed by feeding CNT growth);
+    - Hall–Héroult: commercial-only, fails closure, kept with the D-ose-3 warning;
+    - scrap remelt (dross undeclared);
+    - CO → CNT.
+  - **Implementations:** sifet equipment classes; "buy primary aluminium"; isle's OSE rows by name
+    (`ose-aluminum-extractor` with the warning, `ose-induction-furnace` → remelt, `ose-welder-arc-furnace` →
+    carbothermic as a research link).
+  - Analyses `refinement-family`, `refinement-check`. Selftest `selftest_refinement_processes` 26/26.
+- **Next:** mfr-5 (MaterialRoute.steps_json → process chains) and mfr-6 (scorecard reads routes).
+
+## 3c. Built: mfr-5 (2026-12-11, uncommitted)
+
+- **All 24 catalogue routes are step chains** (`MaterialRoute.steps_json`, `materialsScience/route_chains_seed.py`).
+  A step is `{stage, text, process?, alternatives?, optional?, feedstock?}`:
+  - `stage` is one of sort / reuse / refine / buy / fabricate / qualify;
+  - only refine steps name a `RefinementProcess`. Shaping and testing (rolling, drawing, machining, coupons) stay
+    text: they belong to the part, not to refinement;
+  - Codex's outline text is unchanged; the steps are added structure.
+  - Instances seeded before mfr-5 hold `'[]'`; the route rows converge `steps_json` (`_converge`).
+- **10 new generic physics rows:**
+  - oxidative-refining, melt-alloying;
+  - beneficiation;
+  - solid-state-reaction, sintering, calcination;
+  - alkali-activation, alkaline-digestion;
+  - metal-leaching, aqueous-electrolysis.
+- **17 new process rows** for iron, electrical steel, the magnetite concentrate, MnZn / NiZn ferrite, fired ceramic,
+  metakaolin and geopolymer, Bayer alumina, and the copper oxide-ore and scrap chains.
+  - All are `concept`, source "to cite" (§2.1), even where the technique is an old industrial one.
+  - No temperature or energy figure is entered, so 0 = unknown.
+  - By-products are listed with no fate (red mud, slag, tailings, anode slimes), so closure reads `undeclared`. The
+    one exception is dehydroxylation water (breaks down).
+- **Chain check** (`materialsScience/route_chains.py`, analysis `material-route-chain`, solution
+  `material-route-run-chain`, read-only):
+  - **Links:** each refine step must take an earlier product or bought feedstock, or feed a later step; otherwise it
+    is a chain break. A feedstock counts as its core material. A link that rests only on equal free text is listed
+    unchecked.
+  - **Final product:** the last non-optional refine step's product must sit under the candidate's `family_ref`. Not
+    yet placed in the tree, or a candidate with no family → unchecked.
+  - **Roll-up for mfr-6:**
+    - weakest maturity;
+    - known maximum temperature, with the steps where it is unknown;
+    - energy summed only when every step is cited, else "unknown (uncited: …)";
+    - worst closure;
+    - every by-product with its verdict;
+    - implementations and licences per process;
+    - warnings, including those of alternatives (Hall–Héroult → D-ose-3).
+- **Results:** 24 routes, 0 findings.
+  - 7 routes have no refine step: they only buy or reuse.
+  - Aluminium raw: Bayer → carbothermic, with Hall–Héroult as an alternative carrying the D-ose-3 warning. Energy is
+    unknown, and closure is undeclared because of red mud.
+  - Electrical steel raw: the mfr-4 quartz → MG-Si step feeds the alloy step.
+- **Gaps left open, named in the rows:**
+  - sulfide copper (smelting chain);
+  - MnZn / NiZn oxide purification;
+  - a local alkali-activator route;
+  - the families of fired ceramic and geopolymer.
+- **Selftests:**
+  - `selftest_route_chains` 40/40.
+  - Shared world `selftest_world` (the boot's seed lists). `selftest_refinement_processes` now uses it (26/26).
+  - `selftest_material_routes` 11/11 and `selftest_localizable_routes` OK.
+
+## 3d. Built: mfr-6 (2026-12-11, uncommitted)
+
+- **The scorecard reads the routes** (`materialsScience/scorecard_route_terms.py`, called from
+  `material_scorecard`). `route-origins` and `tool-openness` leave `PENDING_TERMS`; `local-makeability` and
+  `end-of-life` stay pending.
+- **What counts as a route:**
+  - **Direct:** the route's last refine step, or one of its alternatives, makes the material. Intermediates do not
+    count, so carbon steel on the way to electrical steel is not a carbon-steel route.
+  - **Family:** a buy or reuse route with no refine step, whose candidate's family holds the material. Kept apart and
+    never counted as direct.
+- **The three terms:**
+  - **`route-origins`:** direct and family origins per raw / recycled / commercial-feedstock. Status is held,
+    family-only or missing.
+  - **`tool-openness`:** each process's implementations (machine kind, licence, warning), plus the processes with
+    none. Listed, not scored: the orl-5 openness score is not ruled.
+  - **`process-conditions`:** the proposed terms. Per direct route: maturity, known temperature, energy, reagents,
+    closure and warnings. Shown, not scored: no temperature tier or energy band is ruled.
+- **The score is unchanged:** element terms still set it, and every card stays provisional. `scorecards` lists the
+  direct origins per material.
+- **Examples:**
+  - Carbon steel: raw and recycled direct; the bought bar at family level only.
+  - Aluminium: raw direct. Tool openness is partial because the Bayer step has no implementation. Energy unknown;
+    the Hall–Héroult warning is carried.
+  - Stainless steel: family-only.
+- **Selftest:** `selftest_localizability_scorecard` 26/26 (9 new checks).
+- **To rule next:** temperature-tier and energy bands, and the orl-5 openness score, before the route terms can carry
+  a score.
+
 ## 4. Decisions to rule (proposed)
 
 - **D-mfr-1 (2026-12-10, RULED yes) Tree shape:** one parent per material (a tree) plus `MaterialRelation` rows for everything else. Recommended: yes. Multi-parent families get confusing (a 6061 is both "wrought" and "Mg-Si"); the second axis becomes a tag or a relation.

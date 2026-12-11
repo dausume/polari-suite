@@ -604,7 +604,7 @@ Each part builds as one valid FreeCAD solid, and the volumes match the hand calc
 **Migration step 2.** mech's `assembly_jigs.use_rows` reads the live jig rows, falling back to the code values.
 `build_geometry` calls it. The proof-session cache key now includes the jig settings in effect.
 
-**Migration step 3, proven on the small shelf** (`jig_generation_migration_proof`, 12/12). Code and rows give
+**Migration step 3, proven on the small shelf** (`jig_generation_migration_selftest`, 12/12). Code and rows give
 identical jigs, pins, saddle candidates and saddle choices, and an identical 174-step session. The full r13 shelf has
 not been rerun. Step 4 (moving the code) is not started.
 
@@ -631,3 +631,39 @@ plywood's shear modulus is not held.
 - The design hash is unchanged.
 
 Selftest 75/75.
+
+### jgn-4 (2026-12-11, uncommitted): merge-compression caul press
+
+Strategy `jig:merge-compression` now has a generator, `jig_generation.custom.merge_press:merge_press`, and its status
+is designed. Knob set `knobs:MERGE-PRESS@jgn-merge-1` (stated, not sourced).
+
+**What it builds.** It presses a self-registered stack while it bonds; the sheets' own tabs locate the stack
+(D-plw-14). Parts: n steel caul pairs across the stack (n = ⌈X / 150 mm⌉, at least 2), a plywood platen above and
+below, and bought threaded rods with a nut and washer at each end. Every part is one valid FreeCAD solid.
+
+**Pressure.** The bond recipe gives the pressure as an input, with no default. Without it, the geometry is still made
+and every load check reads `unknown`.
+
+**Checks:**
+- force F = p·X·Y, split per caul pair and per rod;
+- rod: ISO 898-1 stress area against the property-class limit, the VDI 2230 R8 check while tightening, and the
+  ISO 16047 torque (from ISO 4032 / ISO 7089 rows and the friction rows);
+- caul: Roark simply supported beam with a centred partial UDL, giving stress against yield and deflection against
+  the stated limit; the needed depth is reported;
+- platen: a unit strip sagging between cauls.
+
+**Routes:**
+- hand (rods): torque stated; capability not held, so `unknown`;
+- dead weights: mass = F/g against a stated limit;
+- screw press: force stated; frame not designed.
+
+**Example:** 600 × 400 mm at 0.8 MPa needs 192 kN (19.6 tf).
+- 40 × 40 S235 cauls fail: 270 MPa and 1.29 mm sag; they would need about 75 mm depth.
+- M8 8.8 rods fail at 24 kN each.
+- Weights would need 19.6 t.
+- Read: at plywood-like pressures a hand caul press needs deep cauls and more, larger rods than the catalogue's M8.
+
+**Not covered:** pressure loss during the bond (rod creep, nut relaxation), stack compliance, heated bonds, caul
+lateral-torsional buckling.
+
+Selftest 99/99; migration selftest 12/12.
