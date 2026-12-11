@@ -652,3 +652,33 @@ Dustin then added hemp + flax, cork oak, coconut coir, kenaf + sugarcane bagasse
   structural values; transverse fibre moduli.
 
 plant_composites selftest: 98/98.
+
+## 17. Built: bpc-4 (2026-12-11), layup moisture movement (branch econ/bpc-moisture-20261211)
+
+- **Read-only `bpc-layup-moisture`** (solution `bpc-run-layup-moisture`), `clt.layup_moisture`. It computes the free
+  strain and curvature of a layup for a uniform moisture-content change by hygral CLT:
+  - N^H = Σ Q̄ β̄ ΔMC t and M^H = Σ Q̄ β̄ ΔMC (z₁² − z₀²)/2;
+  - [ε; κ] = ABD⁻¹ [N^H; M^H].
+- **Coefficients:** `moistureExpansion` at condition `moisture-6-14`.
+  - Wood Handbook ch. 13 Table 13-5, per 1 % MC between 6 and 14 % MC: R and T for birch-yellow, maple-sugar and
+    pine-loblolly.
+  - L comes from the ch. 4 shrinkage range, and both of its bounds are run.
+  - A rotary veneer lies in the L-T plane.
+- **Output:** movement and cup sagitta (κ S²/8) over an optional span. The verdict is unknown unless a limit is given.
+  A ΔMC above 8 % warns that it leaves the 6–14 % MC range of the table.
+- **Example:** birch [0/90/0] at 4 % MC gives ε 0.083 % / 0.171 %, which is 1.6 mm over 950 mm. An unsymmetric
+  [0/90] cups.
+- **Not covered:** moisture gradients through the thickness, the bond line, mechano-sorptive creep, and restraint.
+- **Selftest:** 104/104. A single ply equals β ΔMC exactly, and [0/90/0] equals a hand 2×2 solve.
+
+**BayBE: blocked on a deployment decision (2026-12-11).**
+- BayBE 0.15.2 is Apache-2.0, but it requires torch, botorch and gpytorch.
+- torch publishes no musllinux wheels, and the framework image is Alpine, so it cannot be installed there without
+  building torch or changing the base image.
+- Options for Dustin:
+  - (a) an optional local engine that reports "engine not available" in the image, like composipy's cross-check;
+  - (b) change the image base to a glibc one;
+  - (c) another, lighter Bayesian-optimisation library.
+- Not built until that is ruled.
+
+**Still next:** the cohesive-zone bond-line interface.

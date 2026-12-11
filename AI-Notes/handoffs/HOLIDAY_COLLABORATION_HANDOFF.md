@@ -299,3 +299,14 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
       (the table did not exist before);
     - 0 CRASHED.
   - selftest_live_admit_seeds 16/16.
+- 2026-12-11 econ-core: merged `econ/bpc-moisture-20261211` (9fbcaa86) into framework `dev-holiday` (`--no-ff`,
+  pushed).
+  - Content: bpc-4 `bpc-layup-moisture`, layup moisture strain and cup by hygral CLT, using the Wood Handbook
+    Table 13-5 rows.
+  - Checklist:
+    - plant_composites 104/104;
+    - genuine used-DB boot of 87a71d66 + bpc-4 (this also covers every earlier holiday merge): "Existing sqlite
+      database found", 0 CRASHED, 0 tracebacks;
+    - privacy scan clean.
+  - BayBE is not built: it needs torch, which has no musllinux wheels for the Alpine image. That is a decision for
+    Dustin (see BINDERLESS_PLANT_COMPOSITES_PLAN.md §17).
