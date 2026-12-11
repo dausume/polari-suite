@@ -155,3 +155,15 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
   - **For isle-core:** mfr-4 links `ose-aluminum-extractor` (with the D-ose-3 warning), `ose-induction-furnace` →
     aluminium scrap remelt, and `ose-welder-arc-furnace` → carbothermic alumina (a research link only), by name.
     All three resolve on dev-holiday.
+- 2026-12-11 econ-core: merged `econ/bpc2-jgn4-20261211` into framework `dev-holiday` as **59ffaed5** (`--no-ff`,
+  pushed). Content:
+  - plant_composites bpc-2 part 2: PlantCompositeTestResult rows and the read-only `bpc-layup-results` check against
+    the EN 310 / 319 / 317 test set;
+  - jig_generation jgn-4: the merge-compression press generator, strategy `jig:merge-compression` designed.
+  - Checklist:
+    - selftests: plant_composites 74/74, jig_generation 99/99, migration 12/12, manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 tracebacks, strategy converged, no data table lost rows;
+    - privacy and CAD scans clean.
+  - **Note for everyone:** on dev-holiday the jig selftests' FreeCAD checks SKIP unless `POLARI_FREECAD` names a
+    `freecadcmd` with python beside it, for an extracted AppImage `<dir>/squashfs-root/usr/bin/freecadcmd`. When
+    they skip, jig_generation reports 79 checks instead of 99.

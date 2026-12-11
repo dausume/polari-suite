@@ -667,3 +667,28 @@ and every load check reads `unknown`.
 lateral-torsional buckling.
 
 Selftest 99/99; migration selftest 12/12.
+
+### jgn-tab-1: tab locator (built 2026-12-11)
+
+`jig_generation.custom.tab_locator:tab_locator`. Strategy `jig:tab-locator` is now designed, with knob set
+`knobs:TAB-LOCATOR@jgn-tab-1` and analysis `jgn-tab-locator`. Scope: one 90-degree joint-tab-slot corner.
+- **Parts:** a base with a relief window under each slot, carried on two risers so a tool reaches the tab ends, and a
+  fence that is the squareness datum. All parts are MathShape boxes, named by hash.
+- **Tab rules** (from the joint-tab-slot row):
+  - tab width ≥ max(2t, 3.2 mm), reading "2t or 3.2 mm" conservatively;
+  - tab length ≤ 5 × width;
+  - slot = tab + 2 × 0.13 mm start clearance. The row's "thickness tolerance" is not held, so the start clearance
+    stands in for it.
+- **Bend:** each tab is a fold of width equal to the tab width, run through material_origami `fold_check`:
+  - plastic hinge M = 1.5 σ_f t²/4 · b;
+  - hand force at the tool lever ≤ 200 N;
+  - minimum inside radius from the capability rows;
+  - no radius given → needs-check.
+- **Hold:** the clamp at fence height h must hold F = M / h. The clamp's rating is not held; the force is stated.
+- **Access:** riser height ≥ bent-over tab length + tool clearance (a knob).
+- **Example:** 5052-H32, 1.5 mm, 300 mm joint gives 3 tabs of 10 mm, slots 10.26 × 1.76 mm, 1.90 N·m per tab,
+  12.7 N at a 0.15 m lever, and a 23.8 N clamp at 80 mm.
+- **Not covered:** springback (lock tightness), twist tabs (slot geometry is set by test), non-90-degree corners, fence
+  deflection.
+- **Selftest:** jig_generation 116/116 with FreeCAD (`POLARI_FREECAD` pointing at the extracted AppImage's
+  `usr/bin/freecadcmd`).
