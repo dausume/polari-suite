@@ -91,7 +91,7 @@ Before that merge, run its test set on the merged tree:
 | Configured pages (DisplayDefinition, never hand-built Angular) for jig_generation, mech_screw, material_origami, plant_composites | pol-core | their bpc-run-* / jgn-run-* / msr-* / mor-* solutions; isle-core has the Assembly/Mechanical Bench pages (msc-8/9) |
 | Image builds from the isle's own mirrors (apt.isle, an npm and a pip cache) | pol-core | both Dockerfiles take a mirror argument; nothing feeds it; the PrusaSlicer recipe takes none |
 | Topology: `isle features without a fresh report` (3 on the page) | pol-core | |
-| Schematics (mech/assembly msc, electrical kxc); the Open Source Ecology machines and designs survey | isle-core | |
+| Schematics (mech/assembly msc, electrical kxc); the Open Source Ecology machines and designs survey | isle-core | OSE first (Dustin 2026-12-11). Survey: `AI-Notes/plans/OSE_MACHINES_SURVEY.md` (arc ose); next ose-1 rows. Ruled: msc-7 duty cycles come from motion cases |
 | Engine binding, isle side (iwd-7d): the host worker as a store app that writes `EngineProviderBinding` rows | unclaimed | plan §9; the host worker is in polari-rf-node `host-worker/`; not in the relayed split |
 | econ's finished work onto dev-holiday (plant_composites bpc-1, seed-convergence fix, jig cleanups); material families mfr-2..6; binderless bpc-2; remaining jig generators | econ-core | pol-core runs the 35-module boot of each backend merge on request |
 | Auto-registration: its rigorous test set, then the merge into dev-holiday (with or before the modules that need it) | econ-core | ruled 2026-12-11 |
@@ -106,3 +106,4 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
 - 2026-12-11 pol-core: removed the per-area ownership rule (Dustin: no one claims sole access to frontend or backend).
 - 2026-12-11 pol-core: task list set from Dustin's split as relayed by econ-core (pol-core: canvas, seed isolation, hardware map, orm, configured pages for the four new modules, mirror builds, topology features).
 - 2026-12-11 pol-core: Dustin ruled auto-registration goes into dev-holiday (104 was the release without it).
+- 2026-12-11 isle-core: OSE_MACHINES_SURVEY.md (arc ose, survey only); Dustin ruled msc-7 duty cycles come from motion cases.

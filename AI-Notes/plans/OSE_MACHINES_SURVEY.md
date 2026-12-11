@@ -1,0 +1,166 @@
+# Open Source Ecology machines and related open designs: licence and capability survey (arc ose)
+
+Date: 2026-12-11. Author: isle-core. Status: survey only. Nothing here is ruled, and nothing was downloaded.
+Serves: Dustin's split of 2026-12-11, task B. Bring in OSE machines and designs as rows. Refinement routes
+(`MATERIAL_FAMILIES_AND_REFINEMENT_PLAN.md`, mfr-4) and the binderless hot press
+(`BINDERLESS_PLANT_COMPOSITES_PLAN.md` §6.4, plant_composites) come first.
+Pattern: `CNC_REFERENCE_BUILDS.md` (pointer list plus licence) and the `shopprofiles` seed (ManufacturingCapability +
+ManufacturingLimit, each limit cited with the URL and the date read, or uncited as `knob`).
+
+**Licence rule.** The design must allow commercial use AND derivatives (GPL, CC BY, CC BY-SA, CERN-OHL, MIT), or be
+covered by an expired patent cited past its full term, or be cited public domain. NC or ND licences are excluded.
+
+**Labels.**
+- **[M] measured:** a test result the source reports as measured.
+- **[V] vendor:** a project's own claim, from its wiki, product page or talk page. Almost everything here is [V].
+  Talk-page figures are marked [V-talk]: they are development notes, not specs.
+- **[I] inferred:** our reasoning or arithmetic. Verify before use.
+
+**Retrieval limits.** Pages were read on 2026-12-11 through a fetcher, as text. Last-edited dates are the wiki's own.
+Most OSE machine pages were last edited between 2017 and 2021, so their status may be stale. Linked subpages (BOMs,
+versioned build pages) were mostly **not** read; each table says which.
+
+---
+
+## 0. Summary
+
+1. **OSE licensing passes the rule.**
+   - Every page footer reads "Content is available under CreativeCommons by-sa4.0 unless otherwise noted."
+   - The licence page names CC BY-SA 4.0 for wiki content and design files, CERN-OHL-S-2.0 for hardware files, and AGPL for software.
+   - The Copyright page says CC BY-SA 4.0 dual-licensed with GFDL, and GPLv3 for software.
+   - The two pages disagree on details. Every option they name is a copyleft licence that allows commercial use and derivatives.
+   - No NC, ND or all-rights-reserved notice was found. The licence page explicitly rejects CC BY-NC as "not open source". (§1)
+2. **Most GVCS machines are research stage or have little documentation.**
+   - Built repeatedly with numbers on the page: CEB Press (product release), Power Cube, LifeTrac, the D3D printers.
+   - The refinement chain (Induction Furnace → Press Forge, Rod and Wire Mill) is all **research phase**. The page gives no numbers beyond "modular in power units of 5 or 10 kW". (§2)
+3. **Hot press: no open hot press reaches 5 MPa on a panel.**
+   - The Precious Plastic Sheetpress (CC BY-SA 4.0) is the only open heated press found, and it is built for plastic sheet at low pressure.
+   - The nearest open match to the **20–50 t coupon press** is an unheated hydraulic press. Farm Hack's BioBeast briquetter (CC BY 4.0) has a 5 in bore at 3000 psi, which gives ≈ 26.7 tf [I]. That is enough for a ≈ 229 mm square coupon at 5 MPa [I]. (§3)
+   - Our hot press is therefore best built as an OSE-style hydraulic frame: Power Cube plus a CEB-class cylinder, with heated platens taken from the Sheetpress.
+4. **Gaps:**
+   - no open induction furnace design with numbers;
+   - no open steam-explosion rig;
+   - the CINVA-Ram patent status is not found;
+   - 21 of 31 OSE GitHub repos were not read;
+   - the LifeTrac and CEB-Press repos show no licence field. Use the wiki pages (CC BY-SA), not those repo files, until the repo licence is checked. (§5)
+
+---
+
+## 1. Licence findings (read 2026-12-11)
+
+| Source | What it says | URL |
+|---|---|---|
+| OSE License for Distributive Economics (edited 2026-07-08) | "CC-BY-SA-4.0 is what we put all of our content under on the wiki, same for our design files." · "For actual hardware files, we use CERN OHL-S-2.0" · "Software should be AGPL." · "must be OSHWA compliant" · "CC-BY-NC is not open source" | https://wiki.opensourceecology.org/wiki/OSE_License_for_Distributive_Economics |
+| Copyright page (edited 2025-04-15) | "All OSE content is Dual Licensed": CC BY-SA 4.0 and GNU FDL · "Any Software that OSE develops is licensed under the GPL, preferably GPLv3." | https://wiki.opensourceecology.org/wiki/Copyright |
+| Footer, every wiki page | "Content is available under CreativeCommons by-sa4.0 unless otherwise noted." | (all pages read) |
+| CEB Press page | "Open source hardware, controller, and software (CC-BY-SA 4.0, GPLv3)" | https://wiki.opensourceecology.org/wiki/CEB_Press |
+| Universal Rotor page, Talk:Induction_Furnace | "OSHWA and OSI compliant. CC-BY-SA-4.0 International, GPLv3, DIN SPEC 3105." | https://wiki.opensourceecology.org/wiki/Universal_Rotor |
+| GitHub org OpenSourceEcology (10 of 31 repos read, licence label from the org listing) | iconic-cad, iconic-tutor: AGPL-3.0 · circular_knitic(+pick-a-needle): MIT (fork of var-mar) · ansible: GPL-3.0 · **LifeTrac, CEB-Press, ose-library-workbench, ose-library-site, vcs-library: no licence label shown** | https://github.com/OpenSourceEcology |
+| Precious Plastic | "Creative Commons Attribution-Sharealike 4.0". The footer says only "Creative Commons Attribution"; the SA wording is taken as controlling | https://preciousplastic.com/about/open-source |
+| Farm Hack | Licence set per tool. The tools read are CC BY 4.0 | https://www.farmhack.org/tool-licenses/creative-commons-attribution-40-international-license |
+| Appropedia | Licensing page: content defaults to CC BY-SA 4.0, hardware to CERN-OHL-S. The page-data table says CC BY-SA 3.0 (conflict) | https://www.appropedia.org/Appropedia:Licensing |
+
+**Verdicts.**
+- OSE wiki content and design files: **pass**. Record CC BY-SA 4.0 and keep attribution plus share-alike on anything derived.
+- OSE repo files with no licence label: **unclear**. Use the wiki page, not the repo files, until the repo is checked.
+- Precious Plastic: **pass** (CC BY-SA 4.0).
+- Farm Hack tools read: **pass** (CC BY 4.0).
+- Excluded or unclear:
+  - the OSE Steam Engine's "Mounster" design (the page says its IP is "unclear");
+  - the external 3D-printed CNC knee mill linked from the OSE CNC Machine page ("unclear on liscencing");
+  - the Lasersaur laser cutter (licence not checked).
+
+## 2. OSE machines by priority
+
+Status as stated on each page [V]. "No numbers" means the page gives none.
+
+### 2.1 Refinement routes (link to mfr-4 RefinementImplementation when it lands)
+
+| Machine | Page (last edited) | Status | Stated figures | Docs | Row plan |
+|---|---|---|---|---|---|
+| Induction Furnace | wiki/Induction_Furnace (2025-11-12) | "currently in the research phase" | "Modular in power units of 5 or 10 kW" [V]. [V-talk]: crucible 300 mm Ø × 400 mm, coil radius 170 mm from 16 mm tube, 20 × 100 mm Cu bus bars, part-price estimates; development template 0 % on all 22 items | FreeCAD `InductionFurnaceCore.fcstd` linked from the talk page (not fetched). BOM subpage not read. Build and user manuals are redlinks. Untested Arduino controller sketch | Capability `ose-induction-furnace` (process `induction-melt`, operation `condition-change`), is_prior. Limit: power module 5 / 10 kW cited. Implementation of steel@scrap → steel@ingot when mfr-4 lands (OPEN_ROUTES_LOCALIZABILITY_PLAN) |
+| Open Source Electric Arc Furnace | wiki/Open_Source_Electric_Arc_Furnace (2020-04-08) | none stated. "As of 2020 this page is mainly on small welder run style devices" | No numbers. A welder, a carbon rod and 1–2 firebricks [V] | BOM and design sections empty | Capability `ose-welder-arc-furnace`, research, no limits (a named gap) |
+| Aluminum Extractor | wiki/Aluminum_Extractor (2021-03-06) | none stated | Aluminium from clay in a closed **hydrofluoric acid** loop; runs only on grid surplus (starts at 50.5 / 60.5 Hz, full power at 51.0 / 61 Hz) [V] | No CAD or BOM | **Hold.** HF must pass byproduct closure (D-mfr-9) before any process row. Record as a research pointer only |
+| Metal Casting | wiki/Metal_Casting (2011-01-23) | stub | two external links | none | Pointer only |
+| Press Forge | wiki/Press_Forge (2017-03-09) | "Research Phase"; waits on the Induction Furnace | No numbers. Press, die, feeder, roller and control box; uses a hydraulic motor and the Power Cube | BOM and manuals are redlinks | Capability, research, no limits |
+| Rod and Wire Mill | wiki/Rod_and_Wire_Mill (2017-03-09) | "research phases"; waits on the Induction Furnace | No numbers | redlinks | Capability, research, no limits |
+
+### 2.2 Presses and hydraulics (hot press, CEB)
+
+| Machine | Page (last edited) | Status | Stated figures | Docs | Row plan |
+|---|---|---|---|---|---|
+| CEB Press "Liberator" v17.08 | wiki/CEB_Press (2021-04-30; "Last updated Jan 2018") | "at product release status and is being actively manufactured" | 6 bricks/min at 12.5 gpm; 6–10/min by power unit. Brick 4 × 6 × 12 in, height 2–4 in ±1/16 in. **2400 psi** (16.5 MPa) system; valve 10 gpm at 3000 psi. Machine 1700 lb; block about 25 lb. BOM about $5000; sale $10k FOB without power unit (2021). **Cylinder bore and press force not stated** | Taught in FreeCAD. BOM on CEB_Press_v17.08 (not read). GitHub CEB-Press (OpenSCAD, no licence label) | Capability `ose-ceb-press` (process `compress-earth-block`, `shape`). Limits: rate, block size, system pressure, all cited. Force is a named gap until the bore is read from v17.08 |
+| Power Cube | wiki/Power_Cube (2021-02-06) | "in development to product release" after many prototypes | No kW, psi or gpm on the main page. Uses an off-the-shelf gasoline engine. 12.5 gpm comes from the CEB page | v15.6 subpage not read | Capability `ose-power-cube` (`procure`-like power source). Flow limit cited from CEB Press. Read v15.6 next |
+| Ironworker | wiki/Ironworker (2021-07-08) | built at OSE in 2010 | Shears, punches and notches plate. **Force conflict:** "150 ton" in a blog link and "120 Ton Hole Puncher" in See Also | none on the page | Capability with no force limit until the 120-ton page is read |
+| Universal Rotor | wiki/Universal_Rotor (2021-04-05) | "prototyping phase" | 32 and 6 cu in hydraulic motors; "15,000 Inch Pound" wheel motors; radial load "up to 11,000" (unit not stated) | CAD on openpario (external) | Engineered item (component) for the gantry drivetrain proof (arc mgt), not a capability |
+
+### 2.3 CNC and fabrication
+
+| Machine | Page (last edited) | Status | Stated figures | Docs | Row plan |
+|---|---|---|---|---|---|
+| D3D CNC Circuit Mill | wiki/D3D_CNC_Circuit_Mill (2021-02-09) | built 2018 on the Universal Axis. Published in Inventions (MDPI) | "works to 0.5 mm traces". Design notes: frame 13 in, X 11 in, Y 13 in, Z 8 in | FreeCAD `.fcstd` (assembly, axes, spindle mount), STL, BOM in Google Sheets, `.odg` wiring diagram | Capability `ose-d3d-circuit-mill` (process `pcb-isolation-mill`). Limits: min trace 0.5 mm, travel X/Y/Z cited as design notes |
+| D3D 3D printers | wiki/3D_Printer_Genealogy (2023-12-17) | the D3D family is a "low-volume commercial product release" (GVCS_State_of_Completion, 2026) | v20.04 Pro 2: 12 in bed, 1200 W heater · Pro 3: 18 in bed, 1800 W · Mega v23.05: 2 × 2 ft bed · v19.04 eco: 500 W bed. 358-page build guide (v18.10) | FreeCAD part library | Capabilities per version (fdm-print). Bed X/Y cited; Z is a gap |
+| CNC Torch Table | wiki/CNC_Torch_Table (2025-05-11) | development "is rebooting" | 2014 goal, not a result: 1 in steel to 1/16 in over 10 in | GitHub OSE/CNC-Torch-Table-OSE (licence not read) | Capability, research. The goal goes in notes, not limits |
+| CNC Machine / Multimachine | wiki/CNC_Machine (2025-01-18) | none stated; points to the circuit mill | no numbers | broken file links | Pointer only |
+| Laser Cutter | wiki/Laser_Cutter (2017-12-17) | "Development phase by Lasersaur" | no numbers | none | Pointer only. Lasersaur licence to check |
+
+### 2.4 Other GVCS (pointer rows only for now)
+
+- **Sawmill** (2025-11-21): a prototype is under construction. GitHub Veradrix90/Dimensional-Sawmill (licence not read).
+- **Bioplastic Extruder** (2017): research. Ram extruder with induction heating; materials "expected" around $5k.
+- **Bakery Oven** (2022): research.
+- **Steam Engine** (2017): on hold, Mounster IP unclear. **Excluded** until resolved.
+- **Remaining GVCS list** (from wiki/Global_Village_Construction_Set, edited 2026-09-04: 51 entries, six groups). Not read individually:
+  - Habitat: Cement Mixer, Bulldozer, Backhoe.
+  - Agriculture: LifeTrac, Seeder, Hay Rake, Well-Drilling Rig, MicroTrac, Soil Pulverizer, Spader, Hay Cutter, Trencher, Dairy Milker, Microcombine, Baler.
+  - Industry: Welder, Plasma Cutter, Metal Roller, 3D Scanner, Industrial Robot, Chipper Hammermill, Drill Press.
+  - Energy: Gasifier Burner, Solar Concentrator, Electric Motor Generator, Hydraulic Motor, Heat Exchanger, Wind Turbine, Pelletizer, Universal Power Supply, Nickel-Iron Battery.
+  - Transport: Car, Truck.
+- **Relevant to plant fibre** and read next:
+  - **Chipper Hammermill** (fibre preparation);
+  - **Pelletizer**;
+  - **Metal Roller** (roller pressing, plan §6.4);
+  - **Gasifier Burner** (process heat).
+
+## 3. Related open designs (not OSE)
+
+| Project | What | Stated figures [V] | Licence (source) | Verdict | Use |
+|---|---|---|---|---|---|
+| Precious Plastic Sheetpress Pro | Heated hydraulic press, 1 × 1 m plastic sheets, about 20 kg each | 15 kW, 400 V / 32 A, 450 kg, 1620 × 1620 × 1780 mm. "Pressure 10kPa" as printed. Platen temperature not stated | CC BY-SA 4.0 (preciousplastic.com/about/open-source; preciousplastic.com/machines/pro) | pass | Heated-platen reference for the hot press. At 10 kPa over 1 m² it gives about 1 tf, 500× below the 5 MPa target [I]. If the figure is right, only its heating design carries over |
+| Precious Plastic Extrusion Pro / Basic | Single-screw extruder | Pro: 5 kW, up to 20 kg/h, 110 kg. Basic: 4 kW, 90 kg | CC BY-SA 4.0 | pass | Capability rows (extrude). Relevant to bioplastic |
+| Precious Plastic Injection (Basic) | Hand-lever injection | 800 W, 30 kg. Clamp force not stated | CC BY-SA 4.0 | pass | Capability row |
+| Farm Hack BioBeast briquetter | Hydraulic briquette press for manure or bedding | 8.5 hp engine; 3000 psi; cylinder 5 in bore × 24 in stroke; 90 lb/h dry; briquette 7 × 9 × 9 in; materials $2,103 | CC BY 4.0 (farmhack.org/tools/livestock-manure-fuel-briquetter-biobeast) | pass | **Coupon-press frame reference.** Force π·2.5²·3000 = 58,900 lbf = 262 kN = 26.7 tf [I]; at 5 MPa that presses a 0.052 m² (≈ 229 mm square) coupon [I]. Unheated |
+| Farm Hack modular hop oast / tray drier | PID cabinet drier | 3.5 kW heater; 220 V; 4 × 4 × 8 ft module; 300 lb wet hops from 80 % to 10 % moisture in 8 h | CC BY 4.0 | pass | Fibre-drying step before pressing (plan §7 step 2 moisture) |
+| Farm Hack flax and hemp processing | concept only | none | CC BY 4.0 | pass, no design | Pointer |
+
+Not found in this pass: open induction heaters or furnaces with a licence; open steam-explosion or steam-pretreatment
+rigs; open lab hot presses on GitHub or Hackaday; CINVA-Ram (the guessed Appropedia URLs returned 404, and no patent
+number was found, so expiry is unverified).
+
+## 4. What gets built as rows (first slice, ose-1)
+
+A sample-data module following `shopprofiles`. It owns no classes. It names mech's classes as `pkg.mod:Class` and
+seeds:
+- **ManufacturingCapability** per machine in §2.1–2.3 and the passing rows of §3. Each has `is_prior` True, provenance
+  `ose-1`, and notes giving the licence and the page URL with the date read.
+- **ManufacturingLimit**: only figures stated on a page. Basis `cited`, with the source text "URL (read 2026-12-11):
+  quote". Derived figures (the BioBeast force) get basis `derived`, with the arithmetic in notes. No limit is
+  invented. A machine with no numbers has no limits, so coverage reports it as a gap.
+- Machine **EngineeredItem** rows are deferred to slice ose-2, once the archetype for "machine" is settled with econ.
+- Furnace and refinement links (RefinementImplementation) wait for econ's mfr-4 classes (slice ose-3).
+
+## 5. Next reads (ose-0b)
+
+1. CEB_Press_v17.08 (BOM, cylinder bore → press force); Power_Cube_v15.6 (hp, psi, gpm); the 120 Ton Hole Puncher.
+2. The other 21 OSE GitHub repos (https://github.com/orgs/OpenSourceEcology/repositories?type=all), and the licence
+   files of LifeTrac and CEB-Press.
+3. Chipper Hammermill, Metal Roller, Pelletizer, Gasifier Burner, Universal Axis.
+4. Electric Arc Furnace vs Induction Furnace (edited 2026-01-06); Automated Arc Furnace.
+5. Open steam-explosion rigs and lab hot presses: a targeted search, and the CINVA-Ram patent number.
+
+## 6. Open questions for Dustin
+
+- **D-ose-1:** OSE repo files with no licence label (LifeTrac, CEB-Press). Should we treat the wiki's CC BY-SA 4.0
+  statement as covering them, or wait for a licence file in the repo? Recommended: wait; use the wiki only.
+- **D-ose-2:** The same pulled-files question as CNC_REFERENCE_BUILDS §3. OSE CAD is FreeCAD and CC BY-SA. Should we
+  regenerate it from cited numbers, or allow the CC BY-SA files as reference geometry with provenance recorded?
