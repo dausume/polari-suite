@@ -18,7 +18,7 @@ Earlier pushes (unchanged): `econ/auto-registration-20261209`, `econ/aquaponics-
   localizable_routes OK, solenoid compare + mount screen OK, material_families 20/20, scorecard 17/17;
   `polariServer` imports.
 - Live: backend66 booted with 0 CRASHED; the three localizable-materials page solutions ran from rows.
-- The live check of the part-requirement rows (backend67) was still booting when this was written.
+- Live: backend67 booted with 0 CRASHED; 6 MechPartRequirement rows; `mech-run-part-requirements` runs, and every requirement is `unknown` (no results seeded yet).
 
 ## Known, not fixed here
 
