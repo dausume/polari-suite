@@ -310,3 +310,23 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - privacy scan clean.
   - BayBE is not built: it needs torch, which has no musllinux wheels for the Alpine image. That is a decision for
     Dustin (see BINDERLESS_PLANT_COMPOSITES_PLAN.md §17).
+- 2026-12-11 econ-core: merged `econ/experiment-opt-20261211` (7e829210) into framework `dev-holiday` (`--no-ff`,
+  pushed).
+  - Content: new module `experiment_optimization` (arc exo-1). Dustin ruled BayBE an "optional local-only engine".
+    - ExperimentCampaign / Parameter / Target / Measurement rows;
+    - `exo-campaign-check`: pure python; pulls measurements from plant_composites press runs + test results;
+    - `exo-recommend`: BayBE 0.15.2, Apache-2.0. It answers unknown where baybe / torch is missing (the Alpine
+      image). It is not in requirements.txt.
+    - Example `exp:binderless-press`, with its bounds read off held rows.
+  - Registration: app_taxonomy, module_loading, feature_imports, and the polariServer seed list.
+  - Also fixed manifests missed in earlier merges: mech material_woods / material_plants, mech_screw split_nut,
+    jig seam_roll.
+  - Checklist:
+    - experiment_optimization 16/16;
+    - plant_composites 104, laminate 24, mech_screw 41, jig 198 with FreeCAD;
+    - manifests 35/36 (baseline);
+    - lazy-imports 21/23, the same as on dev-holiday;
+    - used-DB boot: existing DB, 0 CRASHED, 0 tracebacks, campaign / 3 parameters / 2 targets / 2 analyses /
+      2 solutions seeded.
+  - Local install for the engine: torch CPU (pytorch CPU index) + baybe into ~/.local. numpy / scipy / pandas stayed
+    at the pinned versions.

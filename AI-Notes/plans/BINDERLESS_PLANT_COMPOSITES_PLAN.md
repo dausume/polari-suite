@@ -671,14 +671,20 @@ plant_composites selftest: 98/98.
 - **Not covered:** moisture gradients through the thickness, the bond line, mechano-sorptive creep, and restraint.
 - **Selftest:** 104/104. A single ply equals β ΔMC exactly, and [0/90/0] equals a hand 2×2 solve.
 
-**BayBE: blocked on a deployment decision (2026-12-11).**
-- BayBE 0.15.2 is Apache-2.0, but it requires torch, botorch and gpytorch.
-- torch publishes no musllinux wheels, and the framework image is Alpine, so it cannot be installed there without
-  building torch or changing the base image.
-- Options for Dustin:
-  - (a) an optional local engine that reports "engine not available" in the image, like composipy's cross-check;
-  - (b) change the image base to a glibc one;
-  - (c) another, lighter Bayesian-optimisation library.
-- Not built until that is ruled.
+**BayBE: ruled 2026-12-11 (Dustin): "optional local-only engine".** Built as module `experiment_optimization`
+(arc exo-1, branch econ/experiment-opt-20261211):
+- **Rows:** ExperimentCampaign, ExperimentParameter, ExperimentTarget and ExperimentMeasurement, mirroring BayBE's
+  Campaign, parameters, NumericalTarget and measurements.
+- **`exo-campaign-check`:** pure python, runs everywhere. It checks the rows and gathers measurements, including from
+  PlantCompositePressRun + PlantCompositeTestResult through each row's `source_field`.
+- **`exo-recommend`:** BayBE 0.15.2 (Apache-2.0). Where baybe or torch is missing (the Alpine image) it answers
+  available False / unknown. It is not in requirements.txt.
+- **Example `exp:binderless-press`:**
+  - platen 110–210 °C: the lowest benchmark temperature up to the straw-grass limit row;
+  - pressure 14–25.5 MPa: the benchmark span, from two rows;
+  - six feedstocks;
+  - MOR + IB desirability over the benchmark spans.
+  Press time is not a parameter because no row states a range for it.
+- **Selftest:** 16/16.
 
 **Still next:** the cohesive-zone bond-line interface.
