@@ -40,4 +40,4 @@ Earlier pushes (unchanged): `econ/auto-registration-20261209`, `econ/aquaponics-
   `econ/auto-registration-20261209` must merge with or before this branch. Without it, their seed rows are silently
   skipped.
 - New survey `AI-Notes/plans/SCREW_THREADS_AND_SCREW_DRIVES_SURVEY.md` covers threads, lead and ball screws, and
-  thread-making routes. Its rulings D-msc-1..4 ruled that a `mech_screw` module is next.
+  thread-making routes. Its rulings D-msr-1..4 ruled that a `mech_screw` module is next.

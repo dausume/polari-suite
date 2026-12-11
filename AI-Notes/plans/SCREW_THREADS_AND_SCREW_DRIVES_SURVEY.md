@@ -371,16 +371,16 @@ buckling, ISO 3408 or ball-screw L10.
 
 ## R. Rulings (Dustin, 2026-12-10)
 
-- **D-msc-1 Module.** The new module is `mech_screw`. It holds thread forms, screws, nuts, ball nuts and
+- **D-msr-1 Module.** The new module is `mech_screw`. It holds thread forms, screws, nuts, ball nuts and
   screw-drive checks. Fastener thread math stays in mech and is referenced, not moved.
-- **D-msc-2 Rating data.**
+- **D-msr-2 Rating data.**
   - Polymer-nut PV limits and ball-screw C ratings / accuracy enter only as part-scoped [V] rows, taken from that
     exact bought part's datasheet or certificate.
   - With no row, the check gives `unknown`.
   - Our own wear and life tests replace those rows later.
-- **D-msc-3 Trapezoidal relations.** Depth 0.5P and d₂ = d − 0.5P are used as [I], flagged as unverified until an
+- **D-msr-3 Trapezoidal relations.** Depth 0.5P and d₂ = d − 0.5P are used as [I], flagged as unverified until an
   open source confirms them.
-- **D-msc-4 Our own tooling, all four routes:**
+- **D-msr-4 Our own tooling, all four routes:**
   - printed anti-backlash nut, after US 4,131,031;
   - our own ball nut, using the expired insert or tube return paths and bought balls;
   - electronic-leadscrew lathe threading (Clough42 / NanoELS, MIT), with Jones 1914 as the public-domain method
@@ -391,3 +391,32 @@ buckling, ISO 3408 or ball-screw L10.
   - whirl and buckling margin 0.8 of critical, as a KNOB;
   - Jones 1914 only;
   - the USPTO check when a design first relies on a patent.
+
+## S. Build status
+
+### msr-1 built 2026-12-10
+
+- **Location:** framework `modules/mech_screw`. Its README describes the module.
+- **Seed rows:**
+
+  | Rows | Count | What |
+  |---|---|---|
+  | `MechThreadForm` | 5 | Thread forms; the trapezoidal form is flagged unverified |
+  | `MechThreadSize` | 14 | M2–M16 coarse, Tr8x2 / x4 / x8, SFU1610 |
+  | `MechScrewShaft` | 2 | Shafts |
+  | `MechScrewNut` | 5 | LSN8x2, LSN8x8 and SFU1610, plus two own designs not yet generated |
+  | `MechScrewNutMechanism` | 12 | Return, preload and anti-backlash mechanisms; each cites its expired patent, from 1897 on |
+  | `MechScrewEndFixity` | 4 | End fixities |
+  | `eq-screw-*` | 8 | Equation rows |
+
+- **Read-only analyses:**
+  - `msr-axis-check`: whirl, buckling, efficiency and back-drive, nut PV, ball L10, thermal growth;
+  - `msr-thread-geometry`;
+  - `msr-basis-register`.
+- **Selftest:** 31/31. The TR8x8 efficiency is 0.661, the same value mech's drivetrain selftest gives.
+- **Data gaps the checks report as unknown:**
+  - nut engaged turns;
+  - every PV and C rating (D-msr-2);
+  - SFU1610 shaft material and root diameter;
+  - CTE in mech's registry;
+  - the ball-groove profile factors.
