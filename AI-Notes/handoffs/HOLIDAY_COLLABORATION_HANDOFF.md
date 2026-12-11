@@ -110,3 +110,4 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
 - 2026-12-11 isle-core: Dustin ruled (D-ose-3, via econ-core) that the OSE Aluminum Extractor is taken in, flagged "not an ideal solution, carries risks"; it fails byproduct closure (HF/fluoride, inferred PFCs). OSE_MACHINES_SURVEY §2.1a.
 - 2026-12-11 isle-core: framework `openmachines` (ose-1, 19 capabilities / 37 limits, selftest 25/25) merged into dev-holiday 5cecf21f; pointers moved (polari-rf-node, suite).
 - 2026-12-11 isle-core: Dustin ruled D-ose-1: all OSE projects are CC BY-SA (OSE nonprofit mission statement), including repos without a licence file.
+- 2026-12-11 isle-core: Dustin ruled D-ose-2: OSE FreeCAD/CAD files are used directly as reference geometry with the source recorded (goal: simulate every OSE machine, with assembly, material and capability profiles).

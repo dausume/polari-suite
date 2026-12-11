@@ -205,5 +205,10 @@ seeds:
   CC BY-SA 4.0. Dustin: "OSE explicitly states all of it's projects are covered by CC BY SA in their nonprofit mission
   statement". Rows taken from those repos record CC BY-SA 4.0 and cite this ruling.
 - **D-ose-3 (RULED 2026-12-11):** the Aluminum Extractor is taken in with a warning even though it fails byproduct closure (§2.1a).
-- **D-ose-2:** The same pulled-files question as CNC_REFERENCE_BUILDS §3. OSE CAD is FreeCAD and CC BY-SA. Should we
-  regenerate it from cited numbers, or allow the CC BY-SA files as reference geometry with provenance recorded?
+- **D-ose-2 (RULED 2026-12-11):** OSE's FreeCAD and CAD files are used **directly as reference geometry, with the
+  source recorded**. Dustin: "use their freecad and cad files directly as reference geometry with source recorded, we
+  are eventually going to want to directly similate them and create assembly and material and capabiliity profiles
+  for them all". This is an explicit exception to "no pulled design files" for OSE, like the Diffraction Limited
+  exception in CNC_REFERENCE_BUILDS §5. Files are fetched into a local store, outside any repo, with a PROVENANCE.json
+  (repo or URL, commit or wiki revision, licence, date fetched). The end goal: simulate each machine, and build an
+  assembly, material and capability profile for every OSE machine.
