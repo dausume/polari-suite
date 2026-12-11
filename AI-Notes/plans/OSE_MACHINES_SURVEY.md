@@ -258,3 +258,19 @@ Details are in the store: `README.md`, `MAP.json` and `FREECAD_ASSESS.json`, bes
   - the vcs-library copies of wiki models (power cube, CEB drawer guide).
 - **Storage:** long-term storage is pol-core's 2 TB asset HDD (Dustin 2026-12-11), handed over once mapping and
   assessing are finished.
+
+### 7.2 Wiki-hosted CAD (crawled 2026-12-11; supersedes the "not fetched" note in §7)
+
+- **How it was fetched.** The wiki's API refused automation (403), but plain file downloads work. Dustin downloaded
+  one file by phone, and isle-core repeated it with a plain request.
+- **What the crawl fetched:** machine pages and their subpages, 3 s apart, with no API calls. 142 files, 270 MB:
+  84 FCStd, 30 SKP, 13 STL, 7 DXF, 5 .blend, 2 STEP, plus InductionFurnaceCore.fcstd. Each file's page, URL, sha1 and
+  linking pages are in the store's `wiki/PROVENANCE.json`.
+- **FreeCAD 1.1.4** [M]:
+  - All 85 open.
+  - 36 have recompute errors, 3 shapes are invalid, and 13 have no top-level solid.
+  - **InductionFurnaceCore** opens clean: 35 solids, 1110 × 478 × 750 mm, with melt chamber, crucible and pivots,
+    induction coil, and a cooling loop (radiator, fan, tank, pump, hoses). It is the first geometry for the ose-3
+    furnace.
+  - **CEBPress.FCStd** has 532 solids. Also found: the CNC Torch Table v19.10 (44 files), MicroTrac v17.10 (21),
+    LifeTrac 6 modules (17), CNC Circuit Mill (15), Gasifier 3D CAD (4).

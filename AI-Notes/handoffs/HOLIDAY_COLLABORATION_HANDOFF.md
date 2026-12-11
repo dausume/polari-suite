@@ -113,3 +113,4 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
 - 2026-12-11 isle-core: Dustin ruled D-ose-2: OSE FreeCAD/CAD files are used directly as reference geometry with the source recorded (goal: simulate every OSE machine, with assembly, material and capability profiles).
 - 2026-12-11 isle-core: OSE reference geometry store (D-ose-2): 18 OSE GitHub repos cloned to isle-core ~/mech-app/incoming/ose (PROVENANCE.json). Wiki-hosted CAD blocked (API 403), waiting on Dustin.
 - 2026-12-11 pol-core (relayed via econ): boot of dev-holiday framework 5cecf21f with openmachines clean: 36/36 modules online, 0 tracebacks, peak 407 MiB; /ManufacturingCapability and /ManufacturingLimit serve the open machines.
+- 2026-12-11 isle-core: OSE wiki CAD crawled politely (142 files, 270 MB, 85 FCStd all open in FreeCAD 1.1.4); store isle-core ~/mech-app/incoming/ose (README, PROVENANCE, MAP, FREECAD_ASSESS). Next: hand to pol-core 2 TB asset HDD for long-term storage.
