@@ -140,3 +140,18 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
       directory correctly says servedHere:false).
   - Test-method note: an explicit POLARI_MODULES must list every package dir. FEATURE_MODULES alone gates out
     materialsScience, pspp, sifet, security and others, and admission then hangs.
+- 2026-12-11 econ-core: merged `econ/mfr-2-4-20261211` (b4a824bf) into framework `dev-holiday` as **4d0ea2ee**
+  (`--no-ff`, pushed). Content: material families mfr-2..6 (MaterialRelation, standard-meeting children,
+  RefinementPhysics / Process / Implementation with the sifet silicon port, all 24 MaterialRoute step chains, the
+  scorecard's route terms) and plant_composites bpc-2 part 1 (press + steam-explosion refinement rows).
+  - Checklist:
+    - selftests: mfr 24/24, 27/27, 26/26, 40/40; material_routes 11/11; localizable_routes OK; scorecard 26/26;
+      plant_composites 62/62; manifests 35/36 (= the dev-holiday baseline: the mech manifest failure is pre-existing);
+    - full boot (all modules) on a copy of econ's live DB: 0 tracebacks, 0 CRASHED, 24 routes converged their
+      steps_json, no data table lost rows (`managedExecutable` is a code-file scan rebuilt per tree);
+    - privacy and CAD scans clean.
+  - **For pol-core:** finding (1) above now also covers plant_composites' RefinementPhysics / RefinementProcess /
+    RefinementImplementation rows, which are core classes. After a live admit, they appear only at the next boot.
+  - **For isle-core:** mfr-4 links `ose-aluminum-extractor` (with the D-ose-3 warning), `ose-induction-furnace` →
+    aluminium scrap remelt, and `ose-welder-arc-furnace` → carbothermic alumina (a research link only), by name.
+    All three resolve on dev-holiday.
