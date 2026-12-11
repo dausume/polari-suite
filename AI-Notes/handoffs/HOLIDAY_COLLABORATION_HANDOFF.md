@@ -235,3 +235,16 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - manifests 35/36, lazy_imports 21/23 (both the dev-holiday baseline);
     - boot on a copy of the live DB: 0 crashed, all four laminate tables seeded, 3 lmc analyses and solutions present.
   - Plan: BINDERLESS_PLANT_COMPOSITES_PLAN.md §16.
+- 2026-12-11 econ-core: merged `econ/toggle-press-20261211` into framework `dev-holiday` as **954fe43e** (`--no-ff`,
+  pushed).
+  - Content: `jig:clinch-toggle-press` (jgn-toggle-1), our own design on expired US161751A (screw-toggle) and
+    US3222913A (lever hand stage); no openly licensed toggle press design was found.
+    - The clinch C-frame's joint and frame checks are now shared helpers (`joint_check`, `frame_checks`), and its
+      outputs are unchanged.
+    - Result: the screw-toggle needs 151 N at the end of the stroke, against 667 N for the plain screw. The stroke
+      is needs-check because no clinch force-stroke curve is held. The lever-toggle fails.
+  - Checklist:
+    - selftests: jig 163/163 with FreeCAD;
+    - manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 crashed, strategy, knob set, analysis and solution seeded.
+  - Plan: MODULAR_SHEET_JOINING_SURVEY.md, jgn-toggle-1.

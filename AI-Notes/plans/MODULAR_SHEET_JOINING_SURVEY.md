@@ -720,6 +720,37 @@ screw with a swivel tip; the punch and die are bought tooling.
 - **Owed:** an endurance row (enduranceLimitRatio) for the frame steel, from an open source.
 - **Selftest:** jig_generation 128/128 with FreeCAD.
 
+### jgn-toggle-1: clinch toggle press (built 2026-12-11)
+
+Dustin 2026-12-11: "we can try and find an open source toggle press design", then "go ahead and do so".
+- **Search result:** no openly licensed toggle press design was found. Only commercial presses turned up, plus
+  toggle clamps with no licence shown and a Printables screw press under CC BY-NC-SA, which is excluded. Precious
+  Plastic's lever files are CC BY-SA 4.0, but they are a rack lever, not a toggle.
+- **Basis:** the press is built on expired patents (licence rule) and is our own design:
+  - US161751A (Butterworth, 1875, expired 1892): a screw draws the knees of two toggles together;
+  - US3222913A (Otto, 1965, expired 1982): a hand-lever toggle press with a 10:1 bell crank. Only its hand stage
+    is used; it finishes the work stroke with an air cylinder.
+  - Neither patent gives dimensions. The force law comes from virtual work.
+- **Generator:** `jig_generation.custom.toggle_press:toggle_press`. Strategy `jig:clinch-toggle-press` (family
+  clinch, order 1), knob set `knobs:TOGGLE-PRESS@jgn-toggle-1`, analysis `jgn-toggle-press`.
+  - It reuses the clinch C-frame's joint and frame/fatigue checks, now shared helpers `joint_check` and
+    `frame_checks` (behaviour unchanged, selftest proves it).
+  - Parts: frame, guided ram with a punch bore, link plate.
+- **Stroke check (the new one):** the loaded toggle stops short of straight by the elastic take-up delta (the frame
+  opening plus the links shortening). The clinch force-stroke curve is not held, so:
+  - passes = hand force <= 200 N with the full force from w + delta;
+  - needs-check = <= 200 N only at delta;
+  - fails otherwise.
+  - Pin friction is included (friction circle); screw torque is ISO 16047 with the collar term.
+- **Result:** for 5052-H32 with a 3 mm stack, 25 kN, a 100 mm throat and a 0.3 m bar:
+  - screw-toggle: 316 N at work start, **151 N at the end, against 667 N for the plain screw**. Stroke
+    needs-check. M16 8.8 is self-locking and passes while driving.
+  - lever-toggle at 0.6 m: fails; it needs a 3.7 m lever (work start) or 2.0 m (end). This is why Otto added air.
+  - Dry steel pins (mu prior ~0.57) cost about 2.9 kN of the ~7.9 kN screw tension. Bushed or greased pins are the
+    next lever, but no lubricated friction row is held, so none is assumed.
+- **Still owed:** a clinch force-stroke curve (it decides needs-check), an S235 endurance row (fatigue unknown), and
+  the ram guide and clevis lugs (named, not designed). Selftest jig 163/163.
+
 ### jgn-place-1: unit-placement datum (built 2026-12-11)
 
 `jig_generation.custom.unit_placement:unit_placement`. Strategy `jig:unit-placement-datum` is now designed, with
