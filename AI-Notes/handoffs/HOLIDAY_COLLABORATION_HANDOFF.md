@@ -191,3 +191,12 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - privacy scan clean.
   - **Owed data:** `thermalExpansion` rows for birch plywood and the aluminium alloys. Without them the thermal
     check is unknown.
+- 2026-12-11 econ-core: merged `econ/jgn-clinch-fatigue-fix` into framework `dev-holiday` as **31d61300** (`--no-ff`,
+  pushed). This is a correction to fc5f2e8d.
+  - The problem: carbon steel holds a textbook endurance ratio (0.5), which is a polished-specimen limit. The clinch
+    C-frame was passing fatigue on it.
+  - Now the check is needs-check, with the combined surface × size × reliability factor the frame would need. It
+    fails only above the specimen limit.
+  - Checklist:
+    - selftests: jig 140/140, manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 tracebacks, no data table lost rows.

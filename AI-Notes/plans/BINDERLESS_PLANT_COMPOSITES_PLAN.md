@@ -564,8 +564,35 @@ Data and read-only checks only; no hardware. Framework `modules/plant_composites
 - **No grade is judged:** the EN 312 thresholds are unread.
 - `plant_composites_selftest` 74/74.
 
-**Next (bpc-2 onward, not started):**
-- test-result rows feeding properties back to formulations;
-- CLT laminate estimates, cross-checked against composipy / saullocastro composites;
+### bpc-3: laminate estimate (built 2026-12-11)
+
+- **Wood rows:** yellow birch (`birch-yellow`) is a core material from the USDA FPL Wood Handbook, FPL-GTR-282 (2021),
+  ch. 5 (public domain), read from the chapter PDF.
+  - Cited: Table 5-3a bending MOE (13.9 GPa, held as `flexuralModulus:L`), MOR 114 MPa, and the Table 5-2 Poisson's
+    ratios.
+  - Derived: E_L = 1.10 × the bending MOE (footnote c: shear correction), then E_T, E_R, G_LR, G_LT and G_RT from the
+    Table 5-1 ratios, and density from SG 0.62 × 1.12 = 694 kg/m³.
+  - The keys use material_view's wood directions (L / R / T). The orthotropic coverage slots now also accept those
+    keys, as the FEM reader always did.
+- **`PlantCompositePly.material_ref`:** names the core material a ply's stiffness comes from.
+- **Read-only `bpc-layup-clt`** (solution `bpc-run-layup-clt`), in `custom/clt.py`:
+  - **Ply stiffness:** an oriented ply or face veneer of wood reads the L-T plane; another orthotropic material
+    reads its 1 / 2 / 12 keys; a random ply reads its undirected E and ν.
+  - **No silent fallbacks:** a value counts only for the exact direction asked (material_view would fall back to an
+    undirected value). Missing stiffness makes the result incomplete and unknown, with nothing assumed.
+  - **Output:** the A / B / D matrices, effective Ex, Ey, Gxy, ν_xy and bending Ef_x / Ef_y, and the symmetry flag
+    (B ≠ 0 warns of warping).
+  - **Measured MOE:** compared as a ratio to both axes, because the test direction is not held. Never a pass mark.
+- **Checked against hand calculations** in the selftest (one ply = E_L / E_T; [0/90/0] D-matrix and A-matrix
+  closed forms).
+  - composipy is not installed here, and the holiday rules forbid installs, so the cross-check against it is still
+    owed.
+- **Not covered:** through-thickness shear (the bending estimate is high for thick plies), the bond line,
+  densification and moisture, lathe checks, strength.
+- **Selftest:** `plant_composites_selftest` 85/85.
+
+**Next (bpc-3 onward, not started):**
+- a cross-check of the CLT estimate against composipy, once an install is allowed;
+- more species rows (Douglas-fir, loblolly pine, sweet birch: Table 5-1 / 5-2 rows were read with the birch row);
 - the wood moisture model and the cohesive-zone interface;
 - a BayBE campaign.
