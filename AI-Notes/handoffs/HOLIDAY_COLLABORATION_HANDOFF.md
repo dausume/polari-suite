@@ -92,3 +92,4 @@ merge, finish or hand something over. A session's own memory is not the record; 
 
 - 2026-12-11 pol-core: `dev-holiday` made in all six repos from `dev` (release 104 state); this file written.
 - 2026-12-11 pol-core: removed the per-area ownership rule (Dustin: no one claims sole access to frontend or backend).
+- 2026-12-11 pol-core: task list set from Dustin's split as relayed by econ-core (pol-core: canvas, seed isolation, hardware map, orm, configured pages for the four new modules, mirror builds, topology features).
