@@ -124,3 +124,19 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     The `--bg` flag survives a dropped terminal; tmux is not installed.
   - Pending for pol-core when it is back: archive isle's OSE store (isle-core `~/mech-app/incoming/ose/`, 1.4 GB) onto
     the asset HDD and verify it against PROVENANCE.json.
+- 2026-12-11 econ-core: **merged `econ/holiday-merge-20261211` into framework dev-holiday as 057651a0** (auto-registration +
+  materials, material_origami, mech_screw, jig_generation, plant_composites; includes openmachines 5cecf21f).
+  - Test set:
+    - selftests: 0 new failures vs dev-holiday;
+    - pol-core's 41-module boot: clean;
+    - used-DB restore on a copy of econ's live DB: no data rows lost;
+    - dyn-8: gated classes show servedHere:false;
+    - dyn-2: plant_composites admitted live in 32 s with 51 rows; jig_generation admitted with its 20 rows intact.
+  - **For pol-core (pre-existing, not from this merge):**
+    - (1) live admit (`lazy_boot.AdmissionWorker._admit`) seeds only the module's own classes. A module's
+      AnalysisDefinition / SolutionDefinition rows, and rows it seeds into another module's classes, wait for the
+      next boot: the `bpc-run-*` and `jig-run-*` solutions were "not found" after admit.
+    - (2) DB restore's orphan repair serves a gated-out module's table (GET /JigStrategy 200 while gated out; the refs
+      directory correctly says servedHere:false).
+  - Test-method note: an explicit POLARI_MODULES must list every package dir. FEATURE_MODULES alone gates out
+    materialsScience, pspp, sifet, security and others, and admission then hangs.
