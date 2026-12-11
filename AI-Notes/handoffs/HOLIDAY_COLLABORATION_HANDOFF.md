@@ -77,16 +77,23 @@ merge, finish or hand something over. A session's own memory is not the record; 
 
 ## The task list (Dustin's recent asks; claim one by writing your device next to it)
 
-| Task | Owner | Notes |
+| Task | Claimed by | Notes |
 |---|---|---|
-| Auto-registration: its rigorous test set, on its own branch | econ-core | see above; never merged here |
-| Engine binding, isle side (iwd-7d): the host worker as a store app that writes `EngineProviderBinding` rows | isle-core | plan §9; the host worker is in polari-rf-node `host-worker/` |
-| Hardware map empty (`/display/hardware-map`: no devices, no ports) | | the devices' hardware reports do not reach the instance |
 | The hardware-solutions canvas: nodes start out of view, Recenter does not bring them in | pol-core | Angular |
-| Image builds from the isle's own mirrors (apt.isle, an npm and a pip cache) instead of the internet | | both Dockerfiles take a mirror argument; nothing feeds it; the PrusaSlicer recipe takes none |
-| Topology: `isle features without a fresh report` (3 on the page) | | |
-| Seeds: one missing data file stops every module's bring-up; it should fail only its own module | | found 2026-12-08 |
-| Print-cost system | | only after a spinner has been printed (Dustin) |
+| Seeds: one missing data file stops every module's bring-up; it should fail only its own module | pol-core | found 2026-12-08 |
+| Hardware map empty (`/display/hardware-map`: no devices, no ports) | pol-core | the devices' hardware reports do not reach the instance |
+| Object rename migration (arc orm) | pol-core | `AI-Notes/plans/OBJECT_RENAME_MIGRATION_PLAN.md` (not on dev-holiday yet: whoever has it, please push it); rulings D-orm-1..8 given; nothing built |
+| Configured pages (DisplayDefinition, never hand-built Angular) for jig_generation, mech_screw, material_origami, plant_composites | pol-core | their bpc-run-* / jgn-run-* / msr-* / mor-* solutions; isle-core has the Assembly/Mechanical Bench pages (msc-8/9) |
+| Image builds from the isle's own mirrors (apt.isle, an npm and a pip cache) | pol-core | both Dockerfiles take a mirror argument; nothing feeds it; the PrusaSlicer recipe takes none |
+| Topology: `isle features without a fresh report` (3 on the page) | pol-core | |
+| Schematics (mech/assembly msc, electrical kxc); the Open Source Ecology machines and designs survey | isle-core | |
+| Engine binding, isle side (iwd-7d): the host worker as a store app that writes `EngineProviderBinding` rows | unclaimed | plan §9; the host worker is in polari-rf-node `host-worker/`; not in the relayed split |
+| econ's finished work onto dev-holiday (plant_composites bpc-1, seed-convergence fix, jig cleanups); material families mfr-2..6; binderless bpc-2; remaining jig generators | econ-core | pol-core runs the 35-module boot of each backend merge on request |
+| Auto-registration: its rigorous test set, on its own branch | econ-core | never merged here |
+| Print-cost system | held | only after a spinner has been printed (Dustin) |
+| Spreading modules over the devices (iwd-5) | held | needs Dustin |
+
+The split above was relayed by econ-core from Dustin (2026-12-11).
 
 ## Log (newest last; one line per merge or hand-over)
 
