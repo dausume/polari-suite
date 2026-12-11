@@ -212,3 +212,31 @@ seeds:
   exception in CNC_REFERENCE_BUILDS §5. Files are fetched into a local store, outside any repo, with a PROVENANCE.json
   (repo or URL, commit or wiki revision, licence, date fetched). The end goal: simulate each machine, and build an
   assembly, material and capability profile for every OSE machine.
+
+## 7. Reference geometry store (D-ose-2), fetched 2026-12-11
+
+Local copy on isle-core: `~/mech-app/incoming/ose/repos/<repo>/`. These are shallow clones, 1.1 GB, kept outside any
+repo of ours; LFS was not smudged, and none was needed. `~/mech-app/incoming/ose/PROVENANCE.json` records, per repo,
+the commit, commit date, licence basis, file counts and CAD inventory.
+
+| Repo | CAD in it | Licence basis |
+|---|---|---|
+| CEB-Press | 134 scad, 519 stl, 19 dxf, 53 svg (parametric OpenSCAD) | D-ose-1 |
+| CEB-Press-Nik (horizontal), CEB-Press-Belize | 1 fcstd each | D-ose-1 |
+| LifeTrac | 63 scad, 19 dxf | D-ose-1 |
+| microtrac (fork of tensortoast/microtrac) | 28 fcstd | GPL-3.0 file |
+| 3D-Printer-Part-Library | 23 fcstd, 4 stl | D-ose-1 |
+| D3D_v19.04 | 7 fcstd, 2 stl | D-ose-1 |
+| D3D-Universal-Mill, Extruder, Planetary-Geardown, RAMPS_1.4 | 1 fcstd each | D-ose-1 |
+| vcs-library (Village Construction Set part library) | 9 fcstd | LICENSE.md: CC BY-SA 4.0 ("follows the OSE License") |
+| OpenSCAD | 6 scad | D-ose-1 |
+| circular_knitic (fork, var-mar), circular_knitic_pick-a-needle | 117 scad, 54 stl, 14 dxf, 4 skp | MIT files |
+| CNC-Torch-Table | no CAD (docs) | LICENSE.md: CC-BY-SA |
+| OSE-CEB-Press-17.08 (fork of Witz0), OSE_CEB_Press_v19.01 | controller code, no CAD | D-ose-1 |
+
+Not fetched, and why: Recyclebot-v5 (an outside lab's project, licence not checked); software, firmware and docs repos
+(Deepnest, ansible, iconic-*, ose-library-*, Marlin, the templates).
+
+**Wiki-hosted CAD is NOT fetched yet.** Examples: InductionFurnaceCore.fcstd, the D3D circuit mill assembly, and the
+D3D part library. The wiki's MediaWiki API answered HTTP 403 to an automated listing request, so nothing was retried
+around it. That needs Dustin: ask OSE for a bulk export or permission, or fetch the files by hand.
