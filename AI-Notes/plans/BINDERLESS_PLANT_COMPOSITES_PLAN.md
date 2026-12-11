@@ -585,14 +585,42 @@ Data and read-only checks only; no hardware. Framework `modules/plant_composites
   - **Measured MOE:** compared as a ratio to both axes, because the test direction is not held. Never a pass mark.
 - **Checked against hand calculations** in the selftest (one ply = E_L / E_T; [0/90/0] D-matrix and A-matrix
   closed forms).
-  - composipy is not installed here, and the holiday rules forbid installs, so the cross-check against it is still
-    owed.
+  - composipy cross-check: done (2026-12-11, see §16): A / B / D agree with composipy 1.7.5 to ~1e-9 relative, and
+    `layup_clt` now reports `composipy_cross_check` and previews the laminate_mechanics rows of the layup.
 - **Not covered:** through-thickness shear (the bending estimate is high for thick plies), the bond line,
   densification and moisture, lathe checks, strength.
 - **Selftest:** `plant_composites_selftest` 85/85.
 
 **Next (bpc-3 onward, not started):**
-- a cross-check of the CLT estimate against composipy, once an install is allowed;
 - more species rows (Douglas-fir, loblolly pine, sweet birch: Table 5-1 / 5-2 rows were read with the birch row);
 - the wood moisture model and the cohesive-zone interface;
 - a BayBE campaign.
+
+## 16. Built: lmc-1 (2026-12-11), module `laminate_mechanics` (composipy as reference rows)
+
+Dustin 2026-12-11: "installs are fine especially if they are python and can just be directly integrated by wrapping
+the objects as tree objects so we can make them into reference objects".
+
+- **Engine:** composipy 1.7.5 (MIT, pure python), pinned in framework `requirements.txt` with matplotlib 3.10.9 (its
+  one compiled dependency chain; cp312 musllinux wheels exist for matplotlib, contourpy, kiwisolver, pillow,
+  fonttools, so the Alpine image builds nothing from source). numpy / scipy / pandas unchanged.
+- **Rows, one per composipy class** (fields = constructor arguments): `LaminateOrthotropicMaterial`,
+  `LaminateIsotropicMaterial`, `LaminateProperty` (stacking + ply material names, `source_layup_ref`),
+  `LaminatePlateStructure` (a, b, constraints, Nxx/Nyy/Nxy, m, n), `LaminateStrengthCase` (N and M).
+  `custom/composipy_bridge.py` builds the library objects from rows on demand; rows stay the reference objects.
+- **Read-only analyses + solutions:** `lmc-laminate-property` (A / B / D, symmetry, lamination parameters, effective
+  moduli; verdict unknown: properties only), `lmc-plate-buckling` (lowest factor, converged between (m, n) and
+  (m+4, n+4), > 1 holds the load, no knock-down), `lmc-strength-case` (max-stress margins).
+- **Honesty fixes over the raw library:**
+  - an allowable not held (0) gives margin None, never composipy's -1; a loaded mode without its allowable keeps
+    the verdict unknown;
+  - round-off stresses (< 1e-9 of the peak) are 'unloaded', not 1e18 margins;
+  - composipy 1.7.5's margin table swaps the top / bottom labels; z and position are taken from its stress table.
+- **Worked example rows:** yellow birch 1 mm veneer ply (Wood Handbook FPL-GTR-282 ch. 5, the birch-yellow core
+  values; c1 56.3, t2 6.3, s 13.0 MPa cited, t1 / c2 not held), [0/90/0] 3 mm laminate, 300 x 300 pinned plate:
+  critical Nxx 5.20 N/mm; 10 N mm/mm bending case: unknown (tension parallel not held).
+- **Checked against independent closed forms** (`laminate_mechanics_selftest` 24/24): A / B / D vs the bpc-3 CLT on
+  four stackings, 4π²D/b² isotropic buckling, the specially orthotropic buckling formula, σ = Q̄ z κ by hand.
+  `plant_composites_selftest` 87/87 (with the composipy cross-check and the row preview).
+- **Not covered:** imperfection knock-down, post-buckling, transverse shear, bond lines, failure criteria other
+  than max stress, fatigue and creep (long-term limits stay hard).

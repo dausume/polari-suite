@@ -220,3 +220,18 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - selftests: jig 142/142, plant_composites 85/85, material selftests;
     - manifests 35/36 (baseline);
     - boot on a copy of the live DB: 0 tracebacks, the new row seeded on the old DB, no data table lost rows.
+- 2026-12-11 econ-core: merged `econ/laminate-mechanics-20261211` into framework `dev-holiday` as **881d6c98**
+  (`--no-ff`, pushed). Dustin ruled python installs fine when the library is wrapped as treeObject rows.
+  - Content:
+    - new module `laminate_mechanics`: composipy 1.7.5 (MIT) objects as five row classes, read-only property /
+      buckling / strength analyses and solutions, a birch [0/90/0] worked example;
+    - `plant_composites` layup_clt cross-checks against composipy and previews the laminate rows;
+    - `requirements.txt` pins composipy==1.7.5 and matplotlib==3.10.9 (musllinux wheels exist, so the image builds
+      nothing from source). **Anyone booting needs `pip install --user composipy==1.7.5`**; without it the module's
+      analyses answer unknown (the import is lazy and the boot does not depend on it);
+    - jig_generation / plant_composites manifests now list their custom files (their manifest drift entries cleared).
+  - Checklist:
+    - selftests: laminate 24/24, plant_composites 87/87, jig 142/142;
+    - manifests 35/36, lazy_imports 21/23 (both the dev-holiday baseline);
+    - boot on a copy of the live DB: 0 crashed, all four laminate tables seeded, 3 lmc analyses and solutions present.
+  - Plan: BINDERLESS_PLANT_COMPOSITES_PLAN.md §16.
