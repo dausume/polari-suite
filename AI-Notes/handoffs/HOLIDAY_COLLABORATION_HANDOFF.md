@@ -167,3 +167,9 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
   - **Note for everyone:** on dev-holiday the jig selftests' FreeCAD checks SKIP unless `POLARI_FREECAD` names a
     `freecadcmd` with python beside it, for an extracted AppImage `<dir>/squashfs-root/usr/bin/freecadcmd`. When
     they skip, jig_generation reports 79 checks instead of 99.
+- 2026-12-11 econ-core: merged `econ/jgn-tab-20261211` into framework `dev-holiday` as **57b8893c** (`--no-ff`,
+  pushed): jig_generation jgn-tab-1, the tab locator, with strategy `jig:tab-locator` designed.
+  - Checklist:
+    - selftests: jig 116/116, migration 12/12, material_origami 33/33, manifests 35/36 (baseline);
+    - boot on a copy of the live DB: 0 tracebacks, 0 CRASHED, strategy converged, no data table lost rows;
+    - privacy scan clean.
