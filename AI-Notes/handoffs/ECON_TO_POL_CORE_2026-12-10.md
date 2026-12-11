@@ -29,3 +29,15 @@ Earlier pushes (unchanged): `econ/auto-registration-20261209`, `econ/aquaponics-
 - Item 4 (moving the solenoid code out of materialsScience into magnetics/motors) is not started.
 - Next on econ: the `material_origami` + `jig_generation` modules (design in
   `AI-Notes/plans/MODULAR_SHEET_JOINING_SURVEY.md` §4).
+
+## Later the same day
+
+- Framework `econ/mech-app-20261126`: new module `material_origami` (arc mor, mor-1). Live on backend68 with
+  0 CRASHED; selftest 32/32. Details are in the module README and `AI-Notes/plans/MODULAR_SHEET_JOINING_SURVEY.md`
+  §7.
+- **Merge order:** `material_origami`, `material_standards` and the mech part-requirement classes live under
+  `modules/<pkg>/objects/`. They register only through decorator auto-registration, so
+  `econ/auto-registration-20261209` must merge with or before this branch. Without it, their seed rows are silently
+  skipped.
+- New survey `AI-Notes/plans/SCREW_THREADS_AND_SCREW_DRIVES_SURVEY.md` covers threads, lead and ball screws, and
+  thread-making routes. Its rulings D-msc-1..4 ruled that a `mech_screw` module is next.

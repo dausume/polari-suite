@@ -533,3 +533,35 @@ All seven ruled as recommended. D-msj-1 still needs the one-time USPTO status ch
    - foldcore crush values (Heimbs; data in figures).
 7. **A closure-passing seam sealant** (wax or rosin blends, arc plw) for sealed seams, and an isolation tape for
    dissimilar-metal joints.
+
+---
+
+## 7. Build status
+
+### mor-1: built 2026-12-10
+
+- **Location:** framework `modules/material_origami` (README there).
+- **Rows built:** the §4a catalogue rows plus sheet and fold-line rows:
+  - 7 line patterns, one of them excluded (the J-section tab);
+  - 39 fold capabilities: the Al radius table, Cu/brass, steel and stainless soft radii, 10 flow stresses, and the
+    6061-T6 no-slot rule;
+  - 11 joint types;
+  - 7 joint data rows;
+  - 4 fold equations.
+- **Read-only checks:**
+  - `mor-fold-check` and `mor-fold-line-check`: basis, pattern rules in multiples of t, minimum radius, slots allowed,
+    and hand force ≤ 200 N;
+  - `mor-joint-options`: fold-formed joints first; the low strength value must be ≥ 2× the demand;
+  - `mor-basis-register`.
+- **Selftest:** 32/32. It reproduces the §A.6 hand-thickness table for six materials, to within 0.06 mm.
+- **Gaps the checks report as unknown (data needed, not code):**
+  - flow stress for 6061-T4, 3003, 1100 and 5052-H34;
+  - minimum radius for 316 and 430;
+  - strength for the seams, twist tab and edge joinder;
+  - geometry for the edge joinder, which is not yet extracted from US 7,640,775.
+- **Next:**
+  - mor-2: `OrigamiUnit`, `OrigamiAssembly` and `OrigamiJointInstance`, with the Maxwell count and error budget
+    (D-msj-4);
+  - FOLD import and export;
+  - `jig_generation`: seed `JigStrategy` and `JigKnobSet` rows from the `assembly_jigs.py` REGISTRY, then prove
+    identical hashes.
