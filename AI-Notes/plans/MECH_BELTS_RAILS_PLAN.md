@@ -81,6 +81,54 @@ of those while we are at this and try to pull more of those in all at once."
   - T-nut tables;
   - V-wheel load ratings.
 
+## 3d. Correction: primary open basis (Dustin 2026-12-12)
+
+Dustin: "the whole point of this project is an open source economy, we have to have primary open source options for
+everything" (and: open source or expired patents adapted to our use only; no paid standards).
+
+My research brief for mbl-1 / mrl-1 said dimensions were usable "from any source with citation". That breaks the
+rule. Audit of the merged rows (be70a373):
+
+| module | rows | open basis | catalogue / no-licence only |
+|---|---|---|---|
+| mech_belts | 96 | 19 open + 7 open-and-catalogue | 32 catalogue (Gates, BRECOflex, Optibelt, Pfeifer, Texas Belting, Tameson); 26 law.resource.org IS copies (no open licence); 12 derived / other |
+| mech_rails | 159 | 40 (NopSCADlib, BOSL2, bd_warehouse, OpenBuilds, ExtrusionWB) | 109 catalogue (HIWIN, THK, Samick, Ewellix, Misumi, Accuride) |
+
+**Source classes:**
+- **Open (primary allowed):**
+  - S-NOP NopSCADlib GPL-3.0; S-FCG FreeCAD Gears GPL-3.0; S-BDW bd_warehouse / cq_warehouse Apache-2.0;
+  - BOSL2 BSD-2; MCAD LGPL / CC BY-SA;
+  - ExtrusionWB and FastenersWB LGPL-2.1; openscad-v-slot and eraga vslot wheels MIT; OpenBuilds CC BY-SA 4.0;
+  - S-WIKI-RC Wikipedia CC BY-SA;
+  - our own math (PD = z p / pi, OD = PD - 2 PLD, sprocket PD = p / sin(180 / z), the rail E rule as geometry).
+- **Expired patent (primary allowed once cited):** HTD US 3,756,091; curvilinear US 4,515,577; tractrix US
+  4,605,389.
+- **Not open (secondary reference only, like the commercial checklist):**
+  - catalogues: S-LPP / S-HDV Gates, S-BRECO, S-OND, S-OPTI-STD, S-PFE, S-TXB, S-TAM, HIWIN, THK, Samick, Ewellix,
+    Misumi, Accuride, Motedis;
+  - other: RS listings, iTeh samples, S-DROF;
+  - S-IS* (BIS copies on law.resource.org: readable, but no open licence).
+
+**mbl-1b / mrl-1b, adopted by judgement:**
+1. Every reference row gets a basis: primary-open | expired-patent | derived-math | catalogue-reference. The
+   per-source classes are as above.
+2. Checks use only primary rows by default. A catalogue-reference row is shown as a secondary cross-reference,
+   flagged, and never gives a pass on its own.
+3. Re-base from open sources:
+   - mech already vendors NopSCADlib: MGN rails, LM bushings, SK / SCS / SBR, GT2 / T5 / T2.5 belts and pulleys;
+   - FreeCAD Gears: GT / HTD rack parameters;
+   - the expired patents: HTD, curvilinear and tractrix tooth geometry, read from the patent drawings and claims;
+   - Wikipedia: the ANSI roller chain table;
+   - bd_warehouse: keys and sprockets.
+4. **Values with no open source become math definitions we write ourselves** (Dustin: "more math definitions to
+   flush out"):
+   - load ratings C / C0 for ball guides and bushings, from published contact-mechanics theory (Hertz;
+     Lundberg-Palmgren, published science) applied to our own geometry, proven by test;
+   - V-belt and ribbed groove geometry from first principles;
+   - belt tooth shear and power ratings from material data plus test.
+
+   Until then those values are unknown, never borrowed from a catalogue.
+
 ## 4. Phases
 
 - **mbl-1 (built and merged be70a373, 2026-12-12):** 96 reference rows, mbl-pulley + mbl-drive-check, page
