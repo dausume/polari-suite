@@ -88,6 +88,40 @@ it's own module ... using the various shelving work we have already done"; requi
   or wood piece is laser-engraved; any other material is a gap. The label says the kit, what the piece holds, and the
   process and material.
 
+- **D-kit-9 (Dustin, 2026-12-12):** "which we should be optimizing for would vary per part since some parts are
+  heavier and should be lifted from above and be at the top of the kit, while others may be smaller and can be
+  slotted into the sides as drawers". Each kit line gets an access mode:
+  - **top-lift:** heavy or bulky parts in a top tray or compartment, lifted straight up with a top grip, nothing above
+    them;
+  - **side-drawer:** small parts in drawers slotted into the sides of the box, pulled out by a front lip;
+  - **loose:** only when neither fits, and named as a gap.
+
+  The thresholds are cited, never guessed:
+  - the payload and gripper opening of the open-source arms in kit_robot_grip.md;
+  - the drawer slide's rated load (mech drawer-slide family);
+  - a cited human lifting limit.
+
+  A drawer's total loaded mass must stay within every limit that applies to it.
+- **D-kit-10 (proposed 2026-12-12; adopted by judgement unless Dustin says otherwise): plywood containers.** Dustin
+  asked whether kits and cubbies should be plywood: origami, or joined with epoxy or sol-gel. Evidence:
+  research_notes/kit_plywood_boxes.md.
+  - **Shell:** kit boxes from 4-6 mm laser-cut plywood, cubbies at 9-12 mm.
+  - **Joints:** glue-free tab-and-slot or through-tenon, locked with wedges or hardwood / bamboo pins (IBOIS
+    integral-joint practice, Robeller 2015). Where a seal is needed, add casein-lime or soy-tannin glue on sanded,
+    de-charred edges.
+  - **No epoxy:** cured epoxy does not break down (fails the byproduct closure rule), and the "bio-epoxies" still use
+    epichlorohydrin and synthetic hardeners.
+  - **Sol-gel (TEOS) as an edge / lip sealer only:** no wood-to-wood sol-gel bond is demonstrated. Its byproduct is
+    ethanol.
+  - **Kerf bends (material_origami) only for corners bent once and fixed,** never for lids opened again and again: no
+    hinge fatigue data exists.
+  - **Grip lip:** the robot grip lip gets a replaceable insert, because edge wear under repeated pulls is unknown.
+  - **PLA stays** for Gridfinity bins, inserts and clips.
+  - **Labels:** plywood pieces are laser-engraved (D-kit-8).
+  - **Caveat:** ordinary birch plywood is itself phenol-formaldehyde bonded. Plywood only meets the bio / binderless
+    preference when the sheet is bio-glued or a binderless laminate (arc plw, plant_composites).
+  - **Owed tests:** hinge fatigue, lip wear and edge crush, wedged-joint creep and humidity loosening, drop tests.
+
 ## 4. Phases
 
 - **kit-1 (built and merged 1404c252, 2026-12-12):** module `maker_kits`, with MakerKit and MakerKitLine. maker-kit-derive takes an
@@ -117,6 +151,30 @@ it's own module ... using the various shelving work we have already done"; requi
 
   Open question: which robot hands first. Proposed: open parallel-jaw grippers, plus a fiducial on the label face for
   finding the piece.
+- **kit-1e (built and merged b387c34c, 2026-12-12):** access per part (D-kit-9) and grip options (D-kit-7).
+  - **KitHandler rows:** 8 open-source arms and the human hand, from research_notes/kit_robot_grip.md. Each holds the
+    payload, jaw span, finger thickness and pull force with its basis (V / I / D); -1 = not stated. NC designs (AR4,
+    Arctos, Yale OpenHand) are not handlers. OpenManipulator-X hardware is CC BY 4.0 per the ROBOTIS product page (seen by Dustin 2026-12-12; the page returned 503 to our fetch, so a verbatim re-check is owed).
+  - **KitGripOption rows:** R1 front hook slot (drawer), R2 pinch block (top lift), R3 bail (bulky tray), R4 fiducial
+    face + lead-ins. Each says, per handler, yes / no / unknown from finger size and jaw span.
+  - **Access per line:**
+    - the side-drawer limit is the lightest stated payload of an open arm: SO-101, 150 g (I; third parties say
+      500 g);
+    - a bin's loaded mass (bin + parts, from shelving) above the limit is top-lift, otherwise side-drawer;
+    - loose (too big for any bin) is top-lift;
+    - no mass or no size held gives unknown. In the three-way cubby the M8 screw has no mass held, so its access is
+      unknown.
+  - **Grip options per container piece:** box = bail; bin = pinch block; drawer baseplate = hook slot; top-tray
+    baseplate = bail; every piece also gets a fiducial face. No grip geometry yet.
+  - Also moved maker_projects' data files to custom/ and fixed both manifests (manifest test back to its 35/36
+    baseline; the remaining failure is mech's).
+  - **Still owed:**
+    - generate the drawers and top tray (cubby drawer bays, drawer-slide rows);
+    - drawer slide rating and pull force: no arm states a pull force; the robot target is 3 N (D), and needs a bench
+      test with a scale;
+    - grip, lid and label geometry (kit-1d);
+    - plywood box generator (D-kit-10);
+    - the gripper's own mass is not subtracted from arm payloads (an SO-101 carrying an SSG-48 has none left).
 - **kit-1b:** documents (instructions, jigs) in the kit; a smaller default kit box sized from the lines; packing
   loose parts together with the grid.
 - **kit-2:** microfactory roles on worksites (kitting / assembly), stations, kit throughput (kits per week from

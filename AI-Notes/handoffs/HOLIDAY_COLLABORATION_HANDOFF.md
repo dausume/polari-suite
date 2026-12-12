@@ -484,3 +484,14 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
       printed-in, status set to kitted;
     - privacy scan clean.
   - **Open:** which robot gripper the containers are designed for (kit-1d).
+- **2026-12-12, econ-core: econ/kit1e-20261212 merged into framework dev-holiday as b387c34c (arc kit-1e).**
+  - **What it adds:** access per kit line (side drawer or top lift, D-kit-9). It also adds KitHandler rows (8 open
+    arms plus the human hand) and KitGripOption rows (hook slot, pinch block, bail, fiducial face) with a per-handler
+    fit.
+  - **Also:** maker_projects data files moved to custom/; manifests fixed.
+  - **Checklist:**
+    - selftests: kits 27/27, projects 36/36, gridfinity 12/12;
+    - module tests at baseline;
+    - used-DB boot: 0 CRASHED, 0 tracebacks, live derive ok;
+    - privacy scan clean.
+  - **Note:** that boot's DB held no earlier kit rows, so the new-column migration on old kit rows was not exercised.
