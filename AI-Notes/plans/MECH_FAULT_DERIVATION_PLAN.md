@@ -150,3 +150,85 @@ A fault is derived, not hand-listed. Each step reuses what exists:
     - drive variants for a hand-pumped jack and an electric pump with a valve.
   - Faults are derived per variant and per size, so the derivation has to show which faults appear only at scale or
     only with power (pump, motor, relief valve, runaway).
+
+## 5. Progress
+
+- **mfd-0, done 2026-12-11:** msc-1/2/5 ported from the live tree into `econ/msc-port-20261211` (a0c7f1b2). Only the
+  msc hunks of the live tree's tracked edits were taken. Selftests: components 13/13, assembly schematic 12/12, network
+  32/32, sim 16/16, gantry 33/33.
+  - Still uncommitted in the live tree (left alone for Dustin):
+    - the api/endpoint retirement in mech (bench_api, category_api, implementation_api, parametric_api,
+      mech_endpoints deleted);
+    - the materialsScience family / route edits;
+    - the custom/material_gears, library_rows_client and bench_client manifest entries;
+    - many selftest edits.
+- **mfd-1, built 2026-12-11:** module `mech_faults` (`econ/mfd1-20261211`, 99a61ce5).
+  - Rows: MechFaultRule, MechFaultDerivation, MechFaultCandidate, MechFaultScore.
+  - 10 rules over 10 detectors.
+  - 12 `fm-mech-*` failure modes with locus `element`.
+  - Selftest 29/29.
+
+## 6. mfd-4: the binderless press family (D-mfd-5)
+
+**Ruling (Dustin 2026-12-11):** "both electric and by hand solutions that can solve large press cases".
+
+The press is a parametric family, generated from the job rather than drawn once:
+
+- **Inputs:**
+  - panel X × Y;
+  - number of openings;
+  - pressure and temperature, taken from the plant_composites process-limit rows (2–8 MPa, 160–220 °C,
+    5–30 min);
+  - drive: hand or electric.
+- **Force:** F = p X Y. The frame takes F (plus the eccentric-load allowance). Cylinders take F at the system pressure.
+- **Hand drive:**
+  - a hand pump and cylinders;
+  - handle force no more than the 200 N bar (toggle_press precedent);
+  - two-speed displacement;
+  - strokes and time to close and to reach pressure;
+  - a held pressure that decays over the hold.
+  
+  At large sizes the hand route is graded honestly: the number of strokes may make it impractical without being
+  impossible.
+- **Electric drive:**
+  - a power pack (flow, kW, duty);
+  - a pressure switch / auto-hold;
+  - a relief valve;
+  - the motor and its own faults.
+- **Frame:**
+  - tie-rod (4-post) or H-frame;
+  - column tension;
+  - crosshead bending and deflection, for platen parallelism;
+  - fatigue by cycles per day, using the clinch_cframe FHWA categories.
+- **Platens:**
+  - heated (cartridge power per area; Sheetpress CC BY-SA reference);
+  - deflection against pressure uniformity;
+  - insulation board between platen and crosshead, checked for compressive strength at temperature and for keeping
+    seals and oil below their temperature limit.
+- **Thickness (stop) bars** set the panel thickness and are the over-closure guard.
+- **Schematic:** new mns element kinds.
+  - Hydraulic domain:
+    - pump (flow source);
+    - cylinder (TF by area);
+    - relief valve (R with a crack pressure);
+    - check valve;
+    - hose (C, and its burst rating).
+  - Thermal domain:
+    - heater (heat source);
+    - platen (thermal C);
+    - conduction and insulation (R).
+- **Faults it must derive, each with its condition:**
+  - over-pressure;
+  - hose burst;
+  - over-closure;
+  - platen tilt from eccentric load;
+  - overheat (process limit and seal limit);
+  - pressure decay during the hold;
+  - steam blow-out at opening;
+  - frame fatigue;
+  - hand-stroke impracticality;
+  - motor overload / stuck valve (electric).
+- **Sourced data:** being gathered into `research_notes/hydraulic_hot_press_data.md`. Datasheet figures are facts
+  and are cited. Designs are only open-licensed ones.
+- **Order:** the press rows and generator come first. mfd-2 (suggested detection and guards) and mfd-3 (revisions) are
+  then built and exercised on the press, which gives them a real machine to work on.
