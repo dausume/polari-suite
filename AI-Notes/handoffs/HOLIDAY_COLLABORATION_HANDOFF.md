@@ -472,3 +472,15 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - selftest 36/36;
     - booted twice on a DB that had run prj-1: 0 CRASHED, 0 tracebacks, and the 8 retired rows verified;
     - privacy scan clean.
+- **2026-12-12, econ-core: econ/kit1-20261212 merged into framework dev-holiday as 0d5b4c47 (arc kit-1 + kit-1c).**
+  - **What it adds:** the maker_kits module and the Maker Kits page (/display/maker-kits).
+  - **Deriving a kit:** lines come from the bill of materials. The parts are packed in a printed shelving box with a
+    Gridfinity grid (shelving rows). Containers are labelled by process (D-kit-8), and handling features are named
+    as gaps (D-kit-7).
+  - **Checklist:**
+    - selftest 19/19; shelving gridfinity 12/12;
+    - module tests at baseline;
+    - used-DB boot: 0 CRASHED, 0 tracebacks; a live derive gave 10 lines, 3 binned, 7 container pieces labelled
+      printed-in, status set to kitted;
+    - privacy scan clean.
+  - **Open:** which robot gripper the containers are designed for (kit-1d).
