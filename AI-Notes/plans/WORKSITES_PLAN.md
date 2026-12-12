@@ -59,7 +59,15 @@ Analyses (each with a one-node solution):
 ## 3. Phases
 
 - wks-1: built (above).
-- wks-2: route the worksite into `mech-part-feasibility-for-profile`, so a route at a venue also passes that venue's policies.
+- **wks-2 (built 2026-12-12):** `worksite-part-feasibility`. Mech's profile feasibility gained an optional
+  `site_policy` callable; mech still imports nothing from worksites.
+  - The site is found by the ToolAccess venue, else by the single worksite that records the machine. A machine
+    recorded at several sites gives a gap.
+  - A material rule that blocks excludes the machine ("site policy: ...").
+  - A missing site certification joins `needs`, and `now` moves to `after-sign-offs`. A certification already on the
+    ToolAccess row is not named twice.
+  - An unknown rule (e.g. no material policy) leaves the candidate in place, undetermined, with a `site:` gap.
+  - Supervision / PPE are carried as `site_conditions`.
 - wks-3: material policies follow material families (e.g. "PLA and PLA blends"), via the arc mfr family tree.
 - wks-4: hazard classes (fume, dust, resin, hot work), so policies can name hazards rather than materials; connect to the byproduct-closure rule.
 - wks-5: certification expiry and renewal dates.

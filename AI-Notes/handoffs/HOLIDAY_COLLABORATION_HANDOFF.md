@@ -430,3 +430,12 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
   - **Rulings adopted 2026-12-12** under Dustin's "on other issues just go with your judgement": D-wks-1..5,
     D-tsc-1..5, D-mfd-4, and the 150-stroke hand-press knob (kept as a knob).
   - Plan: AI-Notes/plans/WORKSITES_PLAN.md.
+- **2026-12-12, econ-core: econ/wks2-20261212 merged into framework dev-holiday as 14da5093 (arc wks-2).**
+  - `worksite-part-feasibility` applies each venue's policies to mech's profile feasibility through an optional
+    `site_policy` hook; mech imports nothing from worksites.
+  - **Checklist:**
+    - selftests: worksites 28/28, mech_access 41/41, shopprofiles 32/32, thermal 32/32;
+    - module tests at baseline;
+    - used-DB boot: 0 CRASHED, 0 tracebacks, analyses 412. Live runs agree with mech; the variant picked was an M2
+      screw, so both returned no tool, and the site rules are proven by the selftest only;
+    - privacy scan clean.
