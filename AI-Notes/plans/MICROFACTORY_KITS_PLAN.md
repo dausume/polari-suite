@@ -90,7 +90,7 @@ it's own module ... using the various shelving work we have already done"; requi
 
 ## 4. Phases
 
-- **kit-1 (built and merged 0d5b4c47, 2026-12-12):** module `maker_kits`, with MakerKit and MakerKitLine. maker-kit-derive takes an
+- **kit-1 (built and merged 1404c252, 2026-12-12):** module `maker_kits`, with MakerKit and MakerKitLine. maker-kit-derive takes an
   assembly through these steps:
   - lines from the bill of materials;
   - sizes from the variant's bbox, its L x W x H, the standard dims on the catalogue row (screws, nuts, washers,
@@ -102,7 +102,7 @@ it's own module ... using the various shelving work we have already done"; requi
   maker-kit-set-status moves a kit along its statuses. Page `/display/maker-kits` ("Maker Kits"). First case: the
   three-way cubby, with 10 lines and 49 pieces (3 lines binned, 7 loose, 2 too big for the generated box). Selftest
   14/14.
-- **kit-1c (built and merged 0d5b4c47, 2026-12-12):** MakerKitContainerPart, one row per box / baseplate / bin, with:
+- **kit-1c (built and merged 1404c252, 2026-12-12):** MakerKitContainerPart, one row per box / baseplate / bin, with:
   - made_by and material, from the piece's own route and material;
   - label method and label text (D-kit-8);
   - human grip, robot grip and lid or lip, all named as gaps (D-kit-7). The bins keep their Gridfinity stacking lip.
