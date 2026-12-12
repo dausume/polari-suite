@@ -63,14 +63,16 @@ of those while we are at this and try to pull more of those in all at once."
 
 ## 3c. Open
 
-- **D-mbl-5 (proposed 2026-12-12; adopt by judgement): curvilinear pulley grooves are self-made, not bought.**
+- **D-mbl-5 (RULED by Dustin 2026-12-12): curvilinear pulley grooves are self-made, not bought.** Dustin: "no we are
+  not buying it. We are only going to use either open source or expired patents that we adapt to our use".
   - ISO 13050 is a sold, copyrighted standards document, not open. The profile itself is free to implement: its
     dimensions are facts, and the tooth-form patents have expired (D-mbl-4).
   - We generate grooves from the open rack parameters already held (h, H, r0, r1, rs per profile; FreeCAD Gears
     workbench GPL-3.0 and Gates figures).
   - We prove them by test: print pulleys, mesh real belts, and measure fit, backlash and wear.
   - Rows carry evidence I / D until those tests pass, then a test-result basis.
-  - Buying ISO 13050 stays optional, only for cross-checking.
+  - Paid standards (ISO 13050 and the like) are not bought or used, not even to cross-check. Open sources and expired
+    patents only.
 - **Not held:**
   - pulley minimum teeth for GT / HTD;
   - power and tension rating;
