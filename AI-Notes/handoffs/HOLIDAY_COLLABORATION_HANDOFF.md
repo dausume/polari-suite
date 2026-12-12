@@ -495,3 +495,17 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - used-DB boot: 0 CRASHED, 0 tracebacks, live derive ok;
     - privacy scan clean.
   - **Note:** that boot's DB held no earlier kit rows, so the new-column migration on old kit rows was not exercised.
+- **2026-12-12, econ-core: econ/mbl1-20261212 merged into framework dev-holiday as be70a373 (arcs mbl-1 + mrl-1).**
+  - **New modules:**
+    - mech_belts: 96 cited rows, mbl-pulley and mbl-drive-check, page /display/mech-belts;
+    - mech_rails: 159 cited rows, mrl-life and mrl-rail-length, page /display/mech-rails.
+  - **Rulings:** D-mbl-1..4.
+  - **Findings:**
+    - a 10 mm smooth idler on the tooth side of a GT2 belt fails Gates' 25.5 mm rule;
+    - an MGN7 rail at 200 mm has no valid hole layout.
+  - **Checklist:**
+    - selftests 16/16 and 13/13;
+    - module tests at baseline;
+    - used-DB boot: 0 CRASHED, 0 tracebacks, all four checks run live;
+    - privacy scan clean (the two hits are the selftest's own path pattern).
+  - **Open:** whether to buy ISO 13050 (CHF 204); a USPTO check of the GT / HTD patents.

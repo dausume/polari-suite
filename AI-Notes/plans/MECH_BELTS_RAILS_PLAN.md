@@ -1,0 +1,83 @@
+# Belts, pulleys, chains and rails as dedicated modules (arcs mbl + mrl)
+
+Dustin, 2026-12-12: "Should we perhaps have something dedicated to belts and pulleys. All of these look like valid
+things we need, especially the pulleys and belts and rails, it may be worthwhile to look for more broad open standards
+of those while we are at this and try to pull more of those in all at once."
+
+## 1. What exists (survey 2026-12-12)
+
+- **mech:**
+  - GT2 belt rows: 6 / 9 mm wide, 1000 / 2000 mm long;
+  - GT2 pulley rows: 16T / 20T, 5 / 8 mm bore;
+  - belt analyses in mech/custom: belt_drive (two-pulley GT2 pitch-line), belt_duty, belt_motor, belt_search;
+  - MGN7 rail and its mount pattern, LM bushings, V-wheels, 2020 / 3030 extrusion;
+  - bench_rail_interfaces.
+- **gears:** gear types, meshes, trains, kinematics and planetary (its own module).
+- **mech_screw:** lead / ball screws, threads.
+- **Arms surveyed** (ROBOT_ARM_STANDARDS_PLAN.md) need, beyond these: HTD3M, T5 16 mm, MGN7C carriages, 6 mm rods,
+  4040 / 6060 extrusion, flanged idler bearings.
+
+## 2. Shape (proposed; adopt by judgement)
+
+- **mech_belts:** synchronous belt profiles, V / ribbed / flat / round belts, roller chain, and pulleys / sprockets /
+  idlers as profile-family rows. Each family holds its profile geometry, standard widths, lengths and tooth counts,
+  minimum teeth, and rating method, all with sources.
+  - Parametric pulley and sprocket generators come from openly licensed generators only.
+  - The belt-length and drive analyses move here from mech.
+- **mech_rails:** profile rail guides (MGN / MGW / HGR / HGW...), round shafts + linear ball bushings + supports,
+  V-slot wheels on extrusion, drawer slides, dovetail / crossed-roller slides.
+  - Load ratings (C, C0, moments) and the rated-life formula, so a rail is checked like any part.
+  - Interchangeability across makers is recorded.
+- **Old code stays until a tested replacement exists.** mech's belt analyses keep working, and its GT2 / MGN7 rows get
+  aliases into the new families (object-rename arc, queued migration) rather than a hard move.
+- **Licensing:** dimensions with citations from any source; designs and generator code only under open licences;
+  profiles under patent only once the patent is past its full term (e.g. GT2 / PowerGrip GT: check).
+
+## 3. Evidence
+
+- research_notes/transmission_belts_pulleys_chains.md
+- research_notes/linear_motion_rails_guides.md
+
+## 3a. Rulings (adopted by judgement 2026-12-12, D-mbl-1..4)
+
+- **D-mbl-1 Generic names:** rows use generic profile codes (2M curvilinear, T5, 5M, 08B). GT, HTD, PowerGrip, Micro-V
+  and Taper-Lock are Gates / maker trade names and stay aliases only.
+- **D-mbl-2 Tables verbatim:**
+  - the research seed blocks are copied unchanged into code-owned rows;
+  - a second source for the same size is a second row (suffix -b), never merged or averaged;
+  - OCR? tables need a digit check before being treated as exact.
+- **D-mbl-3 Pulley minimum vs idler rule:** a pulley's minimum teeth comes only from a stated pulley minimum
+  (min_teeth) or the ISO 606 sprocket range, never from the idler rule. For GT2 / HTD no pulley minimum is held, so
+  the verdict is unknown.
+- **D-mbl-4 Patents:** GT-like curvilinear tooth patents found are past full term (US 4,515,577 2002; US 4,605,389
+  2005; HTD US 3,756,091 ~1990), per Google Patents estimates. A one-time USPTO check is owed (as D-msj-1).
+
+## 3b. Findings the checks now make
+
+- **Idlers:** a 10 mm smooth F623 idler running on the tooth side of a 2 mm curvilinear (GT2) belt is below Gates'
+  smooth-idler rule (25.5 mm). The common printer practice fails mbl-drive-check, so existing designs using it should
+  be re-checked.
+- **MGN7 at 200 mm** (the MSG gripper's long rail) has no hole layout meeting E_min 5 <= E <= P/2 = 7.5. E_min is
+  third-party evidence (NopSCADlib); HIWIN does not print it.
+- **HIWIN ratings change by edition** (HGH15CA C 11.38 kN in 2005, 14.7 kN in 2023), so each row keeps its edition.
+
+## 3c. Open
+
+- **ISO 13050:2022** (CHF 204) is the only authoritative source for curvilinear groove geometry. Buying it is
+  Dustin's decision.
+- **Not held:**
+  - pulley minimum teeth for GT / HTD;
+  - power and tension rating;
+  - chain length and chain power;
+  - THK / NSK / Misumi / Bosch block tables;
+  - T-nut tables;
+  - V-wheel load ratings.
+
+## 4. Phases
+
+- **mbl-1 (built and merged be70a373, 2026-12-12):** 96 reference rows, mbl-pulley + mbl-drive-check, page
+  /display/mech-belts; selftest 16/16. Was planned as: families + seed rows (synchronous, V / ribbed, chain), with pulleys / sprockets from formulas.
+- **mbl-2:** move the belt drive analyses here, behind aliases; generators.
+- **mrl-1 (built and merged be70a373, 2026-12-12):** 159 reference rows, mrl-life + mrl-rail-length, page /display/mech-rails;
+  selftest 13/13. Was planned as: rail families + rows with load ratings and life check.
+- **mrl-2:** carriage / bushing / wheel geometry generators, and fit checks against arms and gantries.
