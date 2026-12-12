@@ -81,7 +81,7 @@ thermal jam / loosening).
   `PartTemperatureBehaviour` as windows; mech network losses (motor I²R, friction) as heat sources.
 - **tsc-5** — transient scenarios: day cycle, duty cycles (press cycles per day, charge / discharge), warm-up time.
 
-## 4. Rulings (proposed by econ-core, 2026-12-12; Dustin to confirm or change)
+## 4. Rulings (proposed by econ-core 2026-12-12; adopted the same day under Dustin: "on other issues just go with your judgement")
 
 - **D-tsc-1** — its own module `thermal_schematics` and engine, not a domain added to the mechanical network: the
   mechanical sim is an explicit RK4 for motion; thermal networks are stiff and nonlinear (radiation, natural

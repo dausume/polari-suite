@@ -413,3 +413,20 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
       page was seeded, and a live tsc-run-solve wrote a run (verdict occurs);
     - privacy scan clean.
   - Plan: AI-Notes/plans/THERMAL_SCHEMATICS_PLAN.md. Data: AI-Notes/plans/research_notes/thermal_schematics_data.md.
+- **2026-12-12, econ-core: econ/wks1-20261212 merged into framework dev-holiday as 3bddef6e (arc wks-1, worksites).**
+  - **Module `worksites`:**
+    - Worksite, WorksiteCondition (set by hand; unstated = unknown), WorksiteMachine, WorksiteCertification,
+      WorksitePolicy (certification required, material allow / block / any, supervision, PPE).
+    - worksite-check gives the verdict on a profile x machine x material x work at a site.
+    - Page /display/worksites.
+    - A thermal schematic may name a worksite as its environment.
+  - **Seeds:** Nova Labs (from shopprofiles), Dustin's workshop, and an example PLA-only library makerspace.
+  - **Checklist:**
+    - selftests: worksites 20/20, thermal_schematics 32/32, shopprofiles 32/32, mech_access 41/41;
+    - module tests at baseline;
+    - used-DB boot: existing DB, 0 CRASHED, 0 tracebacks, analyses 408 → 411. Live checks gave blocked verdicts.
+      tsc-run-solve at the workshop refused until the ambient was set, then solved at −5 / 38 °C;
+    - privacy scan clean.
+  - **Rulings adopted 2026-12-12** under Dustin's "on other issues just go with your judgement": D-wks-1..5,
+    D-tsc-1..5, D-mfd-4, and the 150-stroke hand-press knob (kept as a knob).
+  - Plan: AI-Notes/plans/WORKSITES_PLAN.md.

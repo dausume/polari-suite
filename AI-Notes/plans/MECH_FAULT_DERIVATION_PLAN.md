@@ -143,6 +143,9 @@ A fault is derived, not hand-listed. Each step reuses what exists:
   - Neither view invents scores.
 - **D-mfd-4 (not asked; the existing knobs-and-suggestions rule):** detection, guards and revisions are suggest-only rows that a person accepts? Recommended: yes. This is
   the existing knobs-and-suggestions rule.
+- **D-mfd-4 adopted 2026-12-12** (Dustin: "on other issues just go with your judgement"): yes, suggest-only.
+- **Hand-stroke knob (150 strokes per close), adopted as is 2026-12-12 on the same authority.** It stays a knob (basis
+  knob, provisional): over it grades needs-check, never fail. It is changed by editing the knob, not the code.
 - **D-mfd-5 (mfd-4), RULED: "both electric and by hand solutions that can solve large press cases".**
   - The test case is a press FAMILY, not one coupon press:
     - one parametric frame / platen / drive design sized from the panel and pressure (the coupon at about 20 tf up to
