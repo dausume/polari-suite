@@ -115,4 +115,14 @@ bought parts (servos, Damiao motors) are allowed inside them.
   - KitHandler rows linked to their arm rows;
   - correct the OM-X licence text to Apache-2.0 (official repo).
 - **arm-2:** flange adapter generator (small tier to ISO tier), with a fit check against KitGripOption.
+- **arm-4 (Dustin, 2026-12-12: "if it is possible to regenerate all parts from math definitions now, then it is
+  fine. If not we have more math definitions to flush out"):** math definitions for every arm part, so any part
+  regenerates from rows.
+  - **Not possible yet.** Today only belt / pulley pitch geometry and rail / bushing dimensions exist as math or rows.
+    Arm links, servo horns, flange couplers, printed reducers (Thor differential, PAROL6 HTD stages), brackets and
+    grippers do not.
+  - Each part becomes a parametric generator (part math-model rows, at-* PartArchetypeDefinition).
+  - The downloaded CAD (~/mech-app/incoming/robot-arms) is the reference our generated geometry is compared against
+    (bounding box, hole patterns, mass).
+  - **Downloads stay,** including the OpenArm release tarballs, until every part regenerates and matches.
 - **arm-3:** SO-101 and PAROL6 as MechAssembly rows (bill of materials, kit them with maker_kits).

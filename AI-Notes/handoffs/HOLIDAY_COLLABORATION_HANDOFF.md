@@ -509,3 +509,9 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - used-DB boot: 0 CRASHED, 0 tracebacks, all four checks run live;
     - privacy scan clean (the two hits are the selftest's own path pattern).
   - **Open:** whether to buy ISO 13050 (CHF 204); a USPTO check of the GT / HTD patents.
+- **2026-12-12, econ-core: suite dev-holiday history rewritten and force-pushed (Dustin approved).**
+  - **Why:** today's commits from the thermal notes (7bfd6aa) through the mbl merge leaked local machine paths. They
+    are scrubbed to ~/ and <scratchpad>/; content is otherwise unchanged.
+  - **Hashes:** old head 7e3de9d, new head 8caa5b7.
+  - **If you fetched dev-holiday before this:** run `git fetch && git reset --hard origin/dev-holiday` on a clean
+    tree. Do not merge the old commits back.
