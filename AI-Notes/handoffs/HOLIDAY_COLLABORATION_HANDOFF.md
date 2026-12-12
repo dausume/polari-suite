@@ -439,3 +439,14 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - used-DB boot: 0 CRASHED, 0 tracebacks, analyses 412. Live runs agree with mech; the variant picked was an M2
       screw, so both returned no tool, and the site rules are proven by the selftest only;
     - privacy scan clean.
+- **2026-12-12, econ-core: econ/wks3-20261212 merged into framework dev-holiday (arc wks-3).**
+  - **Ownership** of worksites and machines, plus membership-required policies.
+  - **New rows:** WorksiteMembershipTier (fee unstated = unknown), WorksiteMembership, PersonAvailability.
+  - **New analyses:** worksite-access, worksite-work-plan, worksite-routing-check, worksite-set-availability.
+  - **Checklist:**
+    - selftests: worksites 45/45, mech_access 41/41, shopprofiles 32/32, thermal 32/32;
+    - module tests at baseline;
+    - used-DB boot: 0 CRASHED, 0 tracebacks, analyses 416; live runs as expected;
+    - privacy scan clean.
+  - **Nova Labs fees are not recorded:** the pricing page is a Notion page a fetch cannot render. Dustin could paste
+    the tiers.

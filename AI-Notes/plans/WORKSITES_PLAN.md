@@ -68,9 +68,33 @@ Analyses (each with a one-node solution):
     ToolAccess row is not named twice.
   - An unknown rule (e.g. no material policy) leaves the candidate in place, undetermined, with a `site:` gap.
   - Supervision / PPE are carried as `site_conditions`.
-- wks-3: material policies follow material families (e.g. "PLA and PLA blends"), via the arc mfr family tree.
-- wks-4: hazard classes (fume, dust, resin, hot work), so policies can name hazards rather than materials; connect to the byproduct-closure rule.
-- wks-5: certification expiry and renewal dates.
+- **wks-3 (built 2026-12-12; Dustin: "assign ownership and/or membership and types of workspaces, and cost to retain
+  access ... access hours limit how much a person could possibly choose to work ... define individual people and their
+  availability and certifications ... whether a workspace or tool is personal or privately owned and be able to
+  determine policies based on that"):**
+  - **Ownership** on Worksite and WorksiteMachine. A private site needs standing; another person's personal machine
+    needs its owner's permission. Policies can match on ownership, and `membership-required` names the roles that
+    satisfy it.
+  - **WorksiteMembershipTier:** fee per period (unstated = unknown), access hours, hours cap.
+  - **WorksiteMembership:** a person's role and tier at a site.
+  - **PersonAvailability:** weekly windows and a weekly maximum, set by hand.
+  - **People are AccessProfiles.** Household's PersonSchedule / PersonSkill were surveyed. They are meal-planning busy
+    blocks and kitchen skills, and are not imported (household is not a dependency); reading them is a later step.
+  - **Analyses:**
+    - worksite-access (hours a week = availability x tier hours x site hours, capped; cost);
+    - worksite-work-plan (weeks and cost for a job of N hours);
+    - worksite-routing-check (a making / assembly routing, step by step);
+    - worksite-set-availability.
+  - The part-feasibility hook now also turns "membership at <site>" and "<owner>'s permission" into unlock steps.
+  - **Nova Labs, cited 2026-12-12:**
+    - "Get 24/7 access with Key Membership" (nova-labs.org);
+    - "Move up to Key or Business IC Membership for 24/7 access" and "only members can come back to use the tools"
+      (novalabs.wildapricot.org).
+    - Fees are NOT recorded: the pricing page is a Notion page that renders only in a browser. Other levels' hours
+      are not stated.
+- wks-4: material policies follow material families (e.g. "PLA and PLA blends"), via the arc mfr family tree.
+- wks-5: hazard classes (fume, dust, resin, hot work), so policies can name hazards rather than materials; connect to the byproduct-closure rule.
+- wks-6: certification expiry and renewal dates.
 
 ## 4. Rulings (D-wks; adopted 2026-12-12 under Dustin: "on other issues just go with your judgement")
 
