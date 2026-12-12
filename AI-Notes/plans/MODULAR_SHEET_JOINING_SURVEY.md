@@ -866,3 +866,109 @@ chain of units.
     needs-check, never passes: a bench test is owed.
   - Shaft torsion is also checked.
 - **Selftests:** jig_generation 197/197 with FreeCAD (every new solid is one valid solid); mech_screw 41/41.
+
+### mor-2: units, assemblies, wood damping (built 2026-12-11), and mpr-1: machine protection
+
+Dustin, 2026-12-11, asked for plywood origami that layers into thicker parts and gives shapes for damping and shock
+absorption in mostly steel or aluminium assemblies, without losing rigidity and while improving longevity. The
+research is in `ORIGAMI_PLYWOOD_DAMPING_RESEARCH.md`.
+
+**Rulings from the conversation**
+- Folded wood goes in parallel with the metal, or as a shear layer between metal faces. It never sits in series as a
+  clamped shim.
+- One-time crush fuses are for faults only: press over-closure, axis over-travel, missed blow. They are not a
+  per-cycle consumable.
+- A crushed fuse must physically stop the machine:
+  - a coded break-wire in the hardware enable loop and / or a geometry lock;
+  - Polari records the fuse state and checks that a detection channel exists; it is not the enforcement.
+
+- Dustin, later the same day: also shear pins, and account for other machine fault systems. The crush fuse moved
+  into a new module, `mech_protection` (see below), before the merge.
+
+**Rows:** `OrigamiUnit`, `OrigamiAssembly`, `OrigamiJointInstance` and `OrigamiDampingElement`, as in the §4a
+table. A new line pattern, `line-kerf-dense-linear`, has two birch plywood capability rows (R >= 50 mm at
+3 and 4 mm; Grasos 2026, CC BY 4.0).
+
+**Checks**
+- **Mobility:** Gruebler 3-D, M = 6(N − 1) − Σc. Family defaults are an inference and can be overridden per joint.
+- **D-msj-4 error budget:**
+  - grid or self-locating datum = the worst single joint;
+  - chain = worst case and RSS along the longest run;
+  - a loop needs a closure member.
+- **Wood-at-metal hard limits:**
+  - MC ≤ 15 % (FPL-GTR-220);
+  - ≤ 80 °C (Wood Handbook ch. 18);
+  - aluminium isolated from wood;
+  - 300-series stainless fasteners;
+  - bearing, not clamp friction (Wakashima 2019: about 15 % of the clamp force left at 50 years);
+  - wood in series in the metal path is refused.
+- **Damping:**
+  - η_mode = f η_wood + (1 − f) η_metal (modal strain energy, Everstine & Marcus 1985 NTRS);
+  - f is stated, or k_e/(k_e + k_m) for a parallel element;
+  - the band must cover the service MC and temperature;
+  - reversed-bending fatigue ≤ 28 % MOR (Table 5-17). Past 30e6 cycles is a needs-check.
+**Selftest 63/63:**
+- Mobility hand counts, including the mechanism and loop cases.
+- Chain worst case and RSS.
+- Damping example with stated bands (spruce ζ from Merhar 2024 → η = 2ζ; steel from Aggogeri 2017):
+  - f = 0.1 gives η 0.0015–0.0027, 2.5–2.7× bare steel;
+  - only material damping: joints, which dominate, are not modelled.
+
+jig_generation 198/198 still passes after the pattern-scoped capability lookup.
+
+**Owed**
+- Every test in the research report's table, most of all:
+  - folded-wood crush plateaus (every crush-fuse guard stays `unknown` without one);
+  - hinge fatigue;
+  - plywood, cork and self-bonded loss factors;
+  - the steel–cork–plywood constrained-layer test;
+  - break-wire placement and false-trip tests.
+- Not built:
+  - the fuse go/no-go gauge (jig_generation);
+  - FOLD import and export;
+  - RKU / FE strain-energy fractions for shear layers;
+  - the enable-loop wiring, which belongs to the embedded / electrical arc.
+
+**mpr-1: `mech_protection` (built 2026-12-11, branch econ/mech-protection-20261211, requires mech)**
+
+`MechFaultGuardKind` seeds 14 kinds, with functional descriptions only and no trip numbers:
+- shear pin;
+- crush fuse, pointing at an `OrigamiUnit`;
+- ball-detent torque limiter;
+- slip clutch;
+- breakaway mount;
+- relief valve;
+- burst disc;
+- electrical fuse;
+- breaker;
+- motor current limit / stall detection;
+- thermal cutout;
+- limit switch;
+- hard stop;
+- controller watchdog.
+
+A kind's firmware detections name firmwarefaults Technique rows (watchdog, timeout-fsm). `MechFaultGuard` is one
+fitted device.
+
+Checks:
+- **`mpr-guard-check`:**
+  - trip band with its source;
+  - trip low ≥ margin × normal;
+  - trip high × path factor < capacity;
+  - fault energy for absorbers;
+  - detection: a sacrificial guard that does not cut the energy needs a break-wire, contact, geometry lock or motion
+    check (inherent or none is refused);
+  - state;
+  - the fold check of a crush fuse's unit.
+- **`mpr-path-check`:** along one load path, in one unit:
+  - trip bands must not overlap;
+  - all below the weakest member;
+  - none trips in normal running;
+  - resettable guards trip before sacrificial ones.
+- **`mpr-shear-pin-size`:**
+  - nominal F = n(πd²/4)τ_u, T = Fr, with τ_u from core `shearStrength`;
+  - always a needs-check: break a batch to set the band.
+
+Selftest 34/34.
+
+Owed: pin batch tests and fuse crush tests.

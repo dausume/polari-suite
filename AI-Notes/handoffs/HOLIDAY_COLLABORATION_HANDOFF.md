@@ -350,3 +350,37 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - privacy scan clean;
     - genuine used-DB boot: existing DB, 0 CRASHED, 0 tracebacks, 2 analyses + 2 solutions seeded,
       PlantCompositeInterface served.
+- 2026-12-11 econ-core: merged `econ/mech-protection-20261211` (80da84f4 mor-2 + 3b9cade0 mpr-1) into framework
+  `dev-holiday` as **a2d66123** (`--no-ff`, pushed).
+  - **mor-2 (material_origami):**
+    - New rows: `OrigamiUnit`, `OrigamiAssembly`, `OrigamiJointInstance`, `OrigamiDampingElement`.
+    - The assembly check covers Gruebler mobility, the D-msj-4 error budget and closure, and the wood-at-metal hard
+      limits:
+      - MC ≤ 15 %;
+      - ≤ 80 °C;
+      - aluminium isolated;
+      - stainless fasteners;
+      - bearing, not clamping;
+      - no wood in series.
+    - The damping check estimates the loss factor by modal strain energy, with fatigue ≤ 28 % MOR.
+    - New kerf-plywood fold rows (Grasos 2026). A fold-capability row that names a line pattern now holds only for
+      that pattern.
+    - Research basis: `AI-Notes/plans/ORIGAMI_PLYWOOD_DAMPING_RESEARCH.md`.
+  - **mpr-1, new module `mech_protection` (requires mech; registered in app_taxonomy, module_loading,
+    feature_imports and the polariServer seed list):**
+    - 14 guard kinds, and `MechFaultGuard` for each fitted device.
+    - Checks: guard, load path (trip order, resettable before sacrificial), shear-pin sizing.
+    - Sacrificial guards must have a stopping detection: coded break-wire in the enable loop, contact, geometry lock
+      or motion check.
+    - The crush fuse moved here from material_origami before the merge, so no DB ever got `OrigamiCrushFuse`.
+  - Checklist:
+    - material_origami 63/63;
+    - mech_protection 34/34;
+    - jig_generation 198/198 (FreeCAD);
+    - manifests 35/36 (baseline);
+    - app_taxonomy 9/9;
+    - module_dependencies 14/14;
+    - lazy_imports 21/23 (baseline);
+    - privacy scan clean;
+    - genuine used-DB boot: existing DB, 0 CRASHED, 0 tracebacks, +6 analyses / solutions, 14 guard kinds,
+      fold capability 39 → 41, all new tables served.
