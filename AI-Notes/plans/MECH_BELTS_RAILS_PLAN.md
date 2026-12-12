@@ -63,8 +63,14 @@ of those while we are at this and try to pull more of those in all at once."
 
 ## 3c. Open
 
-- **ISO 13050:2022** (CHF 204) is the only authoritative source for curvilinear groove geometry. Buying it is
-  Dustin's decision.
+- **D-mbl-5 (proposed 2026-12-12; adopt by judgement): curvilinear pulley grooves are self-made, not bought.**
+  - ISO 13050 is a sold, copyrighted standards document, not open. The profile itself is free to implement: its
+    dimensions are facts, and the tooth-form patents have expired (D-mbl-4).
+  - We generate grooves from the open rack parameters already held (h, H, r0, r1, rs per profile; FreeCAD Gears
+    workbench GPL-3.0 and Gates figures).
+  - We prove them by test: print pulleys, mesh real belts, and measure fit, backlash and wear.
+  - Rows carry evidence I / D until those tests pass, then a test-result basis.
+  - Buying ISO 13050 stays optional, only for cross-checking.
 - **Not held:**
   - pulley minimum teeth for GT / HTD;
   - power and tension rating;

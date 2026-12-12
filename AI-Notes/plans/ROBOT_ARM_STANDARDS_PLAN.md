@@ -21,7 +21,7 @@ have and what kind of motors and the like they use. I would like to see if they 
 | BCN3D Moveo | MIT | stepper | NEMA17 / 23 / 14; PG5 planetary; printed T5 pulleys | TB6560 + RAMPS, 24 V | not stated | none | 271 mm box (350) |
 | Thor | CC BY-SA 4.0 | stepper | 7x NEMA17 (PG5 on J2 / J3); printed spur + differential wrist (~28:1, D) | A4988 + GRBL, 12 V | 750 g, ~422 mm (D) | 3x M3 on Ø40 | 290 mm (350, or 180 split) |
 | OpenArm 2.0 | CERN-OHL-S-2.0 | actuator | Damiao DM-J8009P / J4340P / J4340 / J4310 | CAN-FD 1/5 Mbps, 24 V | 4.1 kg, ~594 mm (D) | DM output 6x M3 on Ø27 | 162 mm (180); mostly machined Al + sheet |
-| OpenManipulator-X | **unclear** (CC BY 4.0 site footer only; CAD has no licence) | servo | 5x Dynamixel XM430-W350 | TTL 1 Mbps, 12 V | 500 g, 380 mm | FR12 frames, M2.5 | reference only |
+| OpenManipulator-X | **Apache-2.0** (official repo ROBOTIS-GIT/open_manipulator: LICENSE + 42 link meshes incl. OM-X; Dustin checked 2026-12-12) | servo | 5x Dynamixel XM430-W350 | TTL 1 Mbps, 12 V | 500 g, 380 mm | FR12 frames, M2.5 | sim meshes, may not be print-ready |
 
 **Grippers:**
 
@@ -100,8 +100,12 @@ bought parts (servos, Damiao motors) are allowed inside them.
   - SO-101: cheapest, servo-class, sets the 150 g drawer limit;
   - PAROL6: stepper-class, most catalogue overlap, ISO-adaptable gripper;
   - OpenArm: reference for the heavy class.
-- **D-arm-8 OpenManipulator-X is reference only** until ROBOTIS states a CAD licence. Its handler row moves back to
-  'unclear'.
+- **D-arm-8 (Dustin checked, 2026-12-12): OpenManipulator-X is open under Apache-2.0** from its official GitHub repo.
+  - The repo's LICENSE covers the software, the URDF and 42 link meshes (OM-X and its leader / follower variants).
+  - The meshes are simulation models: they may be simplified and include servo bodies, so they are not assumed to be
+    print-ready.
+  - The separately published print files (Onshape, Thingiverse) show no licence and are not used.
+  - The KitHandler row stays open; only its licence text changes (it cited the CC BY site footer).
 
 ## 4. Phases
 
@@ -109,6 +113,6 @@ bought parts (servos, Damiao motors) are allowed inside them.
   - catalogue rows for the three actuator classes, the flange patterns, the new bearing / fastener sizes and the
     printed reducers;
   - KitHandler rows linked to their arm rows;
-  - OM-X back to unclear.
+  - correct the OM-X licence text to Apache-2.0 (official repo).
 - **arm-2:** flange adapter generator (small tier to ISO tier), with a fit check against KitGripOption.
 - **arm-3:** SO-101 and PAROL6 as MechAssembly rows (bill of materials, kit them with maker_kits).
