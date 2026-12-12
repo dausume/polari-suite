@@ -398,3 +398,18 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - used-DB boots: 0 crashed, 0 tracebacks, analyses 399 → 404;
     - privacy scan clean.
   - Plan: AI-Notes/plans/MECH_FAULT_DERIVATION_PLAN.md.
+- 2026-12-12 econ-core: merged bd540df5 (econ/tsc1-20261212) into framework dev-holiday.
+  - **thermal_schematics (arc tsc, new):** lumped heat networks as rows: conduction, contact, convection by cited
+    correlations, radiation, fan and pump streams (W and BTU/h), heat sources, heaters on thermostats. A new engine,
+    materialsScience/engines/thermal_network.py, solves them at both ends of an ambient range.
+  - **Temperature windows:** cell charge ranges, fans, grease, winding classes, NdFeB grades, the press oil limit, and
+    CTE fits derived from the core materials. Each is graded occurs / near / clear / unknown.
+  - **Pages:** /display/thermal-bench, a configured page.
+  - **mech_faults:** a `thermal-window` detector with three rules, and two new failure modes.
+  - **Checklist:**
+    - selftests: thermal_schematics 32/32, mech_faults 33/33, mech_press 25/25, composition 75/75;
+    - module tests at baseline: manifests 35/36, lazy_imports 21/23, taxonomy 9/9, dependencies 14/14;
+    - used-DB boot: existing DB, 0 CRASHED, 0 tracebacks, analyses 404 → 408. Every thermal table was served, the
+      page was seeded, and a live tsc-run-solve wrote a run (verdict occurs);
+    - privacy scan clean.
+  - Plan: AI-Notes/plans/THERMAL_SCHEMATICS_PLAN.md. Data: AI-Notes/plans/research_notes/thermal_schematics_data.md.
