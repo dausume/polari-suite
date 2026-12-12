@@ -450,3 +450,16 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - privacy scan clean.
   - **Nova Labs fees are not recorded:** the pricing page is a Notion page a fetch cannot render. Dustin could paste
     the tiers.
+- **2026-12-12, econ-core: econ/prj1-20261212 merged into framework dev-holiday as 304686b7 (arc prj-1).**
+  - **What it adds:** the maker_projects module and the Project Management page (/display/projects).
+  - **Assessment:** each project gets a viability verdict, steps, cost and gaps, with routes in this order: member
+    access, get certified, recruit, open kit, assembled open tool, commercial open-flashable, commercial closed.
+  - **Schedules:** people's own maker-time CalendarEvents now feed worksite hours.
+  - **Commercial products (D-prj-6, Dustin):** recorded only as a checklist (meets_json). Plan:
+    AI-Notes/plans/MAKER_PROJECTS_PLAN.md.
+  - **Checklist:**
+    - selftests: maker_projects 31/31, worksites 45/45, mech_access 41/41, shopprofiles 32/32, thermal 32/32;
+    - module tests at baseline;
+    - used-DB boot: 0 CRASHED, 0 tracebacks; all five maker-project solutions ran live (the mill test project was
+      viable-after-steps with the Milo kit at USD 999.99);
+    - privacy scan clean.
