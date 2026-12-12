@@ -129,6 +129,48 @@ rule. Audit of the merged rows (be70a373):
 
    Until then those values are unknown, never borrowed from a catalogue.
 
+### D-mbl-6 (RULED, Dustin 2026-12-12): "remove the not open ones completely"
+
+This supersedes the "secondary reference" idea in mbl-1b point 2 above. Catalogue, distributor and no-licence data is
+**removed**, not kept as a flagged cross-reference. A value with no open source stays unknown until our own math
+replaces it.
+
+**What mbl-1b / mrl-1b did (built 2026-12-12, branch econ/mbl1b-20261212):**
+- **Belts.** Live rows are now 57, from:
+  - FreeCAD Gears timinggear.py, vendored at 1c27042 (GPL-3.0): G 1.5-8M and H 3/5/8M;
+  - NopSCADlib belts.scad / pulleys.scad: T2.5 / T5 / GT strips, 16 pulleys and idlers;
+  - Wikipedia: ANSI chain;
+  - bd_warehouse: keys and flanged idlers;
+  - our PD / OD math;
+  - open generators.
+
+  The 76 old rows with no open basis are emptied stubs.
+- **Rails.** Live rows are now 74, from:
+  - NopSCADlib rails.scad: MGN5-15, SSR15, HGH15/20 and 11 carriages;
+  - NopSCADlib linear_bearings.scad: 17 LM bushings;
+  - SK / SCS supports;
+  - V-slot / T-slot (NopSCADlib, ExtrusionWB LGPL, bd_warehouse);
+  - V-wheels (MIT, OpenBuilds CC BY-SA);
+  - open generators.
+
+  The 121 old rows are emptied stubs. Brand names remain only as compatibility notes, never as a value source.
+- **Stubs.** Seeding never deletes, so a row an instance already holds converges to an empty stub: family
+  `removed`, data `{}`, no source. The checks ignore stubs.
+- **Checks now:**
+  - **Pulley PD / OD:** kept, open.
+  - **Minimum teeth and idler rules:** unknown. The Gates 25.5 mm smooth-idler rule and the BRECOflex T5 minimum
+    are gone.
+  - **Rail length:** our rule on NopSCADlib P / Emin. As many holes as fit, centred; no upper E limit held. MGN7
+    200 mm is now 13 holes at E 10 mm, where the old HIWIN E <= P/2 rule said no valid layout.
+  - **Life:** exponent 3 / 3.33 from Wikipedia (CC BY-SA). No open C is held for any guide, so life is unknown.
+- **Owed (our own math):**
+  - load ratings from Hertz / Lundberg-Palmgren theory on our own geometry;
+  - minimum pulley and idler size from belt bending;
+  - tooth shear and power ratings;
+  - V / poly-V grooves;
+  - patent tooth geometry;
+  - all proven by test.
+
 ## 4. Phases
 
 - **mbl-1 (built and merged be70a373, 2026-12-12):** 96 reference rows, mbl-pulley + mbl-drive-check, page

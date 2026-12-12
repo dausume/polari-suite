@@ -515,3 +515,18 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
   - **Hashes:** old head 7e3de9d, new head 8caa5b7.
   - **If you fetched dev-holiday before this:** run `git fetch && git reset --hard origin/dev-holiday` on a clean
     tree. Do not merge the old commits back.
+
+### 2026-12-12 — mbl-1b / mrl-1b merged (framework 1c2ecbce): belts and rails open sources only (D-mbl-6)
+
+Dustin: "remove the not open ones completely".
+- **Rows now:**
+  - mech_belts: 57 open rows (FreeCAD Gears vendored GPL-3.0, NopSCADlib, Wikipedia chain, bd_warehouse);
+  - mech_rails: 74 open rows (NopSCADlib rails / carriages / LM, supports, extrusions, V-wheels).
+- **Removed rows:** 76 + 121 catalogue / no-licence rows. On existing DBs they become emptied `removed` stubs via
+  `_converge`; the checks ignore them.
+- **Checks:**
+  - minimum teeth, idler rules and guide life are unknown until our own math exists;
+  - rail length uses our centred-hole rule on NopSCADlib data;
+  - analyses and run solutions now converge from code.
+- **Used-DB boot:** existing DB restored, 0 CRASHED, 0 Traceback, 199 rows converged.
+- **Selftests:** belts 19/19, rails 15/15. Module tests at baselines.
