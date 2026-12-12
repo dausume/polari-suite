@@ -168,6 +168,29 @@ A fault is derived, not hand-listed. Each step reuses what exists:
   - 12 `fm-mech-*` failure modes with locus `element`.
   - Selftest 29/29.
 
+- **mfd-4a, built 2026-12-11:** module `mech_press` on the same branch (4bafdf80).
+  - Datasheet component rows and `MechPressDesign`.
+  - `mpress-check` and `mpress-family`.
+  - In mech_faults: 15 press rules and `mfd-derive press=`.
+  - 6 more `fm-mech-*` failure modes.
+  - Selftests: mech_press 25/25, mech_faults 33/33.
+- **First family result (5 MPa, 200 C, S355 frame):**
+  - **200 × 200 mm (20 tf):** works by hand (2 × RC-256, Holmatro pump, 144 N handle, 48 strokes) and electric
+    (1 × RC-256, ZE3, under 10 s).
+  - **500 × 500 mm (128 tf):** the hand drive needs 214 strokes, over the knob (needs-check). Electric is
+    2 × RR-1006 with ZE3, about 1 min.
+  - **1 × 1 m (510 tf):**
+    - Hand needs 9 × RR-1006, about 860 strokes, and the pump reservoir fails: 6.0 L of oil to move against 1.8 L
+      usable.
+    - Electric is 6 × RR-1006 with ZE3, about 3 min. The trapped oil reaches the relief after about 4 K of warming.
+  - **Across all sizes:**
+    - crosshead deflection (0.15 mm/m) sets the frame depth;
+    - rod fatigue is unknown (no category held);
+    - heat into the hydraulics and platen guidance are needs-check.
+- **mfd-4b (next):**
+  - hydraulic and thermal mns element kinds, so the press is also a schematic network;
+  - mfd-2 suggestions and mfd-3 revisions exercised on these presses.
+
 ## 6. mfd-4: the binderless press family (D-mfd-5)
 
 **Ruling (Dustin 2026-12-11):** "both electric and by hand solutions that can solve large press cases".
