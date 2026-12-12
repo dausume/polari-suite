@@ -78,7 +78,8 @@ the CC BY-SA 4.0 Sheetpress [D for the parent licence, V for the seller's claim]
 Ruling D-prj-6 (Dustin, 2026-12-12): we keep no details or simulations of non-open-source products. A commercial
 product is recorded only as a checklist of the open reference tools it meets the standard of: yes, unclear (not
 checked) or no. Commercial routes only fill gaps, so little effort goes into them. Products that meet no open
-reference were dropped. The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
+reference were dropped. Open designs sold built (e.g. the Sovol SV08, GPL-3.0) are open tools, not commercial
+rows (D-prj-8). The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
 
 | product | maker | url | price (read 2026-12-12) | route | open firmware | meets the standard of |
 |---|---|---|---|---|---|---|

@@ -463,3 +463,12 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - used-DB boot: 0 CRASHED, 0 tracebacks; all five maker-project solutions ran live (the mill test project was
       viable-after-steps with the Milo kit at USD 999.99);
     - privacy scan clean.
+- **2026-12-12, econ-core: econ/prj1b-20261212 merged into framework dev-holiday as 9a58546d (arc prj-1b).**
+  - **Open tools are first class (D-prj-8):** each open design is a ManufacturingCapability with its own limits. Kits
+    and built units are offers of that tool. Only commercial products are defined against open tools.
+  - **Milo V1.5 and V2.0 are separate tools (D-prj-7).**
+  - **Old option rows:** prj-1 rows that are no longer seeded converge to route 'retired'.
+  - **Checklist:**
+    - selftest 36/36;
+    - booted twice on a DB that had run prj-1: 0 CRASHED, 0 tracebacks, and the 8 retired rows verified;
+    - privacy scan clean.

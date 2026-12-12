@@ -56,15 +56,16 @@ No ready-built Milo v1.5 or Cascade is sold by the maker or by a kit partner. Ev
 Ruling D-prj-6 (Dustin, 2026-12-12): we keep no details or simulations of non-open-source products. A commercial
 product is recorded only as a checklist of the open reference tools it meets the standard of: yes, unclear (not
 checked) or no. Commercial routes only fill gaps, so little effort goes into them. Products that meet no open
-reference were dropped. The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
+reference were dropped. Open designs sold built (e.g. the Sovol SV08, GPL-3.0) are open tools, not commercial
+rows (D-prj-8). The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
 
 | product | maker | url | price (read 2026-12-12) | route | open firmware | meets the standard of |
 |---|---|---|---|---|---|---|
-| Makera Carvera (ATC) | Makera | https://www.makera.com/products/carvera | USD 5199.0 | open-flashable | yes | milo-v1.5-cnc: yes |
-| Sienci AltMill MK2 2x4 (no spindle) | Sienci Labs | https://sienci.com/product/altmill-2x4/ | USD 2790.0 | open-flashable | yes | milo-v1.5-cnc: yes |
-| Genmitsu PROVerXL 4030 V2 | SainSmart | https://www.sainsmart.com/products/proverxl-4030-v2 | USD 1399.0 | open-flashable | partial | milo-v1.5-cnc: unclear |
-| Onefinity Machinist 16x16 | Onefinity CNC | https://www.onefinitycnc.com/product-page/machinistoriginal | USD 1504.5 | open-flashable | partial | milo-v1.5-cnc: unclear |
-| Carbide 3D Shapeoko 5 Pro | Carbide 3D | https://shop.carbide3d.com/products/shapeoko5 | USD 3550.0 | closed-superset | partial | milo-v1.5-cnc: yes |
+| Makera Carvera (ATC) | Makera | https://www.makera.com/products/carvera | USD 5199.0 | open-flashable | yes | milo-v1.5-cnc: yes, milo-v2.0-cnc: unclear |
+| Sienci AltMill MK2 2x4 (no spindle) | Sienci Labs | https://sienci.com/product/altmill-2x4/ | USD 2790.0 | open-flashable | yes | milo-v1.5-cnc: yes, milo-v2.0-cnc: unclear |
+| Genmitsu PROVerXL 4030 V2 | SainSmart | https://www.sainsmart.com/products/proverxl-4030-v2 | USD 1399.0 | open-flashable | partial | milo-v1.5-cnc: unclear, milo-v2.0-cnc: unclear |
+| Onefinity Machinist 16x16 | Onefinity CNC | https://www.onefinitycnc.com/product-page/machinistoriginal | USD 1504.5 | open-flashable | partial | milo-v1.5-cnc: unclear, milo-v2.0-cnc: unclear |
+| Carbide 3D Shapeoko 5 Pro | Carbide 3D | https://shop.carbide3d.com/products/shapeoko5 | USD 3550.0 | closed-superset | partial | milo-v1.5-cnc: yes, milo-v2.0-cnc: unclear |
 
 ## Gaps and open items
 

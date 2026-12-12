@@ -33,14 +33,14 @@ No US/EU dealer selling a *new*, fully built stock Voron 0.2 was found. eBay had
 Ruling D-prj-6 (Dustin, 2026-12-12): we keep no details or simulations of non-open-source products. A commercial
 product is recorded only as a checklist of the open reference tools it meets the standard of: yes, unclear (not
 checked) or no. Commercial routes only fill gaps, so little effort goes into them. Products that meet no open
-reference were dropped. The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
+reference were dropped. Open designs sold built (e.g. the Sovol SV08, GPL-3.0) are open tools, not commercial
+rows (D-prj-8). The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
 
 | product | maker | url | price (read 2026-12-12) | route | open firmware | meets the standard of |
 |---|---|---|---|---|---|---|
 | QIDI Q2 | QIDI Tech | https://qidi3d.com/products/qidi-q2 | USD 449.0 | open-flashable | partial | voron-0.2-fdm: yes |
 | Prusa CORE One+ kit | Prusa Research | https://www.prusa3d.com/product/prusa-core-one/ | USD 925.0 | open-flashable | yes | voron-0.2-fdm: yes |
 | Original Prusa MINI+ (semi-assembled) | Prusa Research | https://www.prusa3d.com/product/original-prusa-mini-semi-assembled/ | USD 508.33 | open-flashable | yes | voron-0.2-fdm: unclear |
-| Sovol SV08 | Sovol | https://www.sovol3d.com/products/sovol-sv08-3d-printer | USD 529.0 | open-flashable | yes | voron-2.4-350-fdm: unclear |
 | Bambu Lab P1S | Bambu Lab | https://us.store.bambulab.com/products/p1s | USD 349.0 | closed-superset | no | voron-0.2-fdm: yes, voron-2.4-350-fdm: no |
 | Bambu Lab P2S | Bambu Lab | https://us.store.bambulab.com/products/p2s | USD 449.0 | closed-superset | no | voron-0.2-fdm: yes |
 | Bambu Lab H2D | Bambu Lab | https://us.store.bambulab.com/products/h2d | USD 1449.0 | closed-superset | no | voron-0.2-fdm: yes, voron-2.4-350-fdm: no |

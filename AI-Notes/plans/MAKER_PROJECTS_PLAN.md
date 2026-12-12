@@ -87,28 +87,42 @@ working hours.
 - Needs and the add form.
 - Tool options (searchable).
 
-### Cited options
+### Open tools and cited options
 
-All read 2026-12-12, from four research notes: research_notes/tool_routes_voron0.md, tool_routes_voron24.md,
-tool_routes_cnc.md and tool_routes_laser_press.md.
+**Open tools are first class (D-prj-8).** Every open-source tool design is a ManufacturingCapability with its own
+limits, whether it is bought as a kit or fully built. A kit and a built unit of one design are the same tool, and an
+offer records only where it differs from the design (e.g. the FYSETC 0.2 kit's 260 C hotend).
 
-- **Open routes (kit-open, assembled-open): 18 rows.** Each has its licences, vendor specs and comparison with the
-  reference.
-- **Commercial routes: 23 checklist rows (D-prj-6).** Each holds the product, page, price, whether open firmware can
-  be flashed, and `meets_json`: which open references it meets the standard of (yes / unclear / no). Products that
-  meet none were dropped.
+An offer is matched to a need exactly like a machine at a worksite:
+- it is the named tool itself, or
+- it has the same process and its limits are at least the need's.
 
-**Reference capabilities seeded:**
-- milo-v1.5-cnc: 340 x 160 x 60 mm, from the Milo FAQ.
-- fabulaser-mini-laser: 600 x 400 mm, the author's claim.
-- binderless-hot-press-200 / -500 / -1000: mech_press press_family design targets (5 MPa, 200 C), basis knob.
+The open tools:
+- **Seeded by voron:** Voron 0.2, Voron 2.4 250 / 300 / 350, and the Sovol SV08 (GPL-3.0 design, so an open built
+  tool).
+- **Seeded by maker_projects (`_open_tools.py`):**
+  - Milo V1.5 and Milo V2.0;
+  - Voron Trident 350;
+  - Fabulaser Mini and OLSK Small Laser;
+  - the FAST lab sheet press, the Precious Plastic sheetpress and the Recreus 1x1 m press;
+  - our binderless hot presses at 200 / 500 / 1000 mm (basis knob).
+
+Limits are cited from the design's own documents, or derived (formula in the source, e.g. jack force / platen area).
+
+**Offers and checklist rows** (all read 2026-12-12):
+- **Open offers (kit-open, assembled-open): 18 rows**, each pointing at its open tool (tool_ref).
+- **Commercial checklist rows (D-prj-6): 22.** Each holds the product, page, price, whether open firmware can be
+  flashed, and meets_json (which open tools it meets the standard of: yes / unclear / no).
+- Every offer reports whether its open tool is simulated yet (the capability's tool_ref names a simulation model).
+  Only the Voron 0.2 and 2.4 350 are simulated today.
+- The Piccola CNC is left out until its announced open licence files are published.
 
 **Findings about the open routes:**
 - **Printers:**
   - Voron 0.2 and 2.4 kits are plentiful (LDO, Formbot, FYSETC).
   - Built Vorons are rare: voronkits.com and Fitzprints for the 2.4; only CN / IN builders for the 0.2.
-- **CNC:** Milo V1.5 kits are drying up. V2.0 (GPL-3.0, 348 x 210 x 120) is the successor, and moving the reference
-  to it is prj-2. No Cascade kit exists.
+- **CNC:** Milo V1.5 kits are drying up. V2.0 (GPL-3.0, 348 x 210 x 120) is the successor and its own reference
+  (D-prj-7). No Cascade kit exists.
 - **Laser:** no openly licensed laser is sold as a kit or built; the only route is to contact InMachines.
 - **Press:**
   - The open sheet presses (FAST lab, Precious Plastic) are well under 5 MPa, and nothing open reaches 5 MPa at 1 m.
@@ -121,9 +135,13 @@ own page. Re-read them before quoting.
 ## 3. Phases
 
 - **prj-1 (built 2026-12-12):** the above.
+- **prj-sim (Dustin 2026-12-12: "for open source tools we likely want to make them all fully simulated"):**
+  - give every open tool a full simulation model (as the Voron digital twins are), set its capability tool_ref;
+  - derive its limits from the simulation where the design does not state them (e.g. Trident Z height, press
+    force).
 - **prj-2:**
   - link options to supplychain SupplySourceProfile / PriceCitation;
-  - move the CNC reference to Milo V2.0;
+  - check the commercial CNC rows against Milo V2.0 (now 'unclear');
   - add a self-source route (print the parts on a member's printer: ToolAccess self-manufacturable);
   - assembly-hours per route into the weeks estimate.
 - **prj-3:**
@@ -148,8 +166,15 @@ own page. Re-read them before quoting.
   checklist of what open source options they can meet the same standards as. The commercial options are a way to fill
   gaps." A commercial product is one checklist row (meets_json). It carries no specs, comparison, notes or
   simulation, and it is offered only for a reference it is ticked "yes" (a fit) or "unclear" (unknown) against.
+- **D-prj-7 (Dustin, 2026-12-12):** Milo V1.5 and V2.0 are different use cases, so both are reference tools.
+  V1.5 is the smaller, cheaper mill (60 mm Z); V2.0 has more Y and Z travel. Needs name the one they want. The V2.0 kit
+  also meets V1.5 needs, but not the other way round.
+- **D-prj-8 (Dustin, 2026-12-12):** "kits and full sets of open source tools are both fully open source options that
+  can be first class simulated, only commercial non open source options should be defined strictly in reference to
+  open source equivalents." Each open design is its own tool, with its own limits and, in time, its own simulation.
+  Open offers are never compared with a "reference". Only commercial rows are defined against open tools.
 
 ## 5. Progress
 
-- **2026-12-12 prj-1:** maker_projects selftest 31/31 (with the D-prj-6 checklist); worksites 45/45; module-system tests at baseline; used-DB boot,
+- **2026-12-12 prj-1:** maker_projects selftest 31/31 (with the D-prj-6 checklist); prj-1b (D-prj-7, D-prj-8): 35/35; worksites 45/45; module-system tests at baseline; used-DB boot,
   then merged.

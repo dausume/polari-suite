@@ -33,11 +33,11 @@ Caution: voronldo.com / voron.cn advertise an "assembled Voron 2.4 R2 350, facto
 Ruling D-prj-6 (Dustin, 2026-12-12): we keep no details or simulations of non-open-source products. A commercial
 product is recorded only as a checklist of the open reference tools it meets the standard of: yes, unclear (not
 checked) or no. Commercial routes only fill gaps, so little effort goes into them. Products that meet no open
-reference were dropped. The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
+reference were dropped. Open designs sold built (e.g. the Sovol SV08, GPL-3.0) are open tools, not commercial
+rows (D-prj-8). The rows are seeded from `maker_projects/_tool_options.py` (COMMERCIAL).
 
 | product | maker | url | price (read 2026-12-12) | route | open firmware | meets the standard of |
 |---|---|---|---|---|---|---|
-| Sovol SV08 | Sovol | https://www.sovol3d.com/products/sovol-sv08-3d-printer | USD 529.0 | open-flashable | yes | voron-2.4-350-fdm: unclear |
 | QIDI Max4 | QIDI Tech | https://qidi3d.com/products/max4 | USD 1049.0 | open-flashable | partial | voron-2.4-350-fdm: yes |
 | Bambu Lab X1 Carbon | Bambu Lab | https://bambulab.com/en/x1 | USD 1199.0 | closed-superset | partial | voron-0.2-fdm: yes, voron-2.4-350-fdm: no |
 
