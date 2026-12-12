@@ -384,3 +384,17 @@ The split above was relayed by econ-core from Dustin (2026-12-11).
     - privacy scan clean;
     - genuine used-DB boot: existing DB, 0 CRASHED, 0 tracebacks, +6 analyses / solutions, 14 guard kinds,
       fold capability 39 → 41, all new tables served.
+- 2026-12-11 econ-core: merged 9c8e2a46 (econ/msc-port-20261211) and 9efc38e1 (econ/mfd1-20261211) into framework dev-holiday.
+  - **msc port:** msc-1/2/5 (assembly schematics and mechanical schematic components) had never been committed. It
+    existed only as untracked files in the live tree and is now ported (D-mfd-1). The live tree's other uncommitted
+    changes were left in place.
+  - **mech_faults (arc mfd):** faults derived from mechanical schematics through the existing checks. Each fault comes
+    with its condition, margin and consequence; the RPN view uses stated scores only.
+  - **mech_press:** a heated hydraulic press family, hand and electric, from a 200 mm coupon to a 1 m panel.
+  - **Composition:** 18 `fm-mech-*` failure modes.
+  - **Checklist:**
+    - selftests: msc 13/13 + 12/12, mech_faults 33/33, mech_press 25/25, composition 75/75;
+    - module tests at baseline: manifests 35/36, lazy_imports 21/23, taxonomy 9/9, dependencies 14/14;
+    - used-DB boots: 0 crashed, 0 tracebacks, analyses 399 → 404;
+    - privacy scan clean.
+  - Plan: AI-Notes/plans/MECH_FAULT_DERIVATION_PLAN.md.
