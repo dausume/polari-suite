@@ -99,6 +99,95 @@ The thresholds below are knobs until sourced (D-mrg-6).
 **Thresholds**
 - **D-mrg-6:** thresholds start as knobs (basis `knob`) with a warning band, until sourced.
 
+## 4b. Quantitative framework (Dustin, 2026-12-13): D-mrg-7..14
+
+Dustin's framework, pasted 2026-12-13, extends §2–4 from boundaries to three separate metrics. It covers:
+- conductors: electron Knudsen, Mayadas–Shatzkes, ballistic, confinement, skin, proximity;
+- cores: reluctance weight, saturation and nonlinearity, demagnetisation, hysteresis/eddy crossover, core skin depth;
+- micromagnetics: exchange length, wall width, superparamagnetic KV/kT and ωτ;
+- geometry: solenoid aspect, fringing, axial/radial ratio, active copper fraction;
+- windings: winding factor, field THD, torque ripple, fault capacity;
+- thermal and manufacturing: αΔT, Biot, Fourier, dielectric stress, winding position tolerance, winding tension;
+- implementation: an activation matrix, log-smoothstep activation, log-sensitivities, a registry schema and solver
+  accuracy levels.
+
+The closed-form values were spot-checked on 2026-12-13 and reproduce: MS α = 0.1 gives +14.6 %, α = 1 gives +139 %;
+surface 1 % at 2.925 µm; l_ex(Fe) 3.38 nm; δ_w 65.7 nm; 15 nm Fe gives KV/kT 20.48 and τ 0.78 s; reluctance weights;
+f_cross 233 Hz at 0.35 mm, which implies ρ_c ≈ 4.7e-7 Ω·m; solenoid error; axial/radial ratio; winding-factor copper
+loss; αΔT.
+
+**The three metrics**
+- **D-mrg-7: three metrics that are never conflated.**
+  - **Applicability** a(Π) ∈ [0, 1]: how appropriate a model is here.
+  - **Contribution** w_i = |Q_i| / Σ|Q_j|: the share of an output (loss, force) from one mechanism.
+  - **Sensitivity** S = ∂ln y / ∂ln x: what a parameter change does to performance.
+
+  A card reports all three. Contribution needs the loss breakdown, so copper-only cards report "contribution unknown
+  for unmodelled mechanisms", not 100 % copper.
+- **D-mrg-8: one registry row per physics model, replacing D-mrg-1's narrower boundary row.** `PhysicsModelApplicability`
+  (materialsScience core) holds:
+  - identity: model_id, category, model_type (baseline / correction / replacement), baseline_model;
+  - the regime number, as an EquationDefinition ref;
+  - regime bands (min, max, classification);
+  - activation start / full;
+  - required inputs and outputs;
+  - **threshold_type** ∈ {calculated-crossover, representative-property, engineering-heuristic};
+  - validation_status (heuristic → literature → measured);
+  - basis / source.
+
+  It follows the registry schema in Dustin's §13, stored as rows, not YAML.
+- **D-mrg-9: activation selects; it does not blend.** The log-smoothstep a(Π) = 3u² − 2u³ ranks and escalates models.
+  - Additive mechanisms (P_DC + P_skin + P_prox + core terms) are summed.
+  - Alternative models of the same phenomenon are never averaged unless that interpolation has been validated.
+  - An a(Π) above the escalation level requests the successor model or the solver (via the mpe resolver, D-mrg-5),
+    or names the gap.
+
+**Thresholds and values**
+- **D-mrg-10: thresholds carry their type.** Calculated crossovers (f_cross, the reluctance weight) are exact within
+  their model. Representative properties (λ_e = 39 nm, A_ex, K, B_s by material class) are inputs that need an open
+  source before they are stored as values; until then they are marked representative-unsourced. Engineering
+  heuristics (band edges) are knobs. Experiments replace heuristics progressively.
+- **D-mrg-11: sensitivity is computed numerically from the card itself.** It uses log finite differences around the
+  design point (step ±1 %, checked against ±2 %). Closed-form values (the solenoid F ∝ N²I²A/g², the reluctance-
+  weighted S_g = −2w_g) are cross-checks.
+  - The first use is ranking manufacturing improvements: gap, fill, wall, lamination against material changes.
+  - Sobol or global methods come later, for the coupled models.
+
+**Scope**
+- **D-mrg-12: the activation matrix columns are OUR levels (D-mfl-12).** They are FDM, resin, bladed FDM and the
+  explored wax-mould casting, plus the material scale of the core and magnet materials, evaluated separately.
+  - Microfab and nano columns stay in the registry for MATERIALS: bonded hexaferrite particle size, carbonyl iron and
+    magnetite powders, and any PVD copper go through the micromagnetic, superparamagnetic and Mayadas–Shatzkes
+    checks.
+  - They are not manufacturing levels to build.
+  - A large FDM motor with a nanoparticle core still gets the nano material checks.
+- **D-mrg-13: solver accuracy targets are a third, independent axis.**
+  - S0 ±20 %, S1 ±10 %, S2 ±5 %, S3 ±2 %, S4 ±1 %, S5 < 1 %: numerical error against a reference solution, not against
+    hardware.
+  - This is distinct from the engine tier T0–T3 (the cost a resolver ranks on) and from graded confidence AP1–AP9
+    (accountability).
+  - A study states its target. A sweep runs at S0–S1, and only shortlisted designs escalate.
+- **D-mrg-14: frame of reference.** Every frequency in a regime number is evaluated in the frame of the affected part:
+  - rotor back iron in a synchronous PM motor sees DC;
+  - SRM stator steel sees the phase pulse rate;
+  - harmonics are taken at their local temporal frequency, not their spatial order.
+
+### Motor regime numbers to build first (mrg-1), from the framework
+
+| Regime number | Type | Bands / activation |
+|---|---|---|
+| r_w / δ (skin), with R_AC/R_DC ≈ 1 + Π⁴/48 for Π < 1 | calculated + heuristic bands | 0.25 / 0.5 / 1 / 2 / 5 |
+| P_prox / P_DC, with P/l = π d⁴ ω² B² / (128 ρ) | calculated, B from the card's field | 0.01 / 0.05 / 0.1 / 0.3 / 1 |
+| R_gap / R_core = g μ_r / l_c and the weight w_g | calculated | the weight itself; it sets S_g and S_μ |
+| B / B_s and \|1 − μ_diff / μ_sec\| from the B-H row | representative + heuristic | 0.3 / 0.6 / 0.8 / 0.95; 0.05 / 0.2 / 0.5 |
+| t / 2δ_core and f_cross = 6 ρ W_h / (π² B² t²) | calculated (W_h needs a source) | 0.1 / 0.5 / 1 / 3 |
+| α ΔT, Biot, Fourier (pulsed) | calculated / heuristic | 1 / 5 / 10 / 20 %; 0.01 / 0.1 / 1 / 10 |
+| g / w_p (fringing), L / 2r (solenoid), active copper fraction | calculated / heuristic | as tabled |
+| k_w1 and copper loss ∝ 1 / k_w1²; field THD and per-harmonic eddy ratio | calculated | as tabled |
+| σ_position / d_wire against the level's ManufacturingLimit | heuristic | 0.01 / 0.05 / 0.1 / 0.25 / 0.5 |
+| Winding tension σ_w / σ_y | heuristic (σ_y needs a source) | 0.05 / 0.15 / 0.3 / 0.6 |
+| Electron Kn, MS α, KV / kT, ωτ, D / l_ex | calculated (inputs need sources) | material checks only (D-mrg-12) |
+
 ## 5. Slices
 
 - **mrg-0: DONE 2026-12-13** (framework f2439914).
@@ -106,9 +195,13 @@ The thresholds below are knobs until sourced (D-mrg-6).
     `validity_edges`.
   - Two equation rows: eq-axf-penetration-frequency and eq-axf-flat-top-speed.
   - Results: solid steel is valid to 0.143 rev/s; 0.5 mm laminations move the edge to 4.0 rev/s (current rise).
-- **mrg-1:** `ModelValidityBoundary` rows and the regime-number rows for §2, plus a `model-regime-check` analysis over
-  any card (PM and SRM first). Output: inside / near / outside per regime, the edge, the successor or gap, and the
-  needed linearity / time mode.
+- **mrg-1:** `PhysicsModelApplicability` rows (D-mrg-8) and regime-number EquationDefinition rows for the first
+  table above, plus a `model-regime-check` analysis over any motor card (PM and SRM first).
+  - Output per model: Π, its band, a(Π), and the successor or gap.
+  - Also the contribution weights where the card has the breakdown, and the needed linearity / time mode.
+- **mrg-1b:** a `model-sensitivity` analysis: numeric log-sensitivities of the card outputs (torque, copper loss,
+  rated current) to gap, fill, wall, wire diameter, steel μ and lamination. This ranks manufacturing improvements
+  (D-mrg-11).
 - **mrg-2:** manufacturing inputs.
   - Gap tolerance and fill come from ManufacturingLimit rows of the FDM / bladed-FDM / resin levels (arc mfl, D-mfl-12).
   - Cards become bands when tol/g > 0.1. Undetermined limits give an unknown regime.
