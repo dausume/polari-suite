@@ -47,7 +47,7 @@ them: a matched concept becomes their input in mas-4.
 | mas-3 | proof-test rows: a passed test sets a candidate to proven; test rigs as kits | |
 | mas-4 | matched concept -> MechGantryDefinition + MechAxisDriveTrain (commercial motors allowed, D-mbl-7) -> mechanical schematic | |
 | mas-5 | more concepts: closed-loop belt, two-motor gantries, lead / ball screw drives (mech_screw), V-wheels; counterweight on its own cord and 2:1 reeved belt layouts (the 25 kg bin lift, section 5) | |
-| mas-6 | heavy-lift concepts: screw jack, block and tackle n:1, worm winch, screw-driven scissor, lever / cam short lift; lift time t = m g h / (eta P) from the motor's continuous rating | |
+| mas-6 | heavy-lift concepts: screw jack, block and tackle n:1, worm winch, screw-driven scissor, lever / cam short lift; lift time t = m g h / (eta P) from the motor's continuous rating | built 2026-12-12 as lift routes (section 9) |
 | mas-7 | lock kinds as rows: pin / index, pawl and ratchet, hook, spring-applied brake, wedge / cam, self-locking screw or worm; form-lock strength from pin shear and tooth bending on material rows | built 2026-12-12 (pin, pawl, self-locking screw derived; hook / brake / wedge owed = mas-7b, with nut thread shear and catch stiffness) |
 | mas-8 | lift-lock-transfer sequences: per-stage load path, hand-off checks, lock-seated interlock before any horizontal move | |
 | mas-10 | controlled lowering and catch: powered descent, passive speed limiters (shorted-winding motor brake, eddy-current brake with one-way clutch, centrifugal governor, load-pressure brake, viscous damper; hydraulic restrictor with pressure compensation and burst valve later), catch energy from the limited speed, energy absorber, catch count (D-mas-13..15) | |
@@ -187,3 +187,35 @@ power. The lock catch stays as the emergency path.
 - eddy disc damping;
 - orifice flow;
 - catch energy with absorber stroke.
+
+## 9. Lift routes per scenario (mas-6 / mas-10 first slice, built 2026-12-12)
+
+**Ask (Dustin):** "devise multiple routes so we can leverage them appropriately per scenario they are suited to".
+
+**Rows:** MechLiftRoute (7 routes; hydraulic deferred) and MechRouteFit. The analysis is mas-route-plan (spec, shaft
+power). It uses 6 more equation rows (lift energy, power-limited time, screw lowering work, sheave efficiency q^n,
+limiter damping, limited-speed catch energy) and reuses mech's eq-mech-leadscrew-efficiency.
+
+**D-mas-16:** each route's suited envelope (mass, height, strokes per hour) is a judgement. It tightens as capacity
+math (mas-2, mas-7b) lands.
+
+**Results:**
+
+| Scenario | 10 W | 40 W |
+|---|---|---|
+| fast picker 0.2-3 kg, 400 mm, 20/min | belt + counterweight, belt + eddy | same |
+| bin lift 1-25 kg, 400 mm, 6/min | none (needs ~11 W) | belt 2:1 + counterweight (catch 0.6 J vs 2.4 J free drop) |
+| crate store 5-80 kg, 2 m, 4/h | none | 4:1 tackle on a worm winch |
+| shelf unit 40-300 kg, 30 mm, 2/h | lever jack, scissor, tackle (~0.5 W) | same |
+
+**Screw routes:**
+- They self-lock (TR8x2 margin 5.0; worm 4.7).
+- Dry efficiency is about 0.14-0.16, so they suit rare, heavy, short lifts.
+- Lubrication would raise efficiency but lower the lock margin. Testing with the real lubricant decides.
+
+**Owed:**
+- acceleration power and counterweight inertia;
+- scissor force versus angle;
+- rope / belt / sheave efficiencies derived instead of knobs (q = 0.95);
+- eddy and shorted-winding damping as equation rows, from magnet and motor data;
+- hydraulic route once open seal and cylinder designs are held.
