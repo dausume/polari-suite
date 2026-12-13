@@ -619,3 +619,43 @@ coils between two rotors of disc magnets.
 - **axf-3:** FEM baseline with saturating steel (mpe engines), to settle the v1909 band and check the 3.2 mm fix.
 - **A dyno and temperature-rise test plan** (MotorVerificationRun), so the cards can move off `model-not-measured`.
 - **axf-4:** ferrite. **axf-5:** SRM, which gives no shorted-winding braking.
+
+
+### 12e. axf-3 / axf-4: saturation FEM, test plan, ferrite (2026-12-13, framework c96f6479)
+
+**axf-3: saturation correction.** `motors/custom/axial_flux_fem.py` unrolls the motor at the magnet pitch radius into
+the saturating planar FEM engine.
+- Magnets are entered as equivalent current sheets.
+- It reports the ratio of the gap fundamental with B-H steel to the same model with ideal iron.
+- The ratio is stable: mesh refinement 4/6, box margin 10/25 mm and pole count 8/12 each move it by less than 0.01.
+
+| Disc | Ratio |
+|---|---|
+| v1909 1 mm, frohlich-iron | 0.849 |
+| v1909 1 mm, M400-50A | 0.845 |
+| 3.2 mm | 1.00 |
+| no iron (as a fraction of ideal iron) | 0.605 |
+
+The 3-D analytic model gives 0.66 for the no-iron case, which is consistent.
+
+**D-axf-7 amended:** when the back iron saturates, the card is ideal iron × the FEM ratio. The no-iron and ideal-iron
+bounds stay in checks.
+- v1909: k 0.266 N·m/A, holding 0.074 N·m, no-load 14.3 rps at 24 V.
+
+**Test plan.** `motors-axf-test-plan` (`custom/axf_tests.py`) writes four planned MotorVerificationRun rows, each with
+its procedure, instruments and the card's prediction: back-EMF (drill + multimeter), resistance, holding torque (lever +
+luggage scale) and temperature rise.
+- Measured runs are compared at ±15 %. The card status becomes model-partly-checked, model-checked-against-test or
+  model-contradicted-by-test.
+- MotorVerificationRun kind gains `planned`.
+
+**axf-4: ferrite** on the v1909 envelope with 6 mm discs and 3.2 mm steel:
+- sintered hexaferrite: holding 0.031 N·m (35 % of NdFeB);
+- our bonded hexaferrite (geopolymer, untested matrix): 0.0096 N·m (11 %).
+- The demagnetisation check is still owed.
+
+**Checks:** selftests axial_flux 43/43, motor_card 22/22, mech_axis_specs 102/102. A boot on a copy of the axf-2 DB
+restored the existing DB with 0 crashes, wrote all five cards and the four planned tests, and ran drive-size with the
+FEM-corrected card.
+
+**Next:** axf-5 SRM (magnet-free).

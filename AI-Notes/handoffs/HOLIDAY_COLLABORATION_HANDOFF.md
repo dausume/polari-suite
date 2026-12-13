@@ -657,3 +657,17 @@ Dustin: "remove the not open ones completely".
     pass an absolute path.
 - **Next:** axf-3, an FEM baseline with saturating steel to settle the v1909 band; a dyno and temperature-rise test
   plan; then ferrite (axf-4) and SRM (axf-5).
+
+## 2026-12-13: axf-3/4 merged (framework c96f6479); manufacturing-levels plan
+
+**axf-3/4** (MECH_AXIS_SPECS_PLAN §12e):
+- The saturating 2-D FEM correction puts the v1909 at 0.85 × ideal iron (k 0.266 N·m/A).
+- A low-tech test plan exists as planned MotorVerificationRun rows.
+- Two ferrite designs are added: 35 % and 11 % of the NdFeB torque.
+
+**New arc mfl** (plans/MANUFACTURING_LEVELS_PLAN.md), plan only. Dustin narrowed it to D-mfl-11:
+- **Build:** doctor-blade finishing on FDM prints (warm PLA, above about 60 °C) and UV resin prints (before post-cure).
+- **Explore:** casting geopolymer or sol-gel spools from wax-printed and bladed patterns. The fine-detail mold route is
+  unknown; the first step is a four-groove-size wax coupon.
+- **Wax is a mold material only** (D-mfl-10).
+- **Dustin:** keep motors within safe limits and cool continuously; no hot-winding variant.
