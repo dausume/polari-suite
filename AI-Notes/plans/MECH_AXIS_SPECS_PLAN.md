@@ -369,3 +369,57 @@ Eddy disc:
   - the shorted-winding limiter (a PM axial-flux motor brakes when shorted, with low pole-count inductance behaving
     differently from a stepper);
   - D-mbl-7: an open motor design would replace the commercial-motor allowance where it fits.
+
+### 12a. Planning info from Dustin (2026-12-12; from a ChatGPT conversation, so UNVERIFIED until checked at the source)
+
+**Claimed history:**
+- OSE produced a working axial flux motor prototype, mostly 2019-2020.
+- Michel's modular axial flux motor (2019): FreeCAD models, printed parts, steel rotor discs, coil windings, a BOM,
+  a dynamometer log.
+- Dirk's working motor (2020), confirmed in OSE's 27 July 2020 progress report.
+- A proposed collaborative development event targeting >= 70 % efficiency; achievement not verified.
+
+**Resources named:**
+- FreeCAD GitLab repository;
+- interactive 3D model "modular axial flux motor v02";
+- Michel's development log;
+- Dirk's motor development page;
+- the OSE axial flux motor project page;
+- the OSE electric motor research page.
+
+**Claimed status:**
+- Demonstrated: concept, published FreeCAD parts, fabrication, a running motor, a BOM.
+- Unverified: measured efficiency, industrial grade, kits, anything after 2020.
+
+**Main issue:** the OSE design relies on high-strength permanent magnets. NdFeB is a rare material: commercial or
+recycled only (D-orl-22).
+
+**Variants proposed:**
+1. PM axial flux with commercial magnets, for early microfactory generations.
+2. Ferrite axial flux: lower power density, abundant materials. Hexaferrite rows are held (B_r 0.39 T).
+3. Axial flux switched reluctance: copper (or aluminium) windings, soft iron / laminated steel, no magnets. This
+   ties into the laminated cores, automated coil winding and local actuator work. It is a substantial
+   electromagnetic redesign, not a material swap.
+
+**Suggested route:** import Michel's FreeCAD designs as the starting point, set a multiphysics baseline, then explore
+magnet-free derivatives instead of designing the mechanics from scratch.
+
+**Proposed phases (axf):**
+
+| Phase | Scope |
+|---|---|
+| axf-0 | Verify every claim at the primary sources (OSE wiki pages, the GitLab repo and its LICENCE file, the 2020 progress report). Download into incoming/ only if the licence passes the source rule (open, commercial + derivatives). Keep the source CAD until every part regenerates from our math (keep-sources rule). |
+| axf-1 | Import the FreeCAD parts as reference geometry, then regenerate them as parametric Polari generators (reusable-geometry rule): stator, rotor discs, coil former, frame. |
+| axf-2 | PM axial flux model as rows: torque constant from B_r, air gap, turns and mean radius; R from wire rows; L lumped then FEM. Baseline with the mpe engines (scikit-fem / GetDP tiers). |
+| axf-3 | Output a motor card (MotorCatalogEntry-shaped: torque-speed, R, L, k, holding / rated torque) so mas-11 drive sizing and the mas-10 shorted-winding limiter can use it. |
+| axf-4 | Ferrite variant (hexaferrite rows): power-density penalty quantified on the same card. |
+| axf-5 | Magnet-free axial flux switched reluctance: a new electromagnetic design (pole geometry, aligned / unaligned inductance, converter). Note it gives NO shorted-winding braking: such a lift needs another limiter (eddy disc, self-locking screw). |
+
+**Proposed rulings (judgement, to confirm when axf starts):**
+- **D-axf-1:** OSE material is used only after axf-0 confirms its licence. Every claim stays labelled unverified
+  until a primary source is read.
+- **D-axf-2:** every variant must produce the same motor card, so it can be compared with catalogue motors in mas-11.
+- **D-axf-3:** NdFeB variants count as commercial / recycled-feedstock only (D-orl-22). Ferrite and magnet-free
+  variants are the localizable targets.
+
+**Start:** once the lift / move arc is settled (mas-2 capacity math, scissor model, measured gang / share knobs).
