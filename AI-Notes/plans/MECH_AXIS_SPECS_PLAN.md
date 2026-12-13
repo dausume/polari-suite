@@ -530,3 +530,38 @@ magnet-free derivatives instead of designing the mechanics from scratch.
 - L lumped;
 - a motor card (D-axf-2) built from Dirk's reference point. Its results must say "model, not measured" until a dyno
   test exists.
+
+### 12c. Licence assertion and CAD import (2026-12-13)
+
+**D-axf-1 revised.** Dustin asserted on 2026-12-13 that CC BY-SA 4.0 applies to all of the OSE axial-flux sources,
+including both repositories that carry no licence file, and asked that this be taken at his word. Both are now used
+under CC BY-SA 4.0 on that assertion, with attribution (Michel Dhoore / OSE; Richard Randazzo). The assertion is
+recorded beside the files in `mech-app/incoming/ose-axial-flux/LICENCE-ASSERTION.md`.
+
+**Fetched** (shallow clones, not executed; .fcstd read as zip + XML with `python -I`):
+- `mi_shell-ose_freecad_models` @ 76cfc994 (Michel, v1909, 2019);
+- `dazzor-3dPrintedAxialFluxMotor` @ 2ef1a8a3. This is Richard Randazzo's 2020 build (OpenSCAD, PLA, Ender 3), not
+  OSE's. Its PDF credits a purchased manual (amazingdiyprojects.com); nothing from that manual is used.
+
+**Michel v1909 geometry (read from the sketches):**
+
+| Part | Numbers |
+|---|---|
+| Rotor plate, metal | Ø70 mm, 1 mm thick, Ø12 bore; 5-fold mounting pattern |
+| Rotor plate, plastic (1/2/3 mm) | Ø70, Ø12.3 bore; **10 magnet pockets Ø15.3 on a 26 mm pitch radius** |
+| Magnets (ordered parts) | discs 9/16 in (14.29 mm) x 1/16 in or 1/8 in |
+| Stator plates front / back | Ø82, 3 mm and 3.4 mm; **10 coil pockets Ø15.3 at r 26** (each plate), wire channels |
+| Casing | bearing plate Ø84 x 4 mm; spacers 16 / 2 / 1 mm; 6 bolts at r 37.5 |
+| Bought parts | ball bearing 12x28x8, shaft collar 12 mm (metric) or 1/2 in |
+| Fan | 12 mm tall, blades r 12.8 to 28 |
+
+Open point: 10 magnets with 10 coil pockets per plate implies the front and back plates are offset to make the
+phases; to be confirmed by rendering the assembly before the generator copies it.
+
+**Randazzo 2020 build:** air-core coils on printed bobbins, 4 magnets : 3 coils, delta, N32 ½ x ¼ in (12.7 x 6.35
+mm) magnets, 8 mm shaft, 22 mm OD bearings, ~1 mm gap each side, hall sensors, a 350–500 W 12–36 V BLDC controller,
+tests at 12 V. No measured torque, speed or efficiency either.
+
+**Effect on the plan:** D-axf-4 stands (own parametric generator; the keep-sources-until-math rule now applies, so
+the downloads are kept until our generator regenerates every v1909 part). axf-2 uses Michel v1909 as reference
+geometry and Randazzo's air-core 4:3 layout as a second reference design.
