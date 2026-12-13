@@ -627,3 +627,12 @@ Dustin: "remove the not open ones completely".
   - The scratch boot script now POSTs the evented `/api/simulation-locks/lease/break` when the lease is held and
     breakable (scratch DB copies only).
   - Root cause still open for Dustin: shutting down a test boot can leave a held lease behind.
+
+## 2026-12-13: mas-12b merged; lift / move computation closed
+
+- **Scissor checks:** pins and arms (bending, double shear, bearing, Euler buckling).
+- **Finding:** the seeded 6 x 30 arms reach SF 2 only to about 213 kg closed, against a judged 500 kg envelope.
+- **Verification:** selftest 97/97; used-DB boot clean.
+- **What remains for lift / move is physical tests:** gang / share knobs, PU and POM pull tests, belt break and
+  creep, and bent-belt fatigue.
+- **Next:** arc axf, starting with axf-0 (verify the OSE axial flux info and licence at the source).

@@ -455,3 +455,18 @@ magnet-free derivatives instead of designing the mechanics from scratch.
 - Measuring the gang derate / unit share knobs.
 - Pull tests for PU and POM rolling resistance.
 - Bent-strand fatigue: a belt running over pulleys for a week.
+
+## 14. Scissor (mas-12 / 12b, 2026-12-13) and close-out
+
+**Scissor sizing.**
+- The scissor is sized through its arm angles: force n W / tan t and lift rate n v / tan t.
+- The screw root is checked in tension, and the geometric reach replaces the judged 178 mm cap.
+- Pins and arms use one-stage statics at the closed angle.
+- Sequences now include a tension-members part.
+
+**Findings.**
+- One TR8 scissor fails at 100 kg (5 675 N at 10 deg). Two pass.
+- The 6 x 30 arms are good to about 213 kg closed, under the judged 500 kg envelope.
+
+**Status:** lift and move computation is done until test results arrive. The open items are tests only (sections
+11-13). The axf arc (section 12a) starts next.
