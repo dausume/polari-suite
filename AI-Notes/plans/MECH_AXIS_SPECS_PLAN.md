@@ -423,3 +423,35 @@ magnet-free derivatives instead of designing the mechanics from scratch.
   variants are the localizable targets.
 
 **Start:** once the lift / move arc is settled (mas-2 capacity math, scissor model, measured gang / share knobs).
+
+## 13. Capacity math (mas-2a / mas-2b, 2026-12-12)
+
+**mas-2a: wheels and skids (merged d0df7ea0).**
+- Transfer routes carry `wheels_json`.
+- Wheels: Hertz line / V-flank / point contact to first yield, p0 = 1.67 (line) or 1.60 (point) x sigma_y
+  (Johnson 1985).
+- Skids: bearing pressure against yield.
+- Check: SF 2 with a 1.25 worst-wheel share on 4 wheels.
+- Unknown, not ranked: ball carriages (no open rating, D-mbl-6), tyres and PU treads.
+- Polymers carry a creep gap. Rolling-contact fatigue is not derived.
+- Result: 25 x 10 mm steel wheels yield first at 2 746 N each, so 4 wheels carry about 448 kg at SF 2.
+
+**mas-2b: belts, ropes and cords.**
+- **D-mas-20 (judgement, adopted):** tension-member capacity comes only from our own tests, since no open source
+  gives a belt's cords or a rope's strength.
+  - Allowable = min(lowest of >= 3 break samples / 5, a creep load held 168 h with the last day's elongation <= 10 %
+    of the total).
+  - Untested members are unknown and get a planned MechTensionTest row: break target 5 x working, creep target
+    1.25 x working for 168 h.
+  - Why 5: lifting-gear practice puts rope safety factors around 5. The paid standards are not used, so 5 is our
+    judgement. It also covers bending over small pulleys and wear until a bent-strand test exists.
+- Strand tension = m (g + a) / falls, plus the counterweight cord.
+- 25 kg on GT2x6 at 2:1 gives 128.8 N per strand, so the targets are a 644 N break and a 161 N creep.
+- At 4 units (7.8 kg each) it is 40 N per strand.
+- Drive options on untested members are `unknown`, not `derived-ok`.
+
+**Still owed:**
+- Scissor force versus angle.
+- Measuring the gang derate / unit share knobs.
+- Pull tests for PU and POM rolling resistance.
+- Bent-strand fatigue: a belt running over pulleys for a week.
