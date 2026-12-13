@@ -607,3 +607,11 @@ Dustin: "remove the not open ones completely".
 - **Unknown, not ranked:** ball carriages, tyres and PU treads (no open data).
 - **Verification:** selftest 82/82; used-DB boot clean.
 - **Next:** mas-2b, belts and ropes (cord fraction as a named knob, plus pull and creep tests).
+
+## 2026-12-13: mas-2b merged
+
+- **New:** MechTensionTest + mas-member-check (D-mas-20). Belt, rope and cord capacity comes only from our own
+  break and one-week creep tests. Untested members are unknown and get planned test rows.
+- **Verification:** selftest 90/90; used-DB boot clean.
+- **Open gap:** sequence checks don't read member status yet, so seq-bin25 still says derived-ok while its GT2x6 is
+  untested. Fix queued with the scissor model.
