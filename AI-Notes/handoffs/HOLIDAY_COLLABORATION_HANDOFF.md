@@ -598,3 +598,12 @@ Dustin: "remove the not open ones completely".
   the source.
 - **Next:** mas-2 capacity math (Hertz wheel / roller contact first; belts with a named cord-fraction knob plus a pull
   test).
+
+## 2026-12-12: mas-2a contact capacity merged
+
+- **Transfer routes** carry `wheels_json`.
+- **Checks:** Hertz first-yield capacity for wheels and bearing pressure for skids, at SF 2 with a 1.25 worst-wheel
+  share.
+- **Unknown, not ranked:** ball carriages, tyres and PU treads (no open data).
+- **Verification:** selftest 82/82; used-DB boot clean.
+- **Next:** mas-2b, belts and ropes (cord fraction as a named knob, plus pull and creep tests).
