@@ -615,3 +615,15 @@ Dustin: "remove the not open ones completely".
 - **Verification:** selftest 90/90; used-DB boot clean.
 - **Open gap:** sequence checks don't read member status yet, so seq-bin25 still says derived-ok while its GT2x6 is
   untested. Fix queued with the scissor model.
+
+## 2026-12-13: mas-12 merged
+
+- **Scissor sizing:** steps through the arm angles, with an n W / tan t screw force, a root tension check and
+  geometric reach.
+- **Sequences:** now include a tension-members part, so seq-bin25 is unknown until its belt and cord are tested.
+- **Verification:** selftest 95/95; used-DB boot clean.
+- **Lease issue, again:** a stale lease reappeared, held by a run whose queue entry was already cancelled, so
+  cancelling it did not free the lease.
+  - The scratch boot script now POSTs the evented `/api/simulation-locks/lease/break` when the lease is held and
+    breakable (scratch DB copies only).
+  - Root cause still open for Dustin: shutting down a test boot can leave a held lease behind.
