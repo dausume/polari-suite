@@ -50,7 +50,7 @@ them: a matched concept becomes their input in mas-4.
 | mas-6 | heavy-lift concepts: screw jack, block and tackle n:1, worm winch, screw-driven scissor, lever / cam short lift; lift time t = m g h / (eta P) from the motor's continuous rating | built 2026-12-12 as lift routes (section 9) |
 | mas-7 | lock kinds as rows: pin / index, pawl and ratchet, hook, spring-applied brake, wedge / cam, self-locking screw or worm; form-lock strength from pin shear and tooth bending on material rows | built 2026-12-12 (pin, pawl, self-locking screw derived; hook / brake / wedge owed = mas-7b, with nut thread shear and catch stiffness) |
 | mas-8 | lift-lock-transfer sequences: per-stage load path, hand-off checks, lock-seated interlock before any horizontal move | |
-| mas-10 | controlled lowering and catch: powered descent, passive speed limiters (shorted-winding motor brake, eddy-current brake with one-way clutch, centrifugal governor, load-pressure brake, viscous damper; hydraulic restrictor with pressure compensation and burst valve later), catch energy from the limited speed, energy absorber, catch count (D-mas-13..15) | |
+| mas-10 (built 2026-12-12, section 10) | controlled lowering and catch: powered descent, passive speed limiters (shorted-winding motor brake, eddy-current brake with one-way clutch, centrifugal governor, load-pressure brake, viscous damper; hydraulic restrictor with pressure compensation and burst valve later), catch energy from the limited speed, energy absorber, catch count (D-mas-13..15) | |
 | mas-9 | horizontal transfer as a mas belt axis with rolling resistance (F = Crr m g, open Crr values cited into rows) as its process force | |
 
 ## 4. First results (mas-1 examples)
@@ -219,3 +219,82 @@ math (mas-2, mas-7b) lands.
 - rope / belt / sheave efficiencies derived instead of knobs (q = 0.95);
 - eddy and shorted-winding damping as equation rows, from magnet and motor data;
 - hydraulic route once open seal and cylinder designs are held.
+
+## 10. mas-7b, mas-10, mas-9, mas-8 (built 2026-12-12, in that order as Dustin asked)
+
+### mas-7b: the rest of the lock math
+- **Hook:** Winkler-Bach curved beam (rectangular section; the load acts through the centre of curvature) plus bar
+  bearing.
+- **Spring brake:** n mu F R / r, with the friction of the lining on the disc.
+- **Wedge / cam grip:** self-tightening mu / tan(angle), contact crush n mu sigma A; the release force is found by
+  test.
+- **Screw:** nut and screw thread strip.
+- **Catch:** peak force w + sqrt(w^2 + 2 k E) against the weakest strength. E is the contact energy at the limiter's
+  speed when one is fitted, else a free drop.
+
+Results (25 kg, 245 N):
+
+| Lock | Result |
+|---|---|
+| steel pins + 200 N/mm bumper behind a 50 mm/s limiter | catch peak 515 N, margin 32: derived-ok overall |
+| TR8x2 brass nut | strip 21.8 kN: derived-ok |
+| 6 x 5 mm steel hook | static x3.6, but the catch margin is 1.71: fails; it needs a deeper section |
+| plywood-lined brake, 200 N spring | 660 N (x2.7); lining wear / compression set unknown |
+| steel wedge at 5 degrees | self-tightening x6.5, crush 8.4 kN |
+
+### mas-10: passive speed limiters
+**MechSpeedLimiter** and **mas-limiter-check**, using 10 equation rows.
+
+Shorted windings:
+- The braking torque is n k^2 w R / (2 (R^2 + (p w L)^2)). It peaks at R / (p L), so a stepper (p = 50) peaks at low
+  speed and a load past the peak runs away. The check requires peak / load >= SF.
+- LDO 42STH48 on the counterweighted bin (12 kg net), 2:1 belt:
+  - 3:1 fails (1.29), even though it would settle at 8 mm/s.
+  - 6:1 passes (2.58; 1.7 mm/s).
+- **Correction to section 5:** option E's "~3:1 printed reduction" is not enough once the shorted stepper is also the
+  limiter. Use about 6:1 (at least 4.7:1).
+
+Eddy disc:
+- The gap flux B_r 2h / (2h + s) is an upper bound. The damping is f g t B^2 A R^2, with f a named knob.
+- The law is valid only below half the critical pole speed 2 / (mu0 g t).
+- Hexaferrite (0.39 T, abundant: D-orl element tiers) on 3 mm aluminium:
+  - direct on the pulley: 1.17 m/s, fails;
+  - 4:1 step-up: 73 mm/s, margin 4.1.
+
+### mas-9: sideways transfer
+- **D-mas-18 (adopted):** rolling resistance only from open sources, as ranges, and planning uses the top of the
+  range. A missing pair is unknown and gets a pull test; no guessed value.
+  - Held: Wikipedia "Rolling resistance" (CC BY-SA 4.0) for steel wheel / rail 0.0010-0.0024, steel balls
+    0.0010-0.0015, cast iron / rail 0.0019-0.0065, pneumatic tyre / concrete 0.010-0.015.
+  - Polyurethane and nylon casters, and wood floors: no open value found.
+- **MechRollingPair, MechTransferRoute, mas-transfer-plan.** Sliding uses the material-pair friction, with static
+  friction for breakaway.
+- **300 kg roll at 0.1 m/s:**
+
+  | Route | Resistance | Peak power | Result |
+  |---|---|---|---|
+  | steel wheels on track | 7 N | 4.1 W | best |
+  | pneumatic casters | 44 N | 8.2 W | suited |
+  | UHMWPE skids | 588 N breakaway | 65 W | fails |
+  | PU casters | — | — | unknown |
+
+### mas-8: lift, lock, transfer as one sequence
+- **D-mas-17 (adopted):** move sideways only with the load on its lock and the lift drive unloaded. Release the lock
+  only after the drive has taken the load back.
+- **MechLiftSequence** and **mas-sequence-check** run the lift fit, lock check, limiter check and transfer fit on one
+  shaft power.
+  - A route that cannot hold by itself must name a limiter (D-mas-14).
+  - The lock must be for the lift's spec.
+  - The whole cycle must fit the transfer duty.
+  - Seven steps are written with their guards.
+- **Results:**
+  - 300 kg shelf (lever jack, 4 x 8 mm pins, steel wheels): derived-ok, 159 s cycle.
+  - The same shelf on skids fails at the transfer.
+  - 25 kg bin (counterweighted belt, pins, shorted 6:1, ball carriages): derived-ok.
+
+### Still owed
+- mas-2 capacity math: belt cords, bend diameter, Hertz contact for wheels and guides.
+- Acceleration power in mas-route-plan.
+- Scissor force versus angle.
+- Measured return-path factor (mpe FEM or a spin-down test).
+- Rolling values for PU casters (pull test) and wear rates for brake linings.
