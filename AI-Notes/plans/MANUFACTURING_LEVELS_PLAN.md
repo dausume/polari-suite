@@ -251,6 +251,65 @@ blades well, and that is consistent with D-mfl-10: here the wax is a mold materi
 printed in wax and bladed. Cast it with route 1, then measure pitch, depth and wall with calipers or a flatbed scan.
 That says which groove sizes a cast route can hold before any spool is designed.
 
-## 7. Open
+## 7. Levels as ruled (Dustin 2026-12-13): D-mfl-12
+
+D-mfl-12 replaces D-mfl-11's table.
+
+Dustin: "We have FDM and UV resin only layers, and then doctor blading of FDM and UV resin if feasible (for UV resin it
+may not make sense, they have roughly similar resolution). And then taking doctor bladed wax composites and using them
+for sol-gel or epoxy with a vacuum pump and pressure insertion in a way that hopefully does not break it and has fine
+resolution."
+
+| Level | Route | Status |
+|---|---|---|
+| P1 printed | FDM spool, as printed | Exists (solenoid_spool_fdm) |
+| P1 printed | UV resin spool, as printed | Capability exists; spool route to add |
+| P2 bladed | FDM + warm doctor blade (D-mfl-10) | Build |
+| P2 bladed | UV resin + blade | **Only if a test shows a gain.** A hand blade is probably no finer than resin's own resolution, so this is expected to add nothing |
+| P3 cast | Doctor-bladed **wax-composite** pattern or mold → sol-gel or epoxy cast, vacuum-degassed and pressure-infiltrated | Explore (feasibility) |
+
+### P3: points the exploration must settle
+
+**The wax composite.**
+- Wax with a filler, which makes it stiffer, lowers shrinkage and lets it blade cleanly.
+- Fillers and fractions come from sources still to be found.
+- Wax is a mold material only (D-mfl-10).
+
+**Vacuum, then pressure.**
+1. Degas the resin or sol under vacuum.
+2. Pour over the mold under vacuum.
+3. Release to air or put it in a pressure pot, so the liquid is pushed into the fine grooves.
+
+**Does pressure break the mold?**
+- If the mold is fully wetted and surrounded, the pressure acts on all sides equally and loads the wax lightly.
+- Risk comes from:
+  - trapped air pockets, which give a pressure difference across a thin groove wall;
+  - a mold that is not supported on every side.
+- So degas first, and support the mold all round, for example in a filled or rigid holder.
+
+**Heat.**
+- Epoxy cure is exothermic and wax softens at about 50–60 °C.
+- Use a slow, low-exotherm epoxy, thin sections, or a cooled bath. Check the peak temperature against the wax
+  softening point.
+
+**Solvents.**
+- Sol-gel sols are usually alcohol-based. Paraffin-type waxes swell in hydrocarbon solvents.
+- The sol chemistry has to be checked against the wax.
+- Sol-gel shrinkage and cracking still limit it to thin layers or coatings.
+
+**Release.**
+- Melt the wax out (lost wax) or peel it.
+- Epoxy has a glass-transition limit, so a melt-out must stay below it. That limit also fits the "keep it cool" motor
+  rule.
+
+**Dependency: a vacuum pump.** The project has no openly licensed vacuum pump yet; see the vacuum-pump note. Pressure
+infiltration alone, with no vacuum, is a fallback to test.
+
+**First experiment** (replaces the D-mfl-11 coupon):
+- a doctor-bladed wax-composite strip with four groove sizes, G1000–G250;
+- cast in epoxy two ways: vacuum + pressure, and pressure only;
+- measured for pitch, depth and wall, any mold damage, and the wax peak temperature during cure.
+
+## 8. Open
 
 - Battery layers and microfluidic channels are out of this arc.
