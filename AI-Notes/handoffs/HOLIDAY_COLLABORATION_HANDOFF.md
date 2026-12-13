@@ -566,3 +566,24 @@ Dustin: "remove the not open ones completely".
   - Workaround used, only on a scratch DB copy: cancel the dead run (an evented lease break), then cancel the
     leftover queued entries.
   - Left for Dustin.
+
+## 2026-12-12: mas-7b / mas-10 / mas-9 / mas-8 merged
+
+**mech_axis_specs gains:**
+- Hook, brake and wedge lock math; thread strip; catch peak force.
+- MechSpeedLimiter, with shorted-winding (from MotorCatalogEntry R / L / I / holding torque) and eddy-disc (from
+  MagneticMaterialOption B_r / sigma) limiters.
+- MechRollingPair (open-source rolling resistance only, D-mas-18) and MechTransferRoute.
+- MechLiftSequence (lift + lock + limiter + transfer, D-mas-17 interlock).
+- 22 equation rows, page rows 9-11.
+- Seeded example rows now converge their input fields; computed status / result fields never converge.
+
+**Verification:**
+- Selftest 70/70.
+- Used-DB boot from the stale mas-7 DB: restored, 0 CRASHED, 0 Traceback. Live results match offline: TR8x2 thread
+  strip 89, shorted 3:1 fails / 6:1 passes, hook fails its catch, 300 kg shelf and 25 kg bin sequences derived-ok.
+
+**Next:**
+- mas-11: drive sizing from motor torque-speed curves, with n ganged motors and u distributed units (D-mas-19).
+- MechScaleStudy.
+- The 5-100 kg sweep findings are in plan section 11.
