@@ -319,6 +319,59 @@ loss; αΔT.
   - Epoxy cure exotherm and glass transition: fine at our temperatures, but checked.
   - Every conductivity value must be cited from an open source, or stays unknown.
 
+- **mrg-3t: DONE 2026-12-13** (D-mrg-16): a thermal network for the axial-flux cards. Dustin: "Let's try all 3 and
+  see how far we can go with each."
+
+  **Code.** `motors/custom/axf_thermal.py`. A design opts in with `thermal_path`: potting, former or plate, bond,
+  fin sink and fan air speed.
+
+  **Sources.** Conductivities are cited from open sources (`MOTOR_THERMAL_CONDUCTIVITY_SOURCES.md`).
+
+  | Material | k, W/m·K | Source |
+  |---|---|---|
+  | Alumina | 26 | Wikipedia / NBS |
+  | AlN | 120 | Kim 2022, high-oxygen local powder; 157–168 when well made |
+  | Alumina-epoxy | 0.98 at 31 vol %, 1.51 at 55 vol % | CC BY papers |
+  | AlN-epoxy | 6.83 at 52 vol % | CC BY paper |
+  | PLA | 0.182 | |
+  | Epoxy | 0.3 | |
+  | Low-carbon steel | 52 | proxy: 1045 |
+  | Electrical steel, in-plane | 21 | licence flagged |
+  | Al 6061 | 154 | NIST |
+  | Air | NBS tables | |
+
+  **Constraints:**
+  - Ceramics can't be fired around copper (they fire at 1500–1800 °C; copper melts at 1085 °C). So ceramics are
+    pre-made formers, plates and spreaders, and a castable filled epoxy fills the winding.
+  - **Undensified sol-gel is an insulator** (xerogel 0.05–0.15 W/m·K): thin electrical coats only, never the heat
+    path.
+
+  **Results** (50 °C winding limit; Al fins 15 mm / 1.5 mm / 5 mm pitch, fan 3 m/s). Torque in N·m; the fan-failed
+  current is for the derate guard.
+
+  | Cooling | v1909 PM | Laminated SRM (0.5 mm) |
+  |---|---|---|
+  | Old lumped card | 0.088 (optimistic) | 0.0265 (optimistic) |
+  | Unpotted, PLA, no fins | 0.056 | 0.009 |
+  | Unpotted, PLA, fins + fan | 0.056 | 0.026 |
+  | Alumina-epoxy 55 % (potting + former/plate) | 0.105 | 0.171 |
+  | Alumina ceramic former/plate + alumina-epoxy | 0.124 | 0.182 |
+  | AlN ceramic former/plate + AlN-epoxy | **0.204** | **0.199** |
+  | At 35 °C (10 °C above room): AlN | 0.132 | 0.086 |
+  | Fan failed, AlN (50 °C) | 0.315 A of 0.459 | 2.66 A of 4.20 |
+
+  **Reading:**
+  - Potting the winding is the single biggest step: air inside the coil was the dominant resistance.
+  - For the SRM all three materials land close together. The fin sink then dominates (0.56 of 0.63 K/W), so bigger
+    fins or more air come next.
+  - For the coreless PM the plate material matters. AlN is about 2× alumina because heat must cross the plate to the
+    rim.
+  - SRM saturation stays mild (0.93) at 4.2 A.
+  - At about 40 W of copper loss for about 5 W of shaft power at 4 rev/s, efficiency at low speed is poor. That is
+    torque bought with heat.
+  - Not modelled (conservative): air movement in the gap, SRM slot faces, radiation.
+  - The PM's radial and axial paths are combined in parallel from the hot spot, which is an approximation.
+
 - **mrg-3:** successors in order of value.
   - Laminated-steel SRM design rows: a manufacturing route for sheet stacks.
   - AC resistance (Dowell).
