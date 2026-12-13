@@ -48,8 +48,9 @@ them: a matched concept becomes their input in mas-4.
 | mas-4 | matched concept -> MechGantryDefinition + MechAxisDriveTrain (commercial motors allowed, D-mbl-7) -> mechanical schematic | |
 | mas-5 | more concepts: closed-loop belt, two-motor gantries, lead / ball screw drives (mech_screw), V-wheels; counterweight on its own cord and 2:1 reeved belt layouts (the 25 kg bin lift, section 5) | |
 | mas-6 | heavy-lift concepts: screw jack, block and tackle n:1, worm winch, screw-driven scissor, lever / cam short lift; lift time t = m g h / (eta P) from the motor's continuous rating | |
-| mas-7 | lock kinds as rows: pin / index, pawl and ratchet, hook, spring-applied brake, wedge / cam, self-locking screw or worm; form-lock strength from pin shear and tooth bending on material rows (derivable now) | |
+| mas-7 | lock kinds as rows: pin / index, pawl and ratchet, hook, spring-applied brake, wedge / cam, self-locking screw or worm; form-lock strength from pin shear and tooth bending on material rows | built 2026-12-12 (pin, pawl, self-locking screw derived; hook / brake / wedge owed = mas-7b, with nut thread shear and catch stiffness) |
 | mas-8 | lift-lock-transfer sequences: per-stage load path, hand-off checks, lock-seated interlock before any horizontal move | |
+| mas-10 | controlled lowering and catch: powered descent, passive speed limiters (shorted-winding motor brake, eddy-current brake with one-way clutch, centrifugal governor, load-pressure brake, viscous damper; hydraulic restrictor with pressure compensation and burst valve later), catch energy from the limited speed, energy absorber, catch count (D-mas-13..15) | |
 | mas-9 | horizontal transfer as a mas belt axis with rolling resistance (F = Crr m g, open Crr values cited into rows) as its process force | |
 
 ## 4. First results (mas-1 examples)
@@ -119,3 +120,70 @@ So **lift only as high as needed.**
 - **D-mas-12:** lift height is minimised by design (pallet-jack style first).
 - **Lock endurance:** locks hold for at least one week of continuous load (long-term limits are hard).
 - **Hydraulics:** later. No open sources are held yet for seals and cylinders.
+
+## 7. mas-7 locks (built 2026-12-12)
+
+**Rows:** MechLockKind (6 kinds) and MechLockDesign. The analysis is mas-lock-check, using 10 more equation rows: hold
+force, von Mises shear yield, pin shear / bearing / bending, tooth bending / shear, screw lead tangent and self-lock
+margin, and drop energy.
+
+**Policy:**
+- Every check is on material yield (MechMaterialOption via composition material_prop).
+- Textbook-prior values are flagged and get a coupon test.
+- A week-long hold is derived-ok only for ductile metals. Polymers stay unknown until creep data is held.
+- Locks that do not hold by themselves must be spring-engaged (D-mas-10).
+- A fail-safe catch is unknown until a drop test, and the drop energy is derived.
+
+**25 kg lift examples (hold 245.2 N):**
+- Two 6 mm steel pins in double shear: shear margin 98.5, bearing margin 67.5. The catch is unknown (4.9 J drop).
+- Printed PLA ratchet: tooth margin 2.18. The week-long hold is unknown (creep).
+- TR8x8 brass nut: does not self-lock (1.25 < 2).
+- TR8x2: self-locks dry (5.0). Test it with the lubricant it will run with.
+
+**Choice:** steel pins, or a slow-lead screw, are the cheap derivable locks. Printed locks need creep data or a
+metal insert.
+
+**Owed (mas-7b):**
+- hook (curved beam), brake (clamp x mu x r) and wedge / cam (self-tightening angle) math;
+- nut thread shear;
+- catch force from lock stiffness, which lets the drop test be predicted.
+
+## 8. Controlled lowering, never dropping (Dustin 2026-12-12)
+
+**Ask:** "Is there a hydraulic method we could use with gradual release to slowly lower instead of dropping or other
+methods of slowly lowering instead of dropping while ensuring we are capable of handling dropping but not using it
+as the normal method of lowering since it may shorten lifespan".
+
+**Two layers on every lifting axis:** a controlled normal descent, and a passive speed limiter that works with no
+power. The lock catch stays as the emergency path.
+
+**Rulings (adopted by judgement):**
+- **D-mas-13:** normal lowering is always powered or speed-controlled. A lock catch is an emergency event, counted
+  against a rated catch count.
+- **D-mas-14:** every vertical axis has a passive speed limiter that works without power. The catch energy is derived
+  from the limited speed (1/2 m v^2 + m g s_absorber), not from free fall.
+- **D-mas-15:** the catch path has an energy absorber (spring / elastomer / crush element) sized for that catch.
+  Catches are logged, and the absorber is replaced after its rated count.
+
+**Limiter options:**
+
+| Limiter | Law | Notes |
+|---|---|---|
+| shorted-winding motor brake | c = k_t k_e / R reflected to the carriage | normally-closed relay; commercial motor data allowed (D-mbl-7) |
+| PM eddy-current disc | c from disc conductivity, field, radius | no wear; one-way clutch so it does not drag on the lift; uses the magnetics / mpe lumped-eddy work |
+| centrifugal governor | engages above a set speed | shoe wear |
+| load-pressure (Weston) brake | lowering by driving through the clamped discs | likely expired patents; disc wear |
+| viscous rotary damper + one-way clutch | fluid shear | fluid ageing unknown |
+| hydraulic restrictor | v = (C_d A_o / A_p) sqrt(2 m g / (rho A_p)) | load-dependent without a pressure-compensated valve; needs a hose-burst valve; no open seal / cylinder designs held yet |
+
+**Example (25 kg, v_max 50 mm/s):**
+- c = m g / v = 4 900 N s/m at the carriage. That is about 0.2 N m s/rad on a 20T GT2 shaft, or 0.002 N m s/rad at
+  a disc after a 10:1 step-up.
+- Catch energy 1/2 m v^2 is about 0.03 J, against 4.9 J for a free 20 mm drop.
+
+**Equations owed as rows:**
+- terminal speed v = m g / c;
+- shorted-winding damping;
+- eddy disc damping;
+- orifice flow;
+- catch energy with absorber stroke.
