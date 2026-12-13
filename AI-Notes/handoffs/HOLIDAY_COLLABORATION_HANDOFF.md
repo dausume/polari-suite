@@ -587,3 +587,14 @@ Dustin: "remove the not open ones completely".
 - mas-11: drive sizing from motor torque-speed curves, with n ganged motors and u distributed units (D-mas-19).
 - MechScaleStudy.
 - The 5-100 kg sweep findings are in plan section 11.
+
+## 2026-12-12: mas-11 drive sizing merged
+
+- **mech_axis_specs** gains MechDriveOption + mas-drive-size and MechScaleStudy + mas-scale-study (D-mas-19:
+  ganged motors and distributed units).
+  - Inputs: catalogue pull-out curves, screw whirl caps, and the shorted-winding limiter through the same ratio.
+- **Verification:** selftest 77/77; used-DB boot clean; live drive options and the study match offline.
+- **Queued:** OSE axial flux motors (plan §12 / §12a, phases axf-0..5). The info is unverified until it is read at
+  the source.
+- **Next:** mas-2 capacity math (Hertz wheel / roller contact first; belts with a named cord-fraction knob plus a pull
+  test).
