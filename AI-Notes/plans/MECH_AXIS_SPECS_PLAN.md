@@ -566,3 +566,56 @@ tests at 12 V. No measured torque, speed or efficiency either.
 **Effect on the plan:** D-axf-4 stands (own parametric generator; the keep-sources-until-math rule now applies, so
 the downloads are kept until our generator regenerates every v1909 part). axf-2 uses Michel v1909 as reference
 geometry and Randazzo's air-core 4:3 layout as a second reference design.
+
+### 12d. axf-2: coreless axial-flux PM model cards (2026-12-13)
+
+Branch `econ/axf2-20261213` (framework), merged into dev-holiday as 9d60a9e4. The topology is `axial-dual-rotor-coreless`: printed stator plates hold air-core
+coils between two rotors of disc magnets.
+
+**Rulings (judgement, adopted):**
+- **D-axf-6:** model cards are `MotorModelEntry` rows. `MotorCatalogEntry` stays datasheet-only. Drive sizing reads
+  model cards only when they are named or `include_models='yes'` is set, and an option driven by a model is never
+  better than `unknown`.
+- **D-axf-7:** when the back iron saturates, the image model overstates the field. The card then uses the **no-iron
+  lower bound** and reports the ideal-iron upper bound beside it. The real motor lies between the two until axf-3
+  (FEM with saturating steel) or a test settles it.
+
+**Model** (`motors/custom/axial_flux.py`; 17 equation rows in `custom/axf_equations.py`):
+- **Field:** each magnet is an ideal solenoid built from Gauss-Legendre current loops (elliptic integrals); iron discs are
+  handled as images (24 a side).
+- **Engine checks:**
+  - every run compares the engine with the closed-form on-axis row: relative error 0;
+  - the 1-D slab limit is matched;
+  - truncation is < 0.05 % (selftest).
+- **Coil linkage** over one pole pair → ψ₁ → k = p ψ₁.
+- **Winding:** turns from fill or from wire length; R at 20 °C and hot; L by Wheeler.
+- **Rating:** copper loss = h A ΔT up to the body limit. PLA: Tg 60–65 °C, less 10 K, so 50 °C.
+- **Curve:** voltage-limited torque–speed curve, with copper-only efficiency (an upper bound).
+- **Checks:** back-iron saturation; rotor pull by Maxwell stress on the midplane.
+
+**Results (model, not measured):**
+
+| Design | Phases / p | k, N·m/A | I rated, A | Holding, N·m | No-load, rps | Mass, kg |
+|---|---|---|---|---|---|---|
+| `axf-v1909-n50-2ph` (Michel v1909, 1 mm discs) | 2 / 5 | 0.207 (lower bound; ideal iron 0.314) | 0.198 | 0.058 (≤ 0.088) | 18.5 at 24 V | 0.30 |
+| `axf-v1909-iron3-2ph` (3.2 mm discs, ours) | 2 / 5 | 0.314 | 0.198 | 0.088 | 12.2 at 24 V | 0.43 |
+| `axf-r4to3-n32-3ph` (Randazzo 4:3, ours) | 3 / 6 | 0.132 | 0.510 | 0.101 | 8.3 at 12 V | 0.39 |
+
+**Findings:**
+- **v1909's 1 mm steel discs saturate:** about 5.1 T would be needed against roughly 2 T. Around 3.2 mm is needed to stay
+  below 80 % of saturation.
+- **The plate reading holds:** the two stator plates are 18° apart, which is 90° electrical, so v1909 is a two-phase
+  machine. This was confirmed by the computed phase separation.
+- **v1909 coils carry 6.37 m of 0.2 mm wire each,** which matches Dirk's "6 sections of 6 m".
+- **Cooling limits v1909 to 3 W of copper loss** (h 10, PLA limit). That fits "does not get warm" at low power; 30 W would
+  need forced air.
+- **Copper-only efficiency peaks at 0.93 at light load** and is 0.65 at rated torque mid-speed. These are upper bounds,
+  compared with the 70 % hackathon target.
+- **Rotor pull is 33–77 N** (lower bound to ideal iron). The shaft collars and spacers must carry it.
+- **Drive sizing:** the v1909 lower-bound card meets the 25 kg bin lift on the counterweighted belt at 3 ganged × 4 units,
+  3:1, 83.8 mm/s (status `unknown`). It meets no duty on the fast tool-head axis.
+
+**Next:**
+- **axf-3:** FEM baseline with saturating steel (mpe engines), to settle the v1909 band and check the 3.2 mm fix.
+- **A dyno and temperature-rise test plan** (MotorVerificationRun), so the cards can move off `model-not-measured`.
+- **axf-4:** ferrite. **axf-5:** SRM, which gives no shorted-winding braking.

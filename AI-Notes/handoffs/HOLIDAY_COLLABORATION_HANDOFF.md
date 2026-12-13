@@ -636,3 +636,24 @@ Dustin: "remove the not open ones completely".
 - **What remains for lift / move is physical tests:** gang / share knobs, PU and POM pull tests, belt break and
   creep, and bent-belt fatigue.
 - **Next:** arc axf, starting with axf-0 (verify the OSE axial flux info and licence at the source).
+
+## 2026-12-13: axf-2 merged (framework 9d60a9e4): axial-flux motor model cards
+
+- **Licences:** Dustin asserted CC BY-SA 4.0 for the OSE axial-flux sources that carry no listed licence (D-axf-1
+  revised). Both repos are fetched to `mech-app/incoming/ose-axial-flux/`, with `LICENCE-ASSERTION.md` beside them.
+- **Model:** the coreless dual-rotor PM model is in `motors/custom/axial_flux.py`, with 17 equation rows. Cards are
+  written as `MotorModelEntry` rows (D-axf-6, never in the datasheet-only catalogue).
+- **Seeded designs:** v1909 as drawn, v1909 with 3.2 mm rotor discs, and our design at Randazzo's 4:3 ratio.
+- **Finding:** v1909's 1 mm steel discs saturate, so its card sits on the no-iron lower bound (D-axf-7).
+- **Drive sizing:** reads model cards only when they are named or `include_models='yes'` is set; their options are
+  never better than unknown. Lift page row 15 shows the model motors table and form.
+- **Verification:**
+  - selftests: axial_flux 32/32, mech_axis_specs 102/102, motor_card 22/22, motors 331/331, stepper OK;
+  - used-DB boot clean ("Existing sqlite database found").
+- **Lease and boot notes:**
+  - The stale lease appeared again on the DB copy (from the previous test boot's shutdown) and was broken the evented
+    way.
+  - My first boot used a relative DB path, which the server resolved inside the repo and so booted a fresh DB. Always
+    pass an absolute path.
+- **Next:** axf-3, an FEM baseline with saturating steel to settle the v1909 band; a dyno and temperature-rise test
+  plan; then ferrite (axf-4) and SRM (axf-5).
