@@ -264,6 +264,38 @@ loss; αΔT.
   - Assumptions: both gaps move together (worst case); no stack-up of several parts (T-tier work); a range limit is
     taken at its high end.
 
+- **D-mrg-15 (Dustin 2026-12-13): no in-person bladed-FDM test.** "There is no way I will be able to do the blade
+  FDM in person test."
+  - P2's tolerance stays `undetermined`: no band and an unknown regime.
+  - It can only become known by measurement elsewhere (someone with the setup, or a published open measurement) or
+    by an mfl-2 process model, entered with basis `derived` and labelled as such. No guessed number.
+  - Until then the designs are judged at P1: FDM or resin.
+
+- **mrg-3a: DONE 2026-12-13** (branch econ/mrg3-20261213): the laminated-steel SRM.
+
+  **Stacked steel model.** `BHCurve(stack=k)` with flux along the sheets: B = k B_steel + (1 − k) μ0 H.
+  - For the Frohlich curve this is exact: J_s and μ_ri − 1 scale by k.
+  - The M400 table is transformed point by point.
+  - Both NL engines pass a region's `stack`.
+
+  **Sheet orientation.** The sheets have a RADIAL normal, so all in-plane flux runs along them: a tape-wound back
+  ring, and radially stacked tooth and segment strip packs. The tooth-to-ring butt joint is not modelled.
+
+  **Eddy loss.** The card now carries the classical loss π²B²f²t²/6ρ as an upper bound. Hysteresis is still not
+  modelled.
+
+  | Design | Stacking factor (knob) | Torque | Eddy edge | Card ends at |
+  |---|---|---|---|---|
+  | Solid mild steel | 1 | 0.0269 N·m | 0.14 rev/s | eddy, 0.14 rev/s |
+  | 0.5 mm mild steel | 0.90 | 0.0265 N·m | 120 rev/s | flat-top current, 4.08 rev/s |
+  | 0.25 mm mild shim | 0.85 | 0.0262 N·m | 482 rev/s | flat-top current, 4.11 rev/s |
+  | 0.5 mm M400-50A (commercial) | 0.95 | 0.0301 N·m | 96 rev/s | flat-top current, 3.70 rev/s |
+
+  **Reading:**
+  - Ordinary 0.5 mm low-carbon sheet (open) is enough: it widens the valid range 29×.
+  - Thinner shim or electrical steel buys nothing until the next edge moves. That edge is the L/R current rise, so
+    the next successor is the SRM current-waveform simulation (mrg-3b).
+
 - **mrg-3:** successors in order of value.
   - Laminated-steel SRM design rows: a manufacturing route for sheet stacks.
   - AC resistance (Dowell).
