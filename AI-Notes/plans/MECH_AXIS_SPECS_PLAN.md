@@ -470,3 +470,63 @@ magnet-free derivatives instead of designing the mechanics from scratch.
 
 **Status:** lift and move computation is done until test results arrive. The open items are tests only (sections
 11-13). The axf arc (section 12a) starts next.
+
+### 12b. axf-0 result: the OSE claims checked at the source (2026-12-13)
+
+**Sources read:**
+- OSE wiki pages (all footers: "Content is available under CreativeCommons by-sa4.0 unless otherwise noted"):
+  - 3D_Printed_Axial_Flux_Electric_Motor (edited 28 Dec 2020);
+  - Dirk_3D_Printed_Electric_Motor_Development (28 Dec 2020);
+  - Michel_Log (29 Jan 2020);
+  - 3D_Printed_Electric_Motor (5 Sep 2020);
+  - Open_Source_Electric_Motor_Analysis_of_Industry_Standards (27 Jul 2020).
+- GitLab mi_shell/ose_freecad_models via its API.
+- GitHub dazzor/3dPrintedAxialFluxMotor via its API.
+
+**Verified:**
+- **Michel (Dhoore) designed "Axial Flux Motor version 1909"**, marked "still in development phase".
+  - FreeCAD repo created 14 Oct 2019, last activity 18 Oct 2019.
+  - 52 entries: casing, rotor (metal plate plus 1 / 2 / 3 mm plastic plates, fan), stator front / back plates, simple
+    versions, and supplier STEP files (9/16 in magnet discs, 12 mm shaft collar, 12x28x8 bearing).
+  - Rotor discs were cut from 1 mm steel sheet with a 73 mm hole saw (Michel Log).
+- **Dirk built and ran a motor inspired by Michel's.**
+  - The wiki says he "built and run a 3D printed axial flux motor successfully".
+  - Dirk's page: "30W stack tested. Does not get warm", "30W per rotor/stator section, scalable", "easily stackable
+    to 10-20 stacks".
+  - Build details: 0.2 mm wire in 6 sections of 6 m; 22 x 7 mm NdFeB N50 magnets; press-fit windings; printed body;
+    "fidget spinner" bearings.
+  - Dirk's page licence: "CC-BY-SA-4.0 International, GPLv3, DIN SPEC 3105". Its "Full CAD" link has no URL.
+- **70 % target:** a 24 h virtual hackathon on 18 Aug 2020 (invitation dated 29 May 2020) aimed at "a working
+  prototype of at least 70% efficiency". No result is reported anywhere.
+
+**Not supported / corrected:**
+- No "27 July 2020 progress report" was found. 27 Jul 2020 is only a page edit date.
+- No measured performance at all: no torque, speed, efficiency, voltage, current or dynamometer data. Dirk's own
+  progress table shows "Data Collection" at 0 %.
+- The BOM is a heading with no list or costs (v1909), plus a 10 % stub page.
+- Nothing dated after 2020.
+
+**Licences:**
+- **GitLab CAD repo:** NO licence file. Its READMEs say only "Repository for ose freecad models" and "Ferdi was
+  here!". The CC BY-SA footer covers the wiki's content, not the GitLab files. The repo is NOT cleared under the
+  source rule, so it was not downloaded (D-axf-1).
+- **GitHub dazzor repo** (2021; MotorBuild.pdf, STLs, an Arduino BLDC controller image): no licence, not cleared,
+  not downloaded. Its link to the OSE work is not established.
+- **The wiki text and Dirk's stated numbers** are CC BY-SA 4.0 and usable with attribution.
+
+**Rulings (judgement, adopted):**
+- **D-axf-1** confirmed: no OSE CAD is imported until its files carry an open licence. Asking Michel Dhoore to add
+  one is Dustin's call, an outward contact.
+- **D-axf-4:** design our own parametric axial-flux generator from first principles. Michel's and Dirk's wiki
+  numbers (CC BY-SA, cited) are the reference point: 70 mm 1 mm steel rotor discs, 9/16 in or 22 x 7 mm discs,
+  0.2 mm wire, 30 W per stack, a stackable architecture. This also suits the keep-sources-until-math rule, since
+  there is no source to keep.
+- **D-axf-5:** stacking (n rotor / stator sections on one shaft) maps directly onto D-mas-19 ganging. Model a stack as
+  n ganged sections in mas-11.
+
+**Next: axf-2.** PM axial-flux model as rows:
+- torque constant from B_r, gap, turns and mean radius;
+- R from the wire rows;
+- L lumped;
+- a motor card (D-axf-2) built from Dirk's reference point. Its results must say "model, not measured" until a dyno
+  test exists.
