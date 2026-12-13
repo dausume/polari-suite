@@ -239,6 +239,31 @@ loss; αΔT.
 - **mrg-2:** manufacturing inputs.
   - Gap tolerance and fill come from ManufacturingLimit rows of the FDM / bladed-FDM / resin levels (arc mfl, D-mfl-12).
   - Cards become bands when tol/g > 0.1. Undetermined limits give an unknown regime.
+- **mrg-2: DONE 2026-12-13** (branch econ/mrg2-20261213). `motors-axf-level-bands`.
+
+  **Limits** (mech ManufacturingLimit `dimensional_tol_mm`):
+  - FDM 0.15–0.20 mm and resin 0.05 mm, cited from Abbasi et al., Applied Sciences 15(4) 2245 (2025, open access;
+    50 mm cubes, Ultimaker S3 and a laser-SLA Form 3, which is not MSLA).
+  - Bladed FDM (P2) stays **undetermined** until the coupon test measures it.
+
+  **Method:** the card is re-run at gap − t and gap + t; t/g is the `manufacturing.gap_tolerance` regime. s/d is
+  checked with s = t, a proxy that holds for pocketed or grooved formers only.
+
+  | Design | Level | t/g | Torque band | Winding s/d |
+  |---|---|---|---|---|
+  | v1909 (gap 1.0 mm, 0.2 mm wire) | FDM | 0.20 | 0.0832–0.0924 N·m (10.4 %) | 1.0: poor control |
+  | v1909 | resin | 0.05 | 0.0865–0.0888 N·m (2.6 %; first order 2.4 %) | 0.25: packing concerns |
+  | SRM (gap 0.5 mm) | FDM | 0.40 | 0.0193–0.0428 N·m (87 %) | 0.39 |
+  | SRM | resin | 0.10 | 0.0246–0.0298 N·m (19 %) | 0.10: controlled |
+  | Either | bladed FDM | unknown | no band | not evaluated |
+
+  **Reading:**
+  - An FDM-printed SRM gap cannot be relied on: its torque spans about 2×.
+  - Resin brings it to ±10 %.
+  - For fine wire (0.2 mm), even resin pockets cannot place turns; scramble winding is what is really happening there.
+  - Assumptions: both gaps move together (worst case); no stack-up of several parts (T-tier work); a range limit is
+    taken at its high end.
+
 - **mrg-3:** successors in order of value.
   - Laminated-steel SRM design rows: a manufacturing route for sheet stacks.
   - AC resistance (Dowell).
