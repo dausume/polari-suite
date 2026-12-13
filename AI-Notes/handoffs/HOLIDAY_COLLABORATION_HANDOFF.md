@@ -544,3 +544,25 @@ Dustin: "remove the not open ones completely".
   5 derived-ok, 1 fails.
 - **Plan:** MECH_AXIS_SPECS_PLAN.md, with 25 kg lift options and heavy lift / lock / transfer phases mas-6..9
   (D-mas-8..12).
+
+## 2026-12-12: mas-7 locks + mas-6/mas-10 lift routes (merged b74f1b3e)
+
+- **mech_axis_specs** gains:
+  - MechLockKind and MechLockDesign, with the mas-lock-check analysis: pin, pawl and self-locking screw are derived;
+    hook, brake and wedge are owed;
+  - MechLiftRoute and MechRouteFit, with the mas-route-plan analysis (spec, shaft power): 7 routes, hydraulic
+    deferred;
+  - 16 equation rows, 3 scenario specs and page rows 5-8.
+- Selftest 45/45, including seeded solutions run through graph_builder.execute with blank inputs.
+- Used-DB boot: restored, 0 CRASHED, 0 Traceback, live runs match offline.
+  - Locks: pins unknown (drop test), PLA pawl unknown (creep), TR8x8 fails (1.25), TR8x2 self-locks (5.0).
+  - Routes: bin 25 kg at 40 W gives belt + counterweight; shelf 300 kg gives lever / scissor / tackle; crate store
+    gives tackle.
+- **Framework note, not fixed:**
+  - A test-boot SIGTERM during a solution run persisted MutationLease 'held' for the dead run. On the next boot
+    reconcile_after_restart skips held leases, so every write solution queues forever.
+  - Separately, /api/simulation-queue/pump cannot dispatch 'solution' entries. A solution entry queued at boot (the
+    mealplan seed) then blocks the head.
+  - Workaround used, only on a scratch DB copy: cancel the dead run (an evented lease break), then cancel the
+    leftover queued entries.
+  - Left for Dustin.
