@@ -298,3 +298,61 @@ Eddy disc:
 - Scissor force versus angle.
 - Measured return-path factor (mpe FEM or a spin-down test).
 - Rolling values for PU casters (pull test) and wear rates for brake linings.
+
+## 11. Scaling 5-100 kg, and distributing the load (Dustin 2026-12-12)
+
+**Asks:**
+- "solve for 5 kg, 50 kg, 75 kg and 100 kg ... a test of how adaptive of a system we can make".
+- Then: "we can try and use multiple lightweight motors and force amplifiers in parallel ... we can distribute the
+  load if possible" (open source only, but not one motor only).
+
+**Offline sweep** (scratchpad, not repo; the 25 kg bin scenario at each mass):
+- **Locks:** they scale cleanly.
+  - 2 steel pins pass at 3 mm up to 100 kg.
+  - Hook depth grows 4 -> 25 mm.
+  - PLA pawl width grows 5 -> 40 mm (creep stays unknown).
+  - Plywood brake spring grows 50 -> 600 N.
+  - The TR8x2 nut passes at every mass.
+- **Gap found:** mas-route-plan ignores the motor torque-speed curve and the gear ratio. A route that cannot hold by
+  itself uses its drive ratio for the shorted-winding limiter too, and the limiter needs a ratio that grows with mass
+  while the lift speed falls with ratio. The coupled check, with 35 of 38 catalogue motors having pull-out curves,
+  gives the fastest safe lift per mass x route x motor:
+  - belt 2:1 + counterweight on one NEMA 17: 440 mm/s at 5 kg down to 17.5 mm/s at 100 kg (25:1);
+  - on one NEMA 34: 137 mm/s at 100 kg.
+- **Other findings:**
+  - The eddy disc at the seeded size fails at 50 kg and above.
+  - Screw jacks only suit rare lifts.
+  - Belt routes above 50 kg are capped by judgement only (belt capacity, mas-2, unknown).
+  - Transfer power is acceleration-dominated.
+
+**Distributed drives** (NEMA 17 HT17-275 only; gang derate 0.9; worst-unit share 1.25 on 4 points; both knobs):
+
+| belt 2:1 + counterweight | 25 kg | 50 kg | 100 kg |
+|---|---|---|---|
+| 1 motor | 72.5 mm/s @ 6:1 | 35 @ 12:1 | 17.5 @ 25:1 |
+| 2 ganged on one shaft | 145 @ 3:1 | 70 @ 6:1 | 35 @ 12:1 |
+| 4 ganged on one shaft | 292 @ 1.5:1 | 142 @ 3:1 | 70 @ 6:1 |
+| 4 corner units, 1 motor each | 257 @ 1.5:1 | 120 @ 4:1 | 57.5 @ 8:1 |
+
+- Ganging adds torque and shorted-winding braking, so it lowers the limiter's ratio as well as raising speed.
+- Corner units are a little slower (worst-unit share), but every unit's belt, bearings, pins and lock carry about a
+  quarter of the load. That brings 75-100 kg back inside the range already derived (~15 kg net per counterweighted
+  corner at 100 kg).
+
+**D-mas-19 (adopted by judgement):** a lift may use n motors ganged on one shaft and / or u distributed lift units
+(force amplifiers in parallel).
+- **Sizing:**
+  - Ganged motors: torque and braking x n x a gang derate.
+  - Distributed units: each unit sized for mass x share / u, where share is the worst-unit load share. Both factors
+    stay named knobs until a test measures them.
+- **Synchronisation is required:**
+  - a mechanical tie shaft between units is preferred;
+  - otherwise the same step signal plus a check that position error stays below the lock engagement travel.
+- **Each unit carries its own lock** (and its own limiter where it cannot hold itself). The platform must stay safe
+  with any one unit's drive failed, so a lock is sized for its worst share plus the dropped unit's share redistributed.
+- **Search order:** the fewest, then the smallest, motors and units that meet the duty.
+
+**Next (mas-11):** drive sizing as rows.
+- Motor curve x gear ratio x n ganged x u units, coupled with the limiter.
+- A MechScaleStudy row runs a sweep like this from the page.
+- Then mas-2 capacity math, so per-unit belts and bearings are derived, not capped by judgement.
