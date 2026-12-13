@@ -530,3 +530,17 @@ Dustin: "remove the not open ones completely".
   - analyses and run solutions now converge from code.
 - **Used-DB boot:** existing DB restored, 0 CRASHED, 0 Traceback, 199 rows converged.
 - **Selftests:** belts 19/19, rails 15/15. Module tests at baselines.
+
+### 2026-12-12 — mas-1 merged (framework, merge after 51e0e320): mech_axis_specs
+
+- **New module:**
+  - MechMotionSpec (ranges) and MechAxisConcept (abstract belt axis);
+  - mas-derive writes element load envelopes through 14 equation rows;
+  - mas-match checks open candidates as fails / unknown / derived-ok, each with a one-week proof test;
+  - page /display/mech-axis-specs.
+- **mech_belts fixes:** two parse-junk rows are now emptied stubs; mech_belts and mech_rails declare their mech
+  dependency.
+- **Used-DB boot:** clean (existing DB restored, 0 CRASHED, 0 Traceback). Both examples match live: 108 matches,
+  5 derived-ok, 1 fails.
+- **Plan:** MECH_AXIS_SPECS_PLAN.md, with 25 kg lift options and heavy lift / lock / transfer phases mas-6..9
+  (D-mas-8..12).
