@@ -533,9 +533,10 @@ magnet-free derivatives instead of designing the mechanics from scratch.
 
 ### 12c. Licence assertion and CAD import (2026-12-13)
 
-**D-axf-1 revised.** Dustin asserted on 2026-12-13 that CC BY-SA 4.0 applies to all of the OSE axial-flux sources,
-including both repositories that carry no licence file, and asked that this be taken at his word. Both are now used
-under CC BY-SA 4.0 on that assertion, with attribution (Michel Dhoore / OSE; Richard Randazzo). The assertion is
+**D-axf-1 revised.** Dustin asserted on 2026-12-13 that CC BY-SA 4.0 applies to the OSE axial-flux sources that
+carry no directly listed licence (both repositories), and asked that this be taken at his word. Both are now used
+under CC BY-SA 4.0 on that assertion; sources with their own listed licence keep it (wiki CC BY-SA 4.0; Dirk's
+page CC BY-SA 4.0 / GPLv3 / DIN SPEC 3105). Attribution (Michel Dhoore / OSE; Richard Randazzo). The assertion is
 recorded beside the files in `mech-app/incoming/ose-axial-flux/LICENCE-ASSERTION.md`.
 
 **Fetched** (shallow clones, not executed; .fcstd read as zip + XML with `python -I`):
