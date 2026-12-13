@@ -356,3 +356,16 @@ Eddy disc:
 - Motor curve x gear ratio x n ganged x u units, coupled with the limiter.
 - A MechScaleStudy row runs a sweep like this from the page.
 - Then mas-2 capacity math, so per-unit belts and bearings are derived, not capped by judgement.
+
+## 12. Queued after lift / move is worked out: Open Source Ecology axial flux motors (Dustin 2026-12-12)
+
+- **Ask:** "something we want to queue up once you think these systems for lifting and moving are worked out is
+  exploring the axial flux motors from Open Source Ecology". Dustin will send info for planning.
+- **Not started.** Wait for that info and for the lift / move arc to settle (mas-2 capacity math, scissor model, the
+  measured gang / share knobs).
+- **Where it plugs in** (to check against the info when it arrives):
+  - the motors module (MotorCatalogEntry / designed motors) and the magnetics material rows;
+  - mas-11 drive sizing, which needs a torque-speed curve, R, L, current and holding (or rated) torque per motor;
+  - the shorted-winding limiter (a PM axial-flux motor brakes when shorted, with low pole-count inductance behaving
+    differently from a stepper);
+  - D-mbl-7: an open motor design would replace the commercial-motor allowance where it fits.
