@@ -195,6 +195,40 @@ loss; αΔT.
     `validity_edges`.
   - Two equation rows: eq-axf-penetration-frequency and eq-axf-flat-top-speed.
   - Results: solid steel is valid to 0.143 rev/s; 0.5 mm laminations move the edge to 4.0 rev/s (current rise).
+- **mrg-1 + mrg-1b: DONE 2026-12-13** (framework merge; branch econ/mrg1-20261213).
+
+  **The module.** New module `model_regimes`, threaded into the boot tables (module_loading, app_taxonomy,
+  feature_imports, polariServer seed pairs; the first boot proved it is needed).
+  - 13 regime equations and 11 PhysicsModelApplicability rows.
+  - `model-regime-check`; the selftest reproduces the framework's worked values (18/18).
+
+  **The motor check.** `motors-axf-regime-check` builds the inputs in each part's frame:
+  - v1909: skin 0.013 and proximity 0.004 are negligible; saturation → FEM already applied.
+  - SRM: eddy diffusion sits at its edge (Π 1.00, the curve is cut there); the core carries 10 % of the reluctance.
+  - Winding position stays not evaluated until mrg-2.
+
+  **Sensitivities.** `motors-axf-sensitivity` uses central log differences, and is checked against the closed forms
+  S_h 0.5, S_fill 0.5 and S_T 0.91. Holding torque, per 1 %:
+
+  | Lever | v1909 (coreless PM) | SRM (step 5 %) |
+  |---|---|---|
+  | Stator plate thickness | −0.70 | — |
+  | Tooth height | — | +1.31 |
+  | Cooling h | +0.50 | +0.99 |
+  | Fill | +0.48 | +0.97 |
+  | Magnet thickness | +0.33 | — |
+  | Back disc | +0.25 | +0.24 |
+  | **Air gap** | **−0.24** | **−0.95** |
+  | Steel μ_r | — | +0.13 (but −1.0 on the eddy speed edge) |
+  | Winding limit (not a lever we pull) | +0.91 | +1.82 |
+
+  **Reading:**
+  - Gap precision is worth about 4× more on the SRM than on the coreless PM.
+  - On the SRM a better steel grade buys little, because the gap dominates the reluctance. Laminations, not grade,
+    set its speed.
+  - Fill and cooling pay on both motors.
+  - Thinner printed coil plates (resin / bladed) are the top manufacturing lever for the coreless PM.
+
 - **mrg-1:** `PhysicsModelApplicability` rows (D-mrg-8) and regime-number EquationDefinition rows for the first
   table above, plus a `model-regime-check` analysis over any motor card (PM and SRM first).
   - Output per model: Π, its band, a(Π), and the successor or gap.
