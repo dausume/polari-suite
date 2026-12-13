@@ -296,6 +296,29 @@ loss; αΔT.
   - Thinner shim or electrical steel buys nothing until the next edge moves. That edge is the L/R current rise, so
     the next successor is the SRM current-waveform simulation (mrg-3b).
 
+- **D-mrg-16 (Dustin 2026-12-13): cool by conduction to fins and a fan, not by a hotter limit.**
+  Dustin: "Is there a non-conductive and non-magnetic aluminium...", then "likely epoxy or sol-gel filled with
+  alumina powder".
+
+  **Materials:**
+  - **In the field:** windings and formers are potted in **alumina-filled epoxy**, or **alumina-filled sol-gel** where
+    thin. Both are electrically insulating, with no eddy currents.
+  - **Outside the field:** aluminium frame and fins, with a fan. A metal part near the field is slotted or laminated.
+
+  **Fan failure:** the fan is a wear part. A temperature sensor cuts the current back to the still-air rating (the
+  ≥ 1 week continuous rule).
+
+  **Next (mrg-3t), the thermal network:** winding → potting → former → frame → fins (fin efficiency) → fan air (h
+  from airflow). It replaces the single lumped h, with each layer's material as a row. Then the variants: fan,
+  larger diameter, two stages, M400.
+
+  **Caveats to model:**
+  - Conductivity rises steeply with filler loading, and so does viscosity: vacuum degassing (the vacuum-pump
+    dependency) and pressure filling.
+  - Sol-gel shrinks and cracks in thick sections (thin layers only), and is porous unless densified.
+  - Epoxy cure exotherm and glass transition: fine at our temperatures, but checked.
+  - Every conductivity value must be cited from an open source, or stays unknown.
+
 - **mrg-3:** successors in order of value.
   - Laminated-steel SRM design rows: a manufacturing route for sheet stacks.
   - AC resistance (Dowell).
