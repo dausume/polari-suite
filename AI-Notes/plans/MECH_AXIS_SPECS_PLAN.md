@@ -659,3 +659,30 @@ restored the existing DB with 0 crashes, wrote all five cards and the four plann
 FEM-corrected card.
 
 **Next:** axf-5 SRM (magnet-free).
+
+### 12f. axf-5: magnet-free axial-flux SRM (2026-12-13)
+
+**Model.** `motors/custom/axf_srm.py` (topology axial-dual-stator, kind axial-flux-reluctance).
+- The machine is unrolled at the mean radius into the saturating planar FEM.
+- The box is one full circumference centred on the A+ tooth, with its ends through the A− tooth. At the aligned and
+  unaligned positions the field is mirror-symmetric about those planes, so the A = 0 edges are exact there.
+- The current sweep gives ψ(i), then the co-energy loop, then the stroke-mean torque.
+- The SRM arc rules are the same as M1's.
+
+**Design axf-srm-6s4r-steel:** solid low-carbon steel, 6 teeth per stator, 4 segments, 0.5 mm gaps, v1909 radius band.
+
+| Quantity | Value |
+|---|---|
+| Mean torque | 0.027 N·m at 1.5 A (heat-limited; steel at about 0.3 T) |
+| Inductance, aligned / unaligned | 15.6 / 2.9 mH (hand magnetic circuit 15.7 mH) |
+| Mass | 0.71 kg |
+
+- No unpowered holding and no shorted braking.
+- Drive sizing now gives reluctance-kind motors no braking credit (`_no_magnet`).
+- The SRM test plan uses aligned / unaligned inductance tests instead of back-EMF.
+
+**Validity (arc mrg, plans/MODEL_REGIMES_PLAN.md):**
+- Solid steel holds the quasi-static card only to 0.143 rev/s, and the curve ends there.
+- 0.5 mm laminations lift the edge to 4.0 rev/s, set by current rise.
+- A useful SRM therefore needs laminated steel. A laminated design row and its sheet-stack route are next for this
+  motor.
