@@ -372,6 +372,34 @@ loss; αΔT.
   - Not modelled (conservative): air movement in the gap, SRM slot faces, radiation.
   - The PM's radial and axial paths are combined in parallel from the hot spot, which is an approximation.
 
+- **mrg-3b: DONE 2026-12-13**: the SRM current-waveform simulation (`motors/custom/axf_srm_waveform.py`, card
+  `curve_model: waveform`).
+
+  **Model:**
+  - psi(θ, i) comes from the FEM aligned and unaligned curves with the idealised trapezoidal overlap profile. Fringing
+    is not modelled.
+  - Asymmetric half bridge at ±V_bus, with an average-model current regulator.
+  - Angles are searched per speed, and I_ref is sized so RMS copper loss fits the thermal allowance.
+
+  **Eddy loss:** now estimated from the FEM region-mean B, with the peak-B upper bound kept beside it. Eddy heat
+  shares the thermal budget, and the curve ends at a new **thermal edge** where eddy loss alone uses it.
+
+  **Checks:** slow conduction reproduces the co-energy torque (0.0262 vs 0.0265); energy balances within 0.2–1 %.
+
+  **Results, 0.5 mm laminated mild steel, 24 V:**
+
+  | Cooling | Standstill | 15 rev/s | 30 | 45 | 60 | Curve ends |
+  |---|---|---|---|---|---|---|
+  | Still air (5 W) | 0.024 N·m | 0.024 | 0.021 | 0.017 (4.9 W) | 0.012 | ~73–85 rev/s (thermal) |
+  | AlN + fins + fan (40 W) | 0.18 N·m | 0.17 (16 W) | 0.14 (27 W) | 0.10 (29 W) | 0.077 (29 W) | ~90 rev/s (thermal) |
+  | 0.25 mm shim, AlN path | 0.18 N·m | | | | 0.087 (33 W) | ~181 rev/s (thermal) |
+
+  **Reading:**
+  - The flat-top edge at 4 rev/s was the model's limit, not the motor's: torque holds to tens of rev/s.
+  - At higher current the 24 V bus limits how fast the current builds, so torque falls sooner. Bus voltage is the
+    next lever.
+  - At high speed steel eddy loss takes the heat budget: thinner sheet extends the curve.
+
 - **mrg-3:** successors in order of value.
   - Laminated-steel SRM design rows: a manufacturing route for sheet stacks.
   - AC resistance (Dowell).
