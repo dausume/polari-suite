@@ -59,10 +59,11 @@ body forces from the Maxwell shell. It does not return H, mu, J, loss density, M
   as unknown, not zero.
 
 **Ownership**
-- **D-mfv-7: ownership follows the work split.** Claude builds the engines, exporters, rows and study export.
-  Rendering (Blender, Polari three.js colour maps, glyphs, streamlines) is Codex's, against
-  SIM_VISUALIZATION_CONTRACT. The no-hand-off window until about 2026-12-16 means the data side is built first;
-  Dustin decides whether Claude starts rendering before then.
+- **D-mfv-7 (revised 2026-12-13): Claude renders too.** Dustin: "it does not need to be codex's side ... Blender as
+  an engine is wired up in a way you can render via code". Blender runs headless (`blender -b --python`), found by
+  `resources.custom.tool_lookup.program_for('blender')` (row, then POLARI_BLENDER, then PATH). The renderer needs
+  Blender 3.2+ (colour attributes); econ's PATH Blender is 3.0.1, so POLARI_BLENDER must name ~/opt 3.6.23 or a
+  NodeInstalledTool row must say it. Codex's shared-file etiquette still applies.
 
 ## 2. Slices
 
@@ -111,3 +112,136 @@ renders has real fields to bind.
 - Transient E fields (dA/dt, eddy currents in solid parts) need the transient eddy engine (mrg-3, an mpe gap).
 - The 3-D field near the coil end turns and the radial fringing would need a 3-D solve: out of scope for now; the
   views label it.
+
+
+## mfv-1/2/8 built (2026-12-13)
+
+- **mfv-1:** exporter `fem.magnetostatic-2d-nl`, with `unrolled_ring_frame` and `WRAP_LABEL`.
+- **mfv-2:** `srm_field_study` and the analysis motors-axf-srm-field-study.
+- **mfv-8 (first renderer):**
+  - Code: motors/custom/axf_field_render.py (prep) and custom/blender/axf_field_scene_bpy.py (self-contained bpy).
+  - Analysis: motors-axf-field-render. It writes MotorFieldRender rows (one per asset) and a FieldViewGroup.
+  - **View:** a cutaway at r_mean. The parts are drawn r_inner..r_mean, so the solved section is the cut face. The
+    stills cut a 140 deg window facing the excited tooth and draw the rest of the motor whole.
+  - **Layers:** |B|, B axial, B circumferential, |H| (log), mu_r (log), J_z, regions, flux lines (A_z contours, as
+    ribbons) and B arrows (cones, length sqrt|B|).
+  - **Assets (revised 2026-12-13, Dustin: "store things as gltf with textures applied"):** ONE glTF binary per field
+    result (field_views.glb). Each layer is a sheet node with an EMBEDDED TEXTURE rasterised from the solved cells
+    (0.08 mm texels, crisp region edges). The part sets, flux-line ribbons and B arrows are nodes of the same file.
+    A viewer toggles nodes and may drop textures when other features take rendering priority.
+  - **Size:** about 3.6 MB with 7 layers; a composed view is at most about 27k triangles plus one 2043 x 538 texture.
+  - **Checks:** three.js r169 GLTFLoader (isle frontend copy) parses the file. Every texture decodes at its stated
+    size, and the extras carry field, unit, range (numeric), colour map, scale, texture size, the wrap label and the
+    source manifest hash. Shown in a browser: not yet; no headless browser here.
+  - **The earlier "browser contract rejects textures" was wrong:** that rule belongs to the mech LOD preview loader
+    (budgeted_glb.mjs), not to Polari. A textured view through that loader needs a textured profile there (open).
+  - **Rows:** MotorFieldRender, one per viewable node (glb_node), all naming the one glb. FieldViewDefinition
+    (magnetics) has no asset fields and coerces unknown display modes.
+- **Next:**
+  - mfv-3: loss and force maps (eddy, hysteresis, copper densities; Maxwell stress; force arrows).
+  - mfv-5: intermediate rotor angles (animation, torque vs angle).
+  - mfv-4: thermal field.
+  - A Polari page config that loads the layers. It is to be configured, not a custom Angular page; check what the
+    3-D scene panel accepts.
+  - PM motor sections on the same path.
+
+## mfv-9: recorded field videos as batched backend jobs (2026-12-13)
+
+**Dustin:**
+- Comprehensive stills and videos render on the backend "with much higher evaluated limits ... as a recorded video
+  ... with the highest grade textures it can handle ... based on whatever the maximum cluster resources of the isle
+  are". On the real isle, econ, pol and isle are clusterable.
+- "a kind of batched job".
+- "give estimate on how long videos should take based on requirements".
+- "look at the simpler three js views that can real time render on the browser budget, and then be able to pick and
+  choose higher budget options to render and check if it is viable with those options chosen before we run it".
+
+**Two tiers:**
+- **Realtime:** the textured field_views.glb (mfv-8) in three.js, within the browser budget.
+- **Recorded:** Blender videos at a chosen quality.
+
+**Recorded presets** (each field overridable):
+
+| Preset | Engine | Resolution | Texel | Samples |
+|---|---|---|---|---|
+| preview | Workbench | 540p | 0.08 mm | 8 |
+| standard | EEVEE | 720p | 0.04 mm | 32 |
+| final | EEVEE | 1080p, 30 fps | 0.03 mm | 64 |
+| max | Cycles CPU, denoised | 4K | 0.02 mm | 96 |
+
+**Rendering:**
+- A video is one orbit shot per layer around the excited tooth, cut at r_mean.
+- Parts get steel and copper materials; the field sheet is emissive so the colour map reads true.
+- A per-layer overlay carries the title, colour bar and the wrap label.
+
+**Reused, not rebuilt:**
+- The batch machinery of mech/custom/animation (`run_jobs`: content-addressed jobs, verify, retries, reuse of
+  rendered segments; `mp4.concat` to join segments). LocalExecutor gained an additive `script=` so other job
+  scripts keep the same contract.
+- The render rows of mech visualization: RenderBenchmark, RenderAssessment (statuses feasible-on-measured-device /
+  not-recommended / unassessed) and RenderRecordingJob. The 30-frame minimum benchmark rule is kept.
+
+**Code:**
+- motors/custom/axf_field_video.py (plan_video, benchmark_video, assess_video, render_video) and
+  custom/blender/axf_field_video_bpy.py (the job script).
+- Analyses: motors-axf-field-video-plan (plan + benchmark + assess, renders nothing else) and
+  motors-axf-field-video-render (refuses unless THIS configuration is assessed feasible).
+
+**Estimates:**
+- Measured seconds per frame + encode + per-job overhead.
+- Bounds: serial vs ideal parallel. Workbench and EEVEE share one graphics context, so the parallel speed-up is not
+  assumed.
+- A per-engine calibration factor from completed runs on the device: after 1 run, a 540p Workbench estimate was 9.0 s
+  against 10.4 s actual.
+- RAM-limited worker count (with headroom), disk, and a time allowance.
+
+**Open:**
+- **The cluster executor** (same five calls as LocalExecutor) is not built. Jobs run on this device only. Other isle
+  devices are listed in the assessment as needing a Blender 3.2+ NodeInstalledTool row and a benchmark there; there
+  is no extrapolation across devices.
+- **GPU rendering** (Cycles on GPU) is not configured.
+- **Rotor-angle animation** waits on mfv-5.
+
+**Delivery rule (D-mfv-8, Dustin 2026-12-13):** "for browser real time limit breaking we just store them as
+playbackable videos instead of gltf".
+- Each composed view is checked against the browser realtime profile: triangles, draw calls, glb download, and GPU
+  bytes (a geometry estimate plus the RGBA8 texture). The profile values mirror browser_budget.mjs (low 80k / 100 /
+  8 MiB / 32 MiB).
+- **Within the profile:** `realtime-gltf`, stored as the textured glb.
+- **Over it:** `playback-video`. No glTF is kept; the view is rendered by mfv-9 and played back.
+- MotorFieldRender.delivery records the outcome.
+- Example: at 0.08 mm texels all 14 views are realtime (6.7 MiB GPU each). At 0.02 mm all 14 exceed the GPU budget
+  (70 MiB), so the glb is not kept.
+
+**View-grid playback (D-mfv-9, Dustin 2026-12-13):** "let's make View-Grid Playback the 3rd option that is more dense
+than just choosing one camera to view from for doing playbacks".
+
+**Delivery tiers:**
+1. **realtime glTF**
+2. **fixed-camera video** (orbit: chosen angles at chosen times)
+3. **view-grid playback** (navigable)
+
+**How a view-grid works:**
+- Per layer there is one full 360° ring per elevation (default 10 / 30 / 55°), one frame per az_step (default 5°, must
+  divide 360).
+- At every view the cut window turns to face the camera.
+- **One H.264 file per ring, with short GOPs** (4 frames) for fast drag-seeking.
+- **A `polari-view-grid/1` manifest** maps (layer, elevation, azimuth) to (file, frame). Azimuth zero = the excited
+  tooth, counter-clockwise seen from +z; seek time = (i + 0.5) / fps.
+- The player cost is one video frame, whatever the render cost.
+- The same plan → benchmark → assess → render flow applies. The benchmark keeps the short GOP, so bytes per frame are
+  measured honestly.
+
+**Considered and set aside:**
+- 360°/VR equirectangular video: look-around only, wasteful for an object.
+- Gaussian splats: training needs a CUDA GPU; revisit if a GPU node joins the isle.
+- RGB-D / multi-plane images: small parallax only.
+
+**Measured on this device** (4 CPUs, EEVEE standard 720p):
+- 1.38 s per frame, 540 MiB peak per job.
+- A 36 s, 864-frame orbit video took 1049 s with 3 workers. The bounds were 1280 s serial and 430 s ideal parallel:
+  EEVEE jobs contend, so the result sits near serial, and calibration absorbs that.
+- `final` (1080p EEVEE, 64 samples, 0.03 mm texels): 6.2 s per frame, 623 MiB.
+
+**The player** (three.js video texture or a plain video element, scrubbing by drag) is a Polari-native page config.
+It is owed, and is not a custom Angular page.
