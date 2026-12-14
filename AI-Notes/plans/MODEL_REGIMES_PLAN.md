@@ -405,3 +405,57 @@ loss; αΔT.
   - AC resistance (Dowell).
   - SRM current-waveform simulation.
   - Transient eddy FEM: an mpe engine gap.
+
+## mrg-3v / 3h / 3s: variants, hysteresis, silicon-steel grades (2026-12-13)
+
+**Dustin's asks:**
+- "we do not want to be eliminating these variants ... potting and fins vs not, ... different materials and sheet
+  depth".
+- "Hysteresis losses are something we want to account for".
+- On silicon steel: "it seems viable for local production but difficult so we track it as another option".
+
+**Built:**
+- **mrg-3v (fw 5128bd4c):** MotorVariantAxis rows give each axis's options as params patches, with availability and
+  source. MotorVariantRun keeps one row per combination. Analysis: motors-axf-variant-sweep.
+  - Statuses: ok, **bound** (a loss term unknown, so the numbers are UPPER bounds), unknown, refused. Nothing is
+    dropped.
+  - **Deltas:** each option against the axis default, with every other axis held equal (paired runs), as the
+    median / min / max % change in torque and peak power. The spread is the interaction: for example on the PM
+    motor, fins + fan add +0.2 % on an unpotted PLA coil but up to +148 % once potted.
+- **mrg-3h:** materialsScience/engines/steel_losses.py adds the hysteresis term k_h f B^alpha per grade, open
+  sources only. The SRM card adds it to the eddy estimate, the thermal budget and the thermal end (eddy a f^2 plus
+  hysteresis b f equals the allowance).
+  - M400-50A: Bertotti fit to the pyleecan loss data (Apache-2.0), RMS 7 %.
+  - ~3 % Si NO: M270-35A K_h from Wang 2025 SuST (CC BY 4.0).
+  - Low-carbon steel, pure iron, 1 % Si, 6.5 % Si: **unknown**. The NETL 6.5 % datasheet licence is unclear, so it
+    is not used. Those runs are "bound".
+  - As-rolled (no final anneal) multiplies hysteresis by 2.0 (Lopez-Granados 2022 Metals, CC BY 4.0).
+- **mrg-3s:** steel axis grades: mild, pure iron, 1 % Si, 3 % Si NO, M400, 6.5 % Si (CVD), grain-oriented (UNKNOWN:
+  needs an anisotropic model), salvaged (UNKNOWN). Plus an anneal axis. Grade curves are Frohlich MODELs:
+  - J_s cited (Sgobba CERN CC BY 3.0; Hiratani 2018 CC BY measured 1.79 T at 6.5 %; 1 % Si interpolated).
+  - Resistivity from US 5,643,370 (expired full term) rho = 9.2 + 12.2 Si (uOhm cm).
+  - mu_ri assumed (1000) or quoted (2000 for NO Si steel).
+  - The difficulty column is Dustin's estimate from a screenshot, not a cited source.
+  - Sources: MOTOR_STEEL_GRADE_SOURCES.md.
+- **Licence notes from the source search:** US 5,308,411 and US 5,116,436 lapsed early for fees, so they are not
+  full-term expired; US 12,451,737 is ACTIVE (its measured data only, recorded, not used in the model). The Ma 2023
+  resistivities look formula-generated.
+
+**Grade result** (AlN potting + former, fins + fan, 0.5 mm sheet, 24 V, waveform model):
+
+| Steel | Status | Holding N*m | Peak W @ rev/s | Curve ends rev/s |
+|---|---|---|---|---|
+| mild (~0 % Si) | bound | 0.199 | 28.8 @ 33 | 88 |
+| pure iron | bound | 0.199 | 28.0 @ 41 | 83 |
+| 1 % Si | bound | 0.198 | 31.8 @ 74 | 119 |
+| 3 % Si NO, annealed | ok | 0.217 | 34.9 @ 86 | 137 |
+| 3 % Si NO, as rolled | ok | 0.217 | 28.0 @ 59 | 119 |
+| M400-50A, annealed | ok | 0.209 | 30.1 @ 72 | 96 |
+| 6.5 % Si | bound | 0.215 | 35.3 @ 84 | 223 |
+| grain-oriented | unknown | - | - | - |
+| salvaged | unknown | - | - | - |
+
+"bound" rows omit hysteresis: real values are lower.
+
+**Next:** open hysteresis data for low-carbon steel and pure iron (or a measured loop: a low-tech test-plan row, as
+axf-3), an anisotropic B-H model for grain-oriented steel, and the PM card's stator-iron hysteresis.
