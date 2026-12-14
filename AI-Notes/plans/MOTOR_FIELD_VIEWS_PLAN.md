@@ -245,3 +245,55 @@ than just choosing one camera to view from for doing playbacks".
 
 **The player** (three.js video texture or a plain video element, scrubbing by drag) is a Polari-native page config.
 It is owed, and is not a custom Angular page.
+
+## mfv-10 / mfv-11: readable machine views, electric views, one camera rig (2026-12-13)
+
+**Dustin:**
+- "I cannot tell what is the stator or rotor and where the wire coils are or where the cores are supposed to be";
+  wants simplified views that make materials and coiling obvious.
+- "a texture can be put on the wire coils that approximates what a wire coil should look like even if it is
+  unrealistic".
+- Wants at least one view with labels pointing to the parts.
+- "we need electric views in addition to the magnetic views".
+- For fixed-camera playback, "all the same cameras being generated from code ... but we ensure that only one camera
+  viewpoint becomes the camera being rendered from at any instance".
+
+**Built:**
+- **The machine is carried with the result.** `srm_field_study` writes `manifest.machine`: every tooth of both
+  stators with its phase / polarity / energised state, the rotor poles at this position, coil window, turns, layers,
+  wire size, and material descriptions. The 2-D solve carries phase A only; the other phases' coils are the design's
+  coils, drawn and labelled "drawn, not solved" (D-mfv-10).
+- **Materials view.** Stator steel, rotor steel (same steel, tinted apart), and coils as rounded loops wound round
+  every tooth. A wire tile texture draws stripes at the real turns per layer, larger than life by design. Phase tags
+  are red / green / blue. A legend overlay explains it all.
+- **Labelled view.** Stators opened axially (0.6 × coil height) with billboard labels and leader lines:
+  - upper / lower stator with the steel grade;
+  - stator tooth;
+  - phase A coil, energised (A, turns);
+  - phase B / C coils, off;
+  - rotor pole (hub not modelled);
+  - air gap (true value + how far it was opened up).
+
+  Labels are balanced left / right, wrapped, and never overlap.
+- **Electric fields** (`axf_srm._electric`, new field-result arrays) — models, labelled:
+  - `V_wind_V`: winding potential at the turn-on edge (the worst insulation stress in normal running). Full bus
+    across the phase, 4 coils in series, equal volts per turn, layer winding alternating. Winding order assumed.
+    0.073 V per turn, at most 1.76 V between adjacent layers.
+  - `E_wire_z_V_m`: E along the wire = ρ(T_max) I / A_wire (DC: uniform), signed like J.
+  - `p_cu_W_m3`: copper loss density smeared over the window.
+
+  They are drawn two ways:
+  - as section textures (glTF tier, neutral outside the winding);
+  - on the 3-D phase A coils in videos: the potential turn by turn (0 → 24 V along the series chain), E with chevrons
+    showing the current direction round each loop, and the loss.
+  - Induced E (−∂A/∂t, the eddy driver in the steel) is owed with mfv-5 rotor angles.
+- **Camera rig (D-mfv-11).** One rig of camera nodes defined in code: azimuth 0.25° steps from the excited tooth,
+  elevation 1° steps.
+  - View-grids visit whole rings of it.
+  - Fixed-camera videos follow a director path (keyframes, eased, snapped to rig nodes), so every video frame names
+    the rig camera it came from (`camera_track` in the result) and maps onto view-grid frames.
+  - Only the nodes a segment visits are instantiated in Blender (every object is evaluated every frame, so idle
+    cameras are not free). Exactly one is the active camera per frame.
+- **Realtime glb** gains `machine/` nodes: the wire-textured coils on every tooth (about 6k triangles), plus label
+  empties for the viewer. This is within the low browser profile.
+- **Colour fix:** vertex colours are converted sRGB → linear, which also corrects the B-arrow colours.
