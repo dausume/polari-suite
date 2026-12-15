@@ -671,3 +671,12 @@ Dustin: "remove the not open ones completely".
   unknown; the first step is a four-groove-size wax coupon.
 - **Wax is a mold material only** (D-mfl-10).
 - **Dustin:** keep motors within safe limits and cool continuously; no hot-winding variant.
+- 2026-12-15 pol-core (back after being unreachable since about 2026-12-11): topology/drift-noise merged into
+  dev-holiday (framework 9b0116ed). Before the push, the whole of dev-holiday was booted with every module on,
+  54 modules: the 35 plus the 19 added over the holiday.
+  - Image: polari-framework/prf-backend:2026.12.15-dev-holiday-candidate, a full build, because requirements gained
+    composipy + matplotlib.
+  - Result: 54 of 54 online, 0 tracebacks, no CRASHED/FAILED lines, peak 331 MiB.
+  - Auto-registration registered 115 classes.
+  - Core ready at 784 s, all modules online at 884 s. That is slower than release 104's 583 s / 653 s for 36
+    modules.
