@@ -297,3 +297,35 @@ It is owed, and is not a custom Angular page.
 - **Realtime glb** gains `machine/` nodes: the wire-textured coils on every tooth (about 6k triangles), plus label
   empties for the viewer. This is within the low browser profile.
 - **Colour fix:** vertex colours are converted sRGB → linear, which also corrects the B-arrow colours.
+
+## mfv-12: the SRM spinning up in time (2026-12-15)
+
+Dustin 2026-12-15: animate the rotor turning in time steps, phases switching, until top speed and / or torque, with
+the gearbox abstracted as an external load on the rotor. Then: "SimpleFOC does not apply to that engine since it is
+not a FOC compatible engine since it is reluctance switching based."
+
+**D-mfv-12 (adopted):** the SRM is driven as an SRM: phases switched by rotor angle (turn-on / turn-off angles from
+the card's waveform table per speed), asymmetric half bridge (+V build, -V demagnetise), average current regulation
+(chopping ripple not resolved), speed PI capped at the card's continuous-safe current for the speed (motors stay
+cool). SimpleFOC patterns (sine PWM / SVPWM / FOC) belong to the PM designs: a separate controller later.
+
+**D-mfv-13 (adopted):** a spin-up has thousands of 30 deg strokes, so the video shows strokes with a fixed number of
+frames each: the first strokes and the settled strokes in full, the run-up sampled evenly in time, every skip marked,
+and the panel states the time scale of each frame.
+
+Built (fw econ/mrg3-20261213 969f60a1, merged dev-holiday 0ed37c62):
+- `motors/custom/axf_srm_transient.py`: per-phase psi on the card FluxModel, phi_k = theta - k 60 deg, torque from
+  co-energy, iron loss as drag, load = (T_out + c_out w/G)/(G eta), J = J_rotor + J_out/G^2; adaptive dt
+  (<= 0.25 deg, <= 20 us); stops when the speed settles (command / torque-limit), stalls, or time limit. Energy
+  balance ~ -2e-4. MotorTransientRun row + compressed .npz series. Analysis motors-axf-srm-transient.
+- `motors/custom/axf_spinup_video.py`: rotor at the simulated angle, coils glow with phase current, current-direction
+  chevrons while a phase conducts, per-frame matplotlib panel (speed over the run with cursor, phase currents
+  oscilloscope over 3 strokes, torque, time scale). Same plan -> benchmark -> assess -> render pipeline. Analysis
+  motors-axf-spinup-video.
+- Result, axf-srm-6s4r-lam05-mild at 24 V: free spin settles 68.3 rev/s at ~3.7 s (iron drag limits it below the
+  72.9 rev/s table top); with 5:1 gearbox (90 %), 0.05 N m and 2e-4 kg m^2 at the output it settles 46.6 rev/s motor
+  (9.3 rev/s output) at ~5.0 s. Firing order C B A for +theta (rotor turns against the stator order).
+- Gaps: idealised overlap (no fringing; intermediate-angle FEM = mfv-5), no chopping ripple / switch losses, hub
+  inertia assumed, bearing friction unknown (0, knob), copper at the card's hot value throughout.
+
+Next: PM controller (SimpleFOC-style) when a PM design has a card; per-angle fields in the spin-up once mfv-5 exists.
