@@ -166,5 +166,9 @@ manifests 35/36 (the existing mech failure, unchanged).
   - **Gaps:** OSE never states shaft speed or volumetric efficiency as specs, so a study must fix or bound them.
     The LifeTrac v25 hydraulic BOM is internally inconsistent: 1.4 cipr at 3600 rpm × 0.85 is 18.5 GPM, not the
     11 GPM it prints. That is reported, not corrected.
+- **mpm-4m** (framework 26bb7181, rf-node b027b53): the hydraulic parameter spaces are metric throughout (kW, bar,
+  L/min, cm³/rev, mm, kN, N·m). Factors derive from the exact unit definitions. Each equation keeps OSE's imperial
+  form and quote; the selftest proves the two forms agree and reproduces OSE's worked examples. Stated values keep
+  the printed number and unit.
 - **Next:** mpm-5, the compression report (rows stored vs. one row per BOM line; recipes shared). After that, more
   groups (Universal Axis, Quick Attach) or more BOMs.

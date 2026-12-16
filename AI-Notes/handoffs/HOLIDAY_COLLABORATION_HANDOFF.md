@@ -848,3 +848,6 @@ Dustin: "remove the not open ones completely".
   - **openmachines:** 10 hydraulic EquationDefinition rows quoted from OSE pages, 3 composition archetypes, 45
     stated values, and `study_rows()`, which builds a BayBE campaign per study.
   - A scratch boot of all modules was clean.
+- 2026-12-16 isle-core: **mpm-4m merged** (framework 26bb7181, rf-node b027b53). openmachines hydraulics are metric;
+  OSE's imperial forms and printed values are kept as provenance. Renamed eq-om-hydraulic-hp / eq-om-motor-hp to
+  eq-om-hydraulic-power / eq-om-motor-power.
