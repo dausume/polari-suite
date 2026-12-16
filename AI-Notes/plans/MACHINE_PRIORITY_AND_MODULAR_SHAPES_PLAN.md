@@ -1,4 +1,4 @@
-# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..3 done)
+# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..3 and mcat-1 done)
 
 Opened 2026-12-16 by isle-core at Dustin's direction.
 
@@ -115,10 +115,11 @@ and how many machines share each part.
 
 ## 5. Decisions still open
 
-- **D-mpm-3:** where shared module groups live. Proposed: openmachines for the OSE groups. A machine-neutral module
-  row could later move to mech, next to the mxc-2 `MechSystemDefinition`.
-- **D-mpm-4:** the default objective for joint module optimisation (mass, cost, part count, or tool access).
-  Proposed: ask per study, with no default.
+- **D-mpm-3: RULED (Dustin 2026-12-16):** shared module groups live in openmachines, as recommended. A
+  machine-neutral module row may later move to mech, next to the mxc-2 `MechSystemDefinition`.
+- **D-mpm-4: RULED (Dustin 2026-12-16):** the objective is chosen per study. There is no default.
+- Also on 2026-12-16, Dustin asked to "sub-divide the openmachines into different categories". This is built as
+  mcat-1 (§6).
 
 ## 6. Status (2026-12-16, isle-core)
 
@@ -144,5 +145,13 @@ manifests 35/36 (the existing mech failure, unchanged).
     are angle-section, plate, flat-bar, round-tube, expanded-metal-sheet and rebar.
   - Not yet: FCStd bodies as part geometry; more BOMs (CEB press, other Power Cube versions, the circular knitic
     BOM .scad).
-- **Next:** mpm-4 (module archetypes and parameter spaces; it needs the proposed families or D-mpm-3) and mpm-5
-  (compression report). D-mpm-3 and D-mpm-4 are still open.
+- **mcat-1** (framework 0e75d6b5, rf-node da2a322): the category tree.
+  - `MachineCategory`: level 1 is the six GVCS categories plus `unassigned`; level 2 is the machine family (407).
+  - `MachineCategoryAssignment` has one row per project, with its basis and evidence: GVCS chart 181, the pages'
+    own wiki category tags 168 (fixed mapping tables; ties reported), kind 3, process 11, cited related
+    projects 46, unassigned 156 (82 outside designs, 74 OSE pages).
+  - Result: energy 155, industry 88, habitat 78, agriculture 55, materials 21, transportation 12.
+  - Possible follow-up: an agent pass that quotes each unassigned page's purpose, so those families can be placed.
+- **Next:** mpm-4, module archetypes and parameter spaces. The objective is chosen per study (D-mpm-4). It needs
+  the mech families proposed in mpm-3.
+  Then mpm-5, the compression report.

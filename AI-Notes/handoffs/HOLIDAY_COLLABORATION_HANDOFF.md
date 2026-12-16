@@ -837,3 +837,7 @@ Dustin: "remove the not open ones completely".
   - The mech owners have 6 proposed stock families: angle-section, plate, flat-bar, round-tube,
     expanded-metal-sheet and rebar.
   - Plan §6 in `MACHINE_PRIORITY_AND_MODULAR_SHAPES_PLAN.md` has the details. D-mpm-3 and D-mpm-4 are open.
+- 2026-12-16 isle-core: **D-mpm-3 and D-mpm-4 ruled; mcat-1 merged.** Module groups stay in openmachines, and the
+  optimisation objective is chosen per study. The openmachines category tree has 6 GVCS categories, then the
+  machine family; every placement keeps its evidence and 156 projects are unassigned rather than guessed.
+  Framework is at 0e75d6b5 and rf-node at da2a322. Plan §5 and §6 have the details.
