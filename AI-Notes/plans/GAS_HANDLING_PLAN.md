@@ -77,6 +77,35 @@ closure D-mfr-9. Gases are materials like any other, so every gas has to be a ma
   open gasifiers and biodigesters. They are added with their own licence, and only licences that allow commercial
   use and derivatives (no NC / ND). Projects without a licence are kept as references only.
 
+### 4.1 What the outside research found (2026-12-16)
+
+28 projects were found. All are openmachines rows with publisher `other`, named `other:<slug>`. 16 have a licence
+we accept; 12 are reference only.
+
+| category | count | examples |
+|---|---|---|
+| production | 9 | NREL high-pressure cell, Glasgow AEM cell, openGDE, Volks-Electrolyzer (CC BY-SA; buys its modules) |
+| fuel use | 5 | ALÉR-ION PEM stack (CERN-OHL-P), Polimi and JRC fuel-cell test cells |
+| storage | 4 | Sieverts hydride rig, MQ-8 H2 sensor board (TAPR), smallscaleH2 250 bar concepts (Unlicense) |
+| separation | 5 | two oxygen concentrators as PSA references (OpenOx, M19O2); three CO2 direct-air-capture units |
+| gasifier / biogas | 5 | APL GEK (licence unclear), FEMA/ORNL emergency gasifier, CE003 bag digester, two OHO digesters |
+
+**Gaps: no open, licensed design was found for any of these:**
+- hydrogen engine conversions;
+- hydrogen burners or cookers;
+- hydrogen compressors and hydride tanks;
+- purification and drying;
+- water-gas-shift reactors;
+- membrane separation;
+- PSA that splits H2 from CO;
+- biogas upgrading;
+- gasification aimed at hydrogen;
+- kW-scale electrolyser stacks. ZSW has announced a 10 kW open AEM stack "available from 2027", with no licence
+  stated.
+
+Most of the open hydrogen hardware is lab test cells. The split, shift and storage steps of §3 would mostly have to
+be designed here. That makes them candidates for our own open designs, not things to import.
+
 ## 5. Decisions to rule
 
 - **D-gas-1:** who builds which part. Proposed:
