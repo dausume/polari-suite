@@ -855,3 +855,26 @@ Dustin: "remove the not open ones completely".
   metric_value / _low / _high / _unit / _basis, derived by openmachines_units (exact factors). Scratch boot clean.
 - 2026-12-16 isle-core: **mpm-5 merged** (framework 196e8ff2, rf-node b7f7e2f): MachineFootprint compression report. CAD
   28x, module stored once 20x, flat BOM table 1.03-1.18x; source-URL interning measured and rejected.
+- 2026-12-16 pol-core: **GD&T gdt-7 and the axial-flux assembly check merged** (framework 85db9916, rf-node b89f8be;
+  branch feat/gdt-constrain-20261216).
+  - gdt-7, using free IS standards: ISO 2768 general tolerances (applied only where a TolGeneralTolerance row
+    declares them), ISO 15 diameter series (V_dp), Tr threads (ISO 2903), washers (IS 5369), the makers' drawings
+    of 15 steppers, and tap drills checked against the thread they become. Bearing abutment data comes from the
+    Schaeffler / NTN / NSK sheets (6001, 608), with sha256 checksums.
+  - motors-axf-assembly-check: v1909's parts were read from its FreeCAD / STEP files. Dustin's choices are recorded:
+    a 12 h6 rod, four collars, and two seat options. His default ("make it default to something so it does not
+    fail") is to ream to H7 with a printed shoulder and a 12 / 15 spacer behind each outboard collar. Every design
+    is now unknown, none fail. motors-axf-mechanical-suggest gives the 4:3 and SRM designs a suggested kit that is
+    never applied: 4:3 gets a 608 on rod-8 with clamp collars (Ruland MCL-8-F, Dustin's call); SRM gets a 6001 on
+    rod-12.
+  - **For econ (mech, not changed):**
+    1. The 4040 / 4080 extrusions drill 10.5 for M12, above 6H D1 max 10.441 (12 bores fail).
+    2. A collar family in mech would let the kits cite catalog parts instead of McMaster 57485K69 / Ruland MCL-8-F.
+    3. ISO_273_CLEARANCE could cite tolsrc:is-1821-1987.
+    4. The P2 bladed-FDM ManufacturingLimit is still undetermined. It keeps the rotor-in-casing, collar-in-stator
+       and printed-bore checks unknown.
+    5. The retaining-compound seat option needs a trial on PLA (Loctite advises against thermoplastics).
+    6. In v1909 as drawn, the 22 mm collar reaches the 6001 outer-ring bore (21.758): hence the default spacer.
+  - Checked on the merged tree: tolerancing 66/66, gdt7 36/36, hole_bearing 35/35, thread 43/43, axf_assembly 24/24,
+    axf_mech_suggest 17/17, axf_gap_stack 11/11. axial_flux_selftest is equal to dev-holiday (89 pass, 0 fail; it
+    exits 1 after its Blender skip on both).
