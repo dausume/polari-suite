@@ -174,25 +174,26 @@ The two sides meet only by name, the way ose-3 links work today. econ's `Refinem
 - **Process names** follow econ's form `<physics>:<input>-><output>`, e.g. `gasification:wood->producer-gas`,
   `water-electrolysis:water->hydrogen+oxygen`.
 
-## 4.4 Built so far (isle side, gas-1, framework 3bb44b3d, 2026-12-16)
+## 4.4 Built so far (isle side, gas-1 / gas-1b, framework a591a719, 2026-12-16)
 
-- **`OpenDesignGasRole`** in openmachines: 203 stated gas / fuel streams on 79 projects. Each gives the role,
+- **`OpenDesignGasRole`** in openmachines: 204 stated gas / fuel streams on 80 projects. Each gives the role,
   direction, gas name (§4.3), feed and physics hint, with its exact page quote. A composition is recorded only where
   the quote states one; 5 do, and none gives fractions.
-- **Capabilities econ can link** (`RefinementImplementation`, machine_kind 'manufacturing-capability'):
+- **Gas capabilities econ can link** (`RefinementImplementation`, machine_kind 'manufacturing-capability'):
 
-  | capability | process hint | stream |
+  | capability | process | stream on the page |
   |---|---|---|
-  | ose-gasifier-burner | gasification | syngas |
+  | ose-gasifier-burner | biomass-gasification | syngas / producer gas |
+  | ose-biodigester | anaerobic-digestion | biogas (from black water) |
   | ose-acetylene-generator | carbide-hydrolysis | acetylene |
   | ose-agricultural-co2-generator | combustion | carbon-dioxide |
   | ose-hydrogen-filling-station | water-electrolysis | hydrogen |
-  | ose-nickel-iron-battery | water-electrolysis | hydrogen |
 
-  Pyrolysis and gasification machines that already had a making process keep their own capability. Examples are
-  the charcoal gasifier (`ose-charcoal-gasifier`), the pyrolysis kilns and the Charvester; their gas streams are
-  rows too.
-- **Not capabilities:** emissions, goals and outside designs.
+  The pyrolysis and charcoal machines keep their own capabilities; their gas streams are rows too. Those machines
+  are ose-charcoal-gasifier, ose-charvester, ose-kon-tiki-kiln and ose-pyrolysis-batch-kiln.
+- **No capability:**
+  - the nickel-iron battery: it states hydrogen from water, but the GVCS chart places it at Planning;
+  - emissions, goals and outside designs.
 - **Still to come (econ):** the gas materials, the processes, and D-mfr-9 closure for shift / reforming CO2.
 
 ## 5. Decisions to rule
