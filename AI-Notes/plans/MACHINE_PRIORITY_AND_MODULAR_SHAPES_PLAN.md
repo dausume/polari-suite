@@ -1,4 +1,4 @@
-# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..4 and mcat-1 done)
+# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..5 and mcat-1 done)
 
 Opened 2026-12-16 by isle-core at Dustin's direction.
 
@@ -111,7 +111,7 @@ and how many machines share each part.
 | mpm-2 | shared module groups + machine-uses-module rows with quotes | isle; **done** (§6) |
 | mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners; **BOMs done** (§6), FCStd not yet |
 | mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is; **done for hydraulics** (§6) |
-| mpm-5 | compression and sharing report | isle |
+| mpm-5 | compression and sharing report | isle; **done** (§6) |
 
 ## 5. Decisions still open
 
@@ -173,5 +173,13 @@ manifests 35/36 (the existing mech failure, unchanged).
 - **spec-metric** (framework 13da46f8, rf-node 0eacf9c; scratch boot clean): every OpenDesignSpec carries metric values
   beside its printed value, derived at seed time from exact unit definitions. 629 converted, 7 refused with a
   reason (no scale, typos, torque printed in lb). See the openmachines README.
-- **Next:** mpm-5, the compression report (rows stored vs. one row per BOM line; recipes shared). After that, more
-  groups (Universal Axis, Quick Attach) or more BOMs.
+- **mpm-5** (framework 196e8ff2, rf-node b7f7e2f; scratch boot clean): `MachineFootprint` rows.
+  - **vs CAD:** LifeTrac v25 is 68 KB as references against 1.88 MB of store CAD (28×).
+  - **Module stored once:** the Power Cube is 76 KB once against 1.54 MB copied into its 24 users (20×).
+  - **vs a flat BOM table:** references gain only 1.03–1.18×, because parts rarely repeat across the two
+    decomposed machines.
+  - **Source-URL interning** was measured and rejected: −5% on specs, −17% on part uses, +10% on module uses.
+  - **Conclusion:** the gains come from structure (references instead of CAD; modules stored once), so the way to
+    raise them is more decomposed machines on shared modules.
+- **Next (proposed):** more groups (Universal Axis, Quick Attach) and more BOMs (CEB press, other Power Cube
+  versions, LifeTrac hydraulics), so the module references carry more machines; FCStd bodies as part geometry.

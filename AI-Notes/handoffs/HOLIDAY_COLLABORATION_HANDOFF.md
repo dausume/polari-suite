@@ -853,3 +853,5 @@ Dustin: "remove the not open ones completely".
   eq-om-hydraulic-power / eq-om-motor-power.
 - 2026-12-16 isle-core: **spec-metric merged** (framework 13da46f8, rf-node 0eacf9c). OpenDesignSpec has new fields
   metric_value / _low / _high / _unit / _basis, derived by openmachines_units (exact factors). Scratch boot clean.
+- 2026-12-16 isle-core: **mpm-5 merged** (framework 196e8ff2, rf-node b7f7e2f): MachineFootprint compression report. CAD
+  28x, module stored once 20x, flat BOM table 1.03-1.18x; source-URL interning measured and rejected.
