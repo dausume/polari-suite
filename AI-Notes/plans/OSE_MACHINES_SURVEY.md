@@ -274,3 +274,46 @@ Details are in the store: `README.md`, `MAP.json` and `FREECAD_ASSESS.json`, bes
     furnace.
   - **CEBPress.FCStd** has 532 solids. Also found: the CNC Torch Table v19.10 (44 files), MicroTrac v17.10 (21),
     LifeTrac 6 modules (17), CNC Circuit Mill (15), Gasifier 3D CAD (4).
+
+## 8. Every OSE project as rows (ose-4, 2026-12-15)
+
+Dustin (2026-12-15): aggregate as many of OSE's existing projects as possible. The axial-flux motor is already in
+(econ, arc axf, motors `axf-v1909-*`), so it is not repeated here.
+
+- **Pages read.** 384 wiki pages were saved as text on isle-core: the 50 GVCS machines, their genealogy, version,
+  BOM, R&D and spec pages, and the part libraries. They were fetched one at a time, 3 s apart, without api.php.
+  The MediaWiki revision ids and redirects are recorded (`~/mech-app/incoming/ose/wiki/pages/INDEX.json`).
+  65 titles redirect. For example, Soil_Pulverizer goes to the Rototiller article and Multimachine to a general
+  CNC Machine article, so those two have no machine of their own.
+- **Framework module `openmachines` (branch isle/ose-aggregate).** It gets its first classes:
+  - **OpenDesignProject:** 145 rows. These are the 50 GVCS machines with the chart's category and colour-key stage
+    (30 Planning, 3 Design, 16 Prototype, 1 Almost done: the CEB Press), plus 51 versions, 5 modules, 25 part
+    libraries, 4 buildings and 1 program.
+  - **OpenDesignSpec:** 759 figures, each with its page, the date read and the exact quote. Units are kept as
+    printed, and "$60k" stays 60 kUSD.
+  - **OpenDesignFile:** 1,046 pointers into the reference store: origin, sha1, FreeCAD 1.1.4 measurements.
+- **How the facts were checked.** Subagents extracted the facts, then a build tool checked them:
+  - Every quote must be an exact substring of the saved page text.
+  - Every number must be printed in its quote.
+  - A curation list drops supplier quotes, commercial benchmarks and general chemistry.
+  - 34 figures were dropped in all. Some figures were extracted after a conversion; those are dropped unless the
+    printed form ("k") can be restored.
+- **Capabilities.** ose-1's capabilities now name their project row (`tool_ref`). ose-4 adds 19 capabilities, and
+  10 limits taken only from achieved or designed capability figures, never targets. Planning-stage machines get no
+  capability: they have nothing built to describe.
+- **Conflicts the pages contain** are kept as notes, never resolved by us:
+  - CEB system pressure: 2200 / 2300 / 2400 psi.
+  - CEB minimum flow: 6 / 12.5 / 14 gpm.
+  - CEB press force: 43,000 lb vs 45,080 lbf.
+  - Power Cube flow: 15.2 / 14.4 / 14.33 GPM.
+  - D3D v20.04.27 bed heater: 1200 W vs 1800 W.
+  - Bulldozer push: 24,000 vs 20,000 lb.
+- **Still open:**
+  - ose-2: EngineeredItem rows. Proposed: an `at-open-machine` archetype rooted on OpenDesignProject, to settle with
+    econ.
+  - ose-3: the refinement links. Econ has already linked the three ose-1 capabilities in
+    materialsScience/refinement_processes_seed: the extractor (with the D-ose-3 warning), the induction furnace and
+    the arc furnace. Their names are unchanged here, and selftest_refinement_processes passes 26/26 with ose-4.
+    Candidates still to link: the gasifier burner and the biodigester (both have no capability on purpose, see the
+    project notes) and the Pelletizer / Chipper Hammermill as feedstock preparation.
+  - Wiki pages not yet read: individual logs, and the Automated Arc Furnace page, which came back empty.

@@ -755,3 +755,19 @@ Dustin: "remove the not open ones completely".
     peak 452 MiB.
   - Next (not started): thread fit classes (metric_basic refuses them today) from a free thread standard; mech
     MechFeature bores reading TolSizeTolerance; the motors axial-flux air gap as the first stack (a torque range).
+- 2026-12-16 isle-core: **openmachines ose-4 merged into framework dev-holiday as a224d920.** This is every OSE project as
+  rows, at Dustin's ask (2026-12-15): "aggregate as many of OSE's existing projects as possible".
+  - New classes: OpenDesignProject (145 rows: the 50 GVCS machines with the chart stage, plus 51 versions, 5 modules,
+    25 part libraries, 4 buildings and 1 program), OpenDesignSpec (759 figures, each with its exact quote and the
+    date read) and OpenDesignFile (1,046 CAD pointers into isle's reference store; bytes never committed).
+  - ose-1's capabilities now name their project row. 19 OSE capabilities and 10 limits were added. econ's ose-3
+    refinement links (materialsScience refinement_processes_seed) are untouched: selftest 26/26.
+  - Checked:
+    - openmachines selftest 50/50;
+    - manifests 35/36 and lazy_imports 21/23, both equal to the dev-holiday baseline;
+    - scratch container boot of all modules on isle-core: SERVER READY, 0 tracebacks, and the three new classes
+      serve 145 / 759 / 1046 rows.
+  - Details are in OSE_MACHINES_SURVEY §8. Saved page text and the build tools are on isle-core
+    (`~/mech-app/incoming/ose/wiki/pages`, `~/mech-app/ose-tools`).
+  - **For econ:** ose-2 proposal, an `at-open-machine` EngineeredItem archetype rooted on OpenDesignProject. Mail to
+    follow.
