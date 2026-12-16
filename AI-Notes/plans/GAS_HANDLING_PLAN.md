@@ -1,6 +1,6 @@
 # Gas handling: making, splitting, storing and using gases (arc `gas`), PLAN, not built
 
-Status: **needs implementing.** Opened 2026-12-16 by isle-core at Dustin's direction. This is a note of what we will
+Status: **being implemented** (D-gas-1 ruled 2026-12-16). Opened 2026-12-16 by isle-core at Dustin's direction.
 need, not a design that has been agreed.
 
 > "make a note we will need to implement the gas functionality. I think finding and pulling in Hydrogen Gas
@@ -153,9 +153,31 @@ These are process or topic pages, not machines. Their figures still need citing 
     - fuel cells: direct-carbon, microbial, regenerative, EFOY methanol.
   - The machines are rows only. Their gas flows wait on the gas materials and processes in §3 (D-gas-1).
 
+## 4.3 Shared names between econ and isle (proposed by isle 2026-12-16; econ may rename, isle follows)
+
+The two sides meet only by name, the way ose-3 links work today. econ's `RefinementImplementation` rows name isle's
+`ManufacturingCapability` rows (`ose-<slug>`).
+
+- **Gas and fuel names**, used in isle's `OpenDesignGasRole.gas` and proposed as econ material names:
+  - pure gases: hydrogen, oxygen, nitrogen, carbon-monoxide, carbon-dioxide, methane, water-vapour,
+    hydrogen-sulfide, ozone, acetylene, propane;
+  - mixtures, each with a cited composition only: syngas, producer-gas, biogas, pyrolysis-gas, natural-gas, lpg,
+    flue-gas;
+  - liquid fuels: gasoline, diesel, biodiesel, vegetable-oil, ethanol, methanol, dme, pyrolysis-oil, kerosene,
+    waste-oil.
+- **Physics names** for econ's `RefinementPhysics`. isle puts one in `OpenDesignGasRole.process_hint`:
+  - produce: gasification, pyrolysis, anaerobic-digestion, fermentation, water-electrolysis, carbide-hydrolysis;
+  - condition: gas-cleaning, gas-drying, h2s-removal;
+  - convert: water-gas-shift, steam-reforming, methanation, co-disproportionation (exists), transesterification;
+  - split: pressure-swing-adsorption, membrane-separation, absorption-scrubbing, cryogenic-separation;
+  - store: compression, liquefaction, gas-holder;
+  - use: combustion, fuel-cell-oxidation.
+- **Process names** follow econ's form `<physics>:<input>-><output>`, e.g. `gasification:wood->producer-gas`,
+  `water-electrolysis:water->hydrogen+oxygen`.
+
 ## 5. Decisions to rule
 
-- **D-gas-1:** who builds which part. Proposed:
+- **D-gas-1: RULED 2026-12-16 by Dustin ("I agree with the split go ahead").**
   - econ (materials science) builds the gas materials, processes and the split family;
   - isle (openmachines) builds the machines and their capabilities;
   - storage over time goes wherever the energy / microgrid rows live.
