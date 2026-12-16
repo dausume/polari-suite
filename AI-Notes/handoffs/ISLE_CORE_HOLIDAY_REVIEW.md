@@ -7,11 +7,11 @@ without taking the rest of dev-holiday (econ / pol-core work). Nothing here has 
 
 | repo | branch | base | content |
 |---|---|---|---|
-| Polari-Framework | `isle/holiday-review` | origin/dev 08d74449 | the 18 isle-core commits from dev-holiday, cherry-picked in order (`-x` records each original sha) |
+| Polari-Framework | `isle/holiday-review` | origin/dev 08d74449 | the 19 isle-core commits from dev-holiday (through mpm-6), cherry-picked in order (`-x` records each original sha) |
 | polari-suite | `isle/holiday-review` | origin/dev | the three isle-core plan docs plus this note |
 | polari-rf-node | none | | the framework pointer is set when the framework branch is merged |
 
-On the framework branch, `modules/openmachines` is byte-identical to dev-holiday 196e8ff2.
+On the framework branch, `modules/openmachines` is byte-identical to dev-holiday ced86795.
 
 ## What the framework branch adds
 
@@ -24,7 +24,8 @@ On the framework branch, `modules/openmachines` is byte-identical to dev-holiday
   - BOMs as shared stock sections and parts;
   - a category tree (D-mpm-3);
   - hydraulic parameter spaces with metric equations (D-mpm-4, objective chosen per study);
-  - a compression report (MachineFootprint).
+  - a compression report (MachineFootprint);
+  - BOMs for LifeTrac v25, Power Cube VII and the CEB Press Manual Version (2011).
   - Every number is cited.
 - **`modules/mech`, additive only.** The `angle-section` parametric family is appended after `tslot-nut-sloped`. Nothing above it changes.
 - **Small edits:**

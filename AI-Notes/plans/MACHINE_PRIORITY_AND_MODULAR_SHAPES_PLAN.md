@@ -112,6 +112,7 @@ and how many machines share each part.
 | mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners; **BOMs done** (§6), FCStd not yet |
 | mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is; **done for hydraulics** (§6) |
 | mpm-5 | compression and sharing report | isle; **done** (§6) |
+| mpm-6 | more decomposed machines on shared stock and modules | isle; **CEB Press Manual 2011 BOM done** (§6) |
 
 ## 5. Decisions still open
 
@@ -181,5 +182,13 @@ manifests 35/36 (the existing mech failure, unchanged).
   - **Source-URL interning** was measured and rejected: −5% on specs, −17% on part uses, +10% on module uses.
   - **Conclusion:** the gains come from structure (references instead of CAD; modules stored once), so the way to
     raise them is more decomposed machines on shared modules.
-- **Next (proposed):** more groups (Universal Axis, Quick Attach) and more BOMs (CEB press, other Power Cube
-  versions, LifeTrac hydraulics), so the module references carry more machines; FCStd bodies as part geometry.
+- **mpm-6** (framework ced86795, rf-node 8da50a2; host selftests, no boot: rows of existing classes only): the
+  wiki's CEB Press Manual Version BOM (2011, revision 32723) on `ose:ceb-press-manual-2011`.
+  - 44 part lines read one by one. The tool checks each line is on the saved page and that every inch value used is
+    printed in it.
+  - What a line leaves open stays open: one-leg angles (no merge with the 2"x2"x1/4" angle), DOM tube without
+    OD / ID / wall, stock without a printed family, uncounted bolts (one `lot`).
+  - 4 of its 23 stock sections are rows Power Cube VII and LifeTrac already store. 43 KB as references vs 48 KB
+    flat. 184 lines → 176 parts, 41 stock sections overall.
+- **Next (proposed):** more groups (Universal Axis, Quick Attach) and more BOMs (the current CEB press v2509P from
+  its parametric OpenSCAD, other Power Cube versions, LifeTrac hydraulics), so the module references carry more machines; FCStd bodies as part geometry.
