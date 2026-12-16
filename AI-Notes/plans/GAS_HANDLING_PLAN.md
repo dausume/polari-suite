@@ -106,6 +106,26 @@ we accept; 12 are reference only.
 Most of the open hydrogen hardware is lab test cells. The split, shift and storage steps of §3 would mostly have to
 be designed here. That makes them candidates for our own open designs, not things to import.
 
+### 4.2 OSE process pages to use as references (saved on isle-core, `~/mech-app/incoming/ose/wiki/pages`)
+
+These are process or topic pages, not machines. Their figures still need citing one by one when the slices start.
+- **Gases:**
+  - Hydrogen and Hydrogen Production: colours, electrolysis, steam reforming, H from aluminium.
+  - Electrolyzer: OSE's own notes, including the Volks-Electrolyzer.
+  - Syngas: CO and H2 from gasification.
+  - Biogas: cooking, an electric generator, cleaning and upgrading.
+  - Fuel Cell.
+  - Carbon Nanotubes: one paragraph only.
+- **Chemistry:**
+  - Polyethylene from Ethanol: through ethylene gas, with a fractionation condenser stage.
+  - Polylactic acid: OSE names the fermentor and fluidized-bed reactor as its apparatus.
+  - Cellulose acetate.
+- **Still being fetched by the wave-4 crawl:**
+  - Methanation, Syngas Fermentation, Bio-Hydrogen and Hydrogen Compression;
+  - Hydrogen Filling Station, Gas Holder and Power-to-Gas;
+  - DME, CNG and Compressed Fuel Gas;
+  - Charcoal Gasifier and Troy Martz Gasifier.
+
 ## 5. Decisions to rule
 
 - **D-gas-1:** who builds which part. Proposed:
