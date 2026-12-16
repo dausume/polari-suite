@@ -1,0 +1,185 @@
+# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..5 and mcat-1 done)
+
+Opened 2026-12-16 by isle-core at Dustin's direction.
+
+> "I'd like to set priorities and groups of machines so we can prioritize the machines we need most and try to
+> establish those with similar parts so we can optimize and convert parts into modular equations so we can create
+> parameter spaces optimizing different machines as needed." ... "math shape definitions for optimizing reuse and
+> compressing the amount of data we use is critical when we are going to have many many machine definitions in one
+> computer" (Dustin, 2026-12-16)
+
+Related plans:
+- `OSE_MACHINES_SURVEY.md` (arc ose, the 565 openmachines projects);
+- `PART_ARCHETYPES_PLAN.md` (archetypes, knobs, design matrix);
+- `MECH_FREECAD_INTERCHANGE_PLAN.md` (families, variants and generators; Polari is the source of truth);
+- `PRINTED_FURNITURE_PROOF_PLAN.md` (parametric assemblies);
+- `BELT_DRIVE_SCORING_AND_MOTOR_SIMULATION_PLAN.md` and `MECH_AXIS_SPECS_PLAN.md` (searches);
+- `GAS_HANDLING_PLAN.md`.
+
+## 1. Rulings already made (Dustin, 2026-12-16)
+
+- **D-mpm-1, priority basis: bootstrapping first.** Machines that make the parts of other machines rank first:
+  the torch table, ironworker, welder, drill press, induction furnace, CNC and 3D printer. The weights are data that
+  Dustin can change; they are never constants in code.
+- **D-mpm-2, the first group to decompose: hydraulics / Power Cube.** That is LifeTrac, MicroTrac, the Power Cube,
+  hydraulic motors and cylinders, Quick Attach and the implements.
+
+## 2. What already exists (survey 2026-12-16): reuse it, do not rebuild it
+
+- **Shape math:** mech `parametric_parts.FAMILY_GENERATORS` (rect-tube, rod, drilled-plate, annular-spacer, panel,
+  brackets, ...), `families/` (fasteners, extrusions, revolved parts with closed-form volume, analytic profiles),
+  and `MechPartFamily` / `MechPartVariant`. Every instance comes from a family name and parameters
+  (`part_from_source('parametric:<family>', recipe)`), and its geometry is generated as MathShape rows.
+- **Assemblies as generator plus parameters:** `parametric_assembly(generator, parameters_json)`, one assembly per
+  parameter hash. The `MechSystemDefinition` template is not a row yet (mxc-2, isle's schematics arc).
+- **Knobs and equations:** `PartArchetypeDefinition` (parameter_set_json, equation_refs_json), `EquationDefinition`
+  (sympy), and `DesignMatrixDefinition` (coupling and tuning order).
+- **Searching parameter spaces:** experiment_optimization (`ExperimentCampaign` / `ExperimentParameter` /
+  `ExperimentTarget`), the belt search (bounded enumeration with a score), and drive sizing.
+- **Machines:** openmachines `OpenDesignProject` / `OpenDesignSpec` / `OpenDesignFile` / `OpenDesignGasRole`,
+  `ManufacturingCapability` / `ManufacturingLimit`, and one `EngineeredItem` per machine.
+- **Missing:** a machine priority, a module shared by several machines, and a breakdown of each machine into shape
+  references.
+
+## 3. The design
+
+### 3.1 Data compression: a machine is references, not geometry
+
+- A part is stored as `family + parameters`, a few hundred bytes. It is never a mesh or CAD file in the database.
+  Geometry is regenerated on demand. A CAD file stays only as a reference in the store (D-ose-2) and as the source
+  the parameters were read from.
+- **Identical parts are stored once.** A part's identity is a hash of its family and its normalised parameters
+  (the same idea as the parametric-assembly parameter hash). Machines point at that one part row with a quantity.
+- **A shared module is stored once too.** The Power Cube, Quick Attach plate or Universal Axis is a parametric
+  assembly that machines reference with their own parameter values. A tractor holds a few module references, not
+  thousands of parts.
+- **Measure it:** each machine records bytes as references against the bytes of its CAD files in the store (mpm-5).
+
+### 3.2 Priority (mpm-1)
+
+- `MachinePriorityWeights`: one row of weights, a decision row naming D-mpm-1. It is a knob, never presented as a
+  fact.
+- `MachinePriority`: one row per OSE machine or version. It holds the score, the rank, and each component with the
+  inputs it was computed from. Every input is an existing cited row; the weights are the only knobs.
+  - **bootstrap:** the machine has a part-making capability, meaning mech operation kind `shape` (cut, drill, saw,
+    print, cast) or `join` (weld). `condition-change` (heat treat, gas making, pressing earth) does not count.
+  - **maturity:** from the GVCS stage the chart states. Off the chart, from whether the page states achieved
+    figures.
+  - **documentation:** whether it has cited figures and CAD files in the store.
+  - **shared:** how many shared module groups the machine belongs to. This is 0 until mpm-2.
+
+### 3.3 Shared module groups (mpm-2)
+
+- `MachineModuleGroup`: one shared module (Power Cube, Quick Attach, hydraulic motor, hydraulic cylinder,
+  Universal Axis, Universal Rotor, Universal Power Supply, ...).
+- `MachineModuleUse`: machine X uses module Y, with the exact page quote that says so. Keyword counts are useless:
+  every OSE page carries a navigation box naming the Power Cube and CEB.
+- From the groups, find machines with the same parts, the candidates for converging onto one parametric module.
+
+### 3.4 Decomposition of the first group (mpm-3: hydraulics / Power Cube)
+
+Sources, in order:
+1. The FreeCAD files already in the reference store. Their bodies and bounding boxes are measured, so a tube body
+   maps to `rect-tube(w, h, wall, length)`.
+2. The BOM pages (wiki), with quotes.
+3. The cited figures (engine hp, pump gpm, cylinder bore and stroke).
+
+Each part becomes a family plus parameters (basis `cited` or `measured`). Anything that fits no family stays a
+named gap for a new family; it is never forced into a wrong family. New families (hydraulic cylinder, hose fitting,
+tank, ...) are proposed to the mech owners, not invented inside openmachines.
+
+### 3.5 Parameter spaces (mpm-4)
+
+- Each shared module gets a `PartArchetypeDefinition`: its knobs (Power Cube: engine power, pump displacement, tube
+  section, tank volume; cylinder: bore, stroke, rod, pressure) and its equations as `EquationDefinition` rows.
+  Examples: hydraulic power = p * Q; cylinder force = p * A; tube bending stress = M * c / I.
+- The constraints are the cited figures and limits. The objective is mass, cost or part count, chosen per study.
+  The search runs on experiment_optimization or a bounded enumeration like the belt search.
+- One machine's optimum is a parameter set. Several machines sharing a module can be optimised jointly, so one
+  module size serves the most machines.
+
+### 3.6 Compression check (mpm-5)
+
+For each decomposed machine, report the bytes as references against its store CAD, the number of unique parts,
+and how many machines share each part.
+
+## 4. Slices
+
+| slice | what | owner |
+|---|---|---|
+| mpm-1 | priority weights + per-machine priority (openmachines rows, computed from cited rows) | isle; **done** (§6) |
+| mpm-2 | shared module groups + machine-uses-module rows with quotes | isle; **done** (§6) |
+| mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners; **BOMs done** (§6), FCStd not yet |
+| mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is; **done for hydraulics** (§6) |
+| mpm-5 | compression and sharing report | isle; **done** (§6) |
+
+## 5. Decisions still open
+
+- **D-mpm-3: RULED (Dustin 2026-12-16):** shared module groups live in openmachines, as recommended. A
+  machine-neutral module row may later move to mech, next to the mxc-2 `MechSystemDefinition`.
+- **D-mpm-4: RULED (Dustin 2026-12-16):** the objective is chosen per study. There is no default.
+- Also on 2026-12-16, Dustin asked to "sub-divide the openmachines into different categories". This is built as
+  mcat-1 (§6).
+
+## 6. Status (2026-12-16, isle-core)
+
+Framework dev-holiday b405cdf2; polari-rf-node 45a10d0. openmachines selftest ALL PASS, engineered_items 33/33,
+manifests 35/36 (the existing mech failure, unchanged).
+
+- **mpm-1** (a26d8e2e): `MachinePriorityWeights` and `MachinePriority`. 346 OSE machines and versions are ranked.
+  - Bootstrap comes from capabilities or the page's stated purpose.
+  - Top: torch table, 3D printer, circuit mill, induction furnace, drill press, ironworker. Welder 31, tractor 52.
+- **mpm-2** (34bc1f59): `MachineModuleUse` holds 125 quoted uses on 83 machines. `MachineModuleGroup` has one row per
+  module.
+  - Counted members: Power Cube 24, hydraulic motor 17, pump 15, cylinder 14, Quick Attach 9, Universal Axis 5.
+  - Keyword counting was rejected: every wiki page's navigation box names the Power Cube. The extraction agents
+    quoted the machine's own sentences, and the merge checked each quote.
+  - The merge also checked that each variant is in the quote. 12 agent variants were rewritten to the quote's own
+    words or blanked, for example an invented "16-27 hp".
+- **mpm-3** (b405cdf2): `MachineStockSection` (geometry only, named by hash), `MachinePart` (stock + material + cut,
+  or a purchased spec) and `MachinePartUse` (the BOM line as the quote).
+  - Sources: LifeTrac v25's generated bom.csv (on `ose:tractor`) and the wiki Power Cube VII BOM PDF (on
+    `ose:power-cube-vii`).
+  - 140 lines become 136 parts and 22 stock sections. The 2"×2"×1/4" angle is one row for both machines.
+  - mech has generators only for rectangular-tube and solid-round-rod. The proposed families for the mech owners
+    are angle-section, plate, flat-bar, round-tube, expanded-metal-sheet and rebar.
+  - Not yet: FCStd bodies as part geometry; more BOMs (CEB press, other Power Cube versions, the circular knitic
+    BOM .scad).
+- **mcat-1** (framework 0e75d6b5, rf-node da2a322): the category tree.
+  - `MachineCategory`: level 1 is the six GVCS categories plus `unassigned`; level 2 is the machine family (407).
+  - `MachineCategoryAssignment` has one row per project, with its basis and evidence: GVCS chart 181, the pages'
+    own wiki category tags 168 (fixed mapping tables; ties reported), kind 3, process 11, cited related
+    projects 46, unassigned 156 (82 outside designs, 74 OSE pages).
+  - Result: energy 155, industry 88, habitat 78, agriculture 55, materials 21, transportation 12.
+  - Possible follow-up: an agent pass that quotes each unassigned page's purpose, so those families can be placed.
+- **mpm-4** (framework c7ee30eb, rf-node 8507836; scratch boot SERVER READY, 0 tracebacks): hydraulics / Power Cube as parameter spaces.
+  - **mech:** a new `angle-section` family. Its native FreeCAD 1.1.4 solid equals the closed form. The other
+    proposed stocks need no new family: plate / flat bar → drilled-plate, round tube → annular-spacer, rebar →
+    solid-round-rod. 18 BOM parts now carry their blank's mech recipe.
+  - **Equations:** 10 quoted from OSE pages, as EquationDefinition rows. 7 reproduce the worked example on their own
+    page.
+  - **Archetypes:** Power Cube, hydraulic cylinder and hydraulic motor (composition PartArchetypeDefinition), each
+    with a model and checks.
+  - **Stated values:** 45 `MachineModuleParameter` rows from cited specs.
+  - **Studies:** `study_rows()` builds a BayBE campaign per study (D-mpm-4). It refuses a study without named
+    targets, and refuses a knob that has no stated range.
+  - **Gaps:** OSE never states shaft speed or volumetric efficiency as specs, so a study must fix or bound them.
+    The LifeTrac v25 hydraulic BOM is internally inconsistent: 1.4 cipr at 3600 rpm × 0.85 is 18.5 GPM, not the
+    11 GPM it prints. That is reported, not corrected.
+- **mpm-4m** (framework 26bb7181, rf-node b027b53): the hydraulic parameter spaces are metric throughout (kW, bar,
+  L/min, cm³/rev, mm, kN, N·m). Factors derive from the exact unit definitions. Each equation keeps OSE's imperial
+  form and quote; the selftest proves the two forms agree and reproduces OSE's worked examples. Stated values keep
+  the printed number and unit.
+- **spec-metric** (framework 13da46f8, rf-node 0eacf9c; scratch boot clean): every OpenDesignSpec carries metric values
+  beside its printed value, derived at seed time from exact unit definitions. 629 converted, 7 refused with a
+  reason (no scale, typos, torque printed in lb). See the openmachines README.
+- **mpm-5** (framework 196e8ff2, rf-node b7f7e2f; scratch boot clean): `MachineFootprint` rows.
+  - **vs CAD:** LifeTrac v25 is 68 KB as references against 1.88 MB of store CAD (28×).
+  - **Module stored once:** the Power Cube is 76 KB once against 1.54 MB copied into its 24 users (20×).
+  - **vs a flat BOM table:** references gain only 1.03–1.18×, because parts rarely repeat across the two
+    decomposed machines.
+  - **Source-URL interning** was measured and rejected: −5% on specs, −17% on part uses, +10% on module uses.
+  - **Conclusion:** the gains come from structure (references instead of CAD; modules stored once), so the way to
+    raise them is more decomposed machines on shared modules.
+- **Next (proposed):** more groups (Universal Axis, Quick Attach) and more BOMs (CEB press, other Power Cube
+  versions, LifeTrac hydraulics), so the module references carry more machines; FCStd bodies as part geometry.
