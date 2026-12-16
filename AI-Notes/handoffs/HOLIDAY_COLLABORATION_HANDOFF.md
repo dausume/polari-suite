@@ -719,3 +719,24 @@ Dustin: "remove the not open ones completely".
   - The held-lease-after-restart issue econ logged (2026-12-12 / 12-13) is by design today: restart cleanup only closes
     runs whose lease is not held, and an expired lease needs an evented break. A boot-time evented break of a lease whose
     run died with the old process is Dustin's call.
+- 2026-12-15 pol-core: **the review findings fixed**, Dustin's go (fix/holiday-review-20261215, merged into framework
+  dev-holiday as d5d999a1). econ-core confirmed none of it overlapped its motor-engine-validation branch.
+  - mech_screw: an unstated load direction is unknown; the thermal check reads thermalExpansion.
+  - mech_axis_specs: options / scale studies are unknown when whirl, scissor structure or members are unknown
+    (`option_status`); the lock check never drops the falling-load catch.
+  - plant_composites: an assumed board is named, its fit unknown. Five modules' analysis / solution seeds converge.
+  - motors axial_flux: 10/12, 8/9, 20/12, 14/12, 16/12 wind balanced (axf_winding_selftest); assumed 50 C limit
+    and 24 V bus named on the card.
+  - maker_projects / worksites / mech_press: an emptied table stays empty. maker_kits: blank default profile.
+  - mech_press: incomplete component rows named, not a TypeError; stored family rows updated; new knob
+    crosshead_yield_factor 1.5. fold_jig, baybe_bridge, maker_projects saves: small honesty fixes.
+  - polari-modules.json: the 18 holiday modules registered, drift empty; FEATURE_REQUIRES gains mech_axis_specs;
+    late admission finds auto-registered classes; the lazy-boot selftest stub updated (36/36).
+  - **Lease:** a lease held by a run this process never granted, whose last heartbeat is older than this process, is
+    broken at the next reconcile (evented, broken_by restart-reconcile); not on a shared object DB; knob
+    POLARI_LEASE_RESTART_BREAK=off. The scratch-boot lease workaround should no longer be needed.
+  - Checked: touched-area selftests equal or better than dev-holiday; 54-module boot clean (54/54, 0 tracebacks,
+    peak 419 MiB).
+  - Still open: the 7 files selftest_manifests reports missing from manifests (on dev-holiday before this too);
+    `cicd` and `security` absent from the module register (on dev before the holiday); a 'solution' entry at the
+    queue head still cannot be pumped (econ, 2026-12-12).
