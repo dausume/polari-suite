@@ -771,3 +771,24 @@ Dustin: "remove the not open ones completely".
     (`~/mech-app/incoming/ose/wiki/pages`, `~/mech-app/ose-tools`).
   - **For econ:** ose-2 proposal, an `at-open-machine` EngineeredItem archetype rooted on OpenDesignProject. Mail to
     follow.
+- 2026-12-16 pol-core: **GD&T gdt-2..4 merged into framework dev-holiday as bf034a6c** (branch
+  feat/gdt-consumers-20261216), Dustin's ask ("keep working on these": the three next items of 2026-12-15).
+  - gdt-2, threads: TolThreadTolerance rows (`M10x1.25-6g`, `M6-6H`, or plain `M8` = medium 6H / 6g, as clause 5.2
+    of the standard says). Free source IS 14962-1:2001 (= ISO 965-1:1998) Tables 1-6, 8, 9; basic profile IS 4218-1 /
+    -3. All 65 printed IS 14962-2 coarse limits (M1..M64, both sides) agree with the tables; the clause 13 formulae
+    agree with 658 / 763 values (cross-check only). A TolFit of two thread rows is checked on the pitch diameter.
+  - gdt-3, mech features: gdt-feature-limits / gdt-feature-fit read MechFeature (live table, else mech's catalog
+    seed; tolerancing still requires nothing). Of 833 thread / bore / shaft features: 424 threads by the standard,
+    22 sizes from their own dims tolerance, 7 refused (Tr, UNC), 380 unknown with the reason. A key (`bore-22H7`) is
+    what the mate must match, never read as the feature's class: the NEMA motor plates key `bore-22H7` and draw 22.2
+    (the 0.2 mm printed-clearance knob).
+  - **For econ (mech):** the ball bearings' bores carry dims tolerance H7; rolling bearing rings are toleranced by ISO
+    492 (a 608 bore is about 0 / -8 um, not H7's 0 / +15). Not changed; ISO 492 has no free copy found yet.
+  - gdt-4, motor gap: a TolStack link may name a capability_ref (measured / cited TolProcessCapability, else mech's
+    ManufacturingLimit dimensional_tol_mm). motors-axf-gap-stack holds the seed stack axf-v1909-n50-2ph:gap-pair to
+    each level: FDM gap 0.80..1.20 mm worst case, torque 0.0709..0.0780 N*m (9.6 %, RSS 6.8 %); resin 2.4 % / 1.7 %;
+    bladed FDM unknown. With two links the worst case equals level-bands; it differs once rotor plate, back iron and
+    magnet thickness become links (v1909 does not draw what sets the rotor spacing; one link stands for it).
+  - Checked: tolerancing 66/66, tolerancing_thread 43/43, axf_gap_stack 11/11; module selftests and
+    axial_flux_selftest equal to dev-holiday (the latter exits 1 after its Blender skip on both); 55-module offline
+    boot 55/55, 0 tracebacks, peak 410 MiB.
