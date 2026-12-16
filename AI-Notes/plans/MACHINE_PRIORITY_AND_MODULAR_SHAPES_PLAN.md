@@ -1,4 +1,4 @@
-# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..3 and mcat-1 done)
+# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..4 and mcat-1 done)
 
 Opened 2026-12-16 by isle-core at Dustin's direction.
 
@@ -110,7 +110,7 @@ and how many machines share each part.
 | mpm-1 | priority weights + per-machine priority (openmachines rows, computed from cited rows) | isle; **done** (§6) |
 | mpm-2 | shared module groups + machine-uses-module rows with quotes | isle; **done** (§6) |
 | mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners; **BOMs done** (§6), FCStd not yet |
-| mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is |
+| mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is; **done for hydraulics** (§6) |
 | mpm-5 | compression and sharing report | isle |
 
 ## 5. Decisions still open
@@ -152,6 +152,19 @@ manifests 35/36 (the existing mech failure, unchanged).
     projects 46, unassigned 156 (82 outside designs, 74 OSE pages).
   - Result: energy 155, industry 88, habitat 78, agriculture 55, materials 21, transportation 12.
   - Possible follow-up: an agent pass that quotes each unassigned page's purpose, so those families can be placed.
-- **Next:** mpm-4, module archetypes and parameter spaces. The objective is chosen per study (D-mpm-4). It needs
-  the mech families proposed in mpm-3.
-  Then mpm-5, the compression report.
+- **mpm-4** (framework c7ee30eb, rf-node 8507836; scratch boot SERVER READY, 0 tracebacks): hydraulics / Power Cube as parameter spaces.
+  - **mech:** a new `angle-section` family. Its native FreeCAD 1.1.4 solid equals the closed form. The other
+    proposed stocks need no new family: plate / flat bar → drilled-plate, round tube → annular-spacer, rebar →
+    solid-round-rod. 18 BOM parts now carry their blank's mech recipe.
+  - **Equations:** 10 quoted from OSE pages, as EquationDefinition rows. 7 reproduce the worked example on their own
+    page.
+  - **Archetypes:** Power Cube, hydraulic cylinder and hydraulic motor (composition PartArchetypeDefinition), each
+    with a model and checks.
+  - **Stated values:** 45 `MachineModuleParameter` rows from cited specs.
+  - **Studies:** `study_rows()` builds a BayBE campaign per study (D-mpm-4). It refuses a study without named
+    targets, and refuses a knob that has no stated range.
+  - **Gaps:** OSE never states shaft speed or volumetric efficiency as specs, so a study must fix or bound them.
+    The LifeTrac v25 hydraulic BOM is internally inconsistent: 1.4 cipr at 3600 rpm × 0.85 is 18.5 GPM, not the
+    11 GPM it prints. That is reported, not corrected.
+- **Next:** mpm-5, the compression report (rows stored vs. one row per BOM line; recipes shared). After that, more
+  groups (Universal Axis, Quick Attach) or more BOMs.

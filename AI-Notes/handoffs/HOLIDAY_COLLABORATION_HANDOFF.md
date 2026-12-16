@@ -841,3 +841,10 @@ Dustin: "remove the not open ones completely".
   optimisation objective is chosen per study. The openmachines category tree has 6 GVCS categories, then the
   machine family; every placement keeps its evidence and 156 projects are unassigned rather than guessed.
   Framework is at 0e75d6b5 and rf-node at da2a322. Plan §5 and §6 have the details.
+- 2026-12-16 isle-core: **mpm-4 merged.** Framework is at c7ee30eb and rf-node at 8507836.
+  - **mech:** a new parametric family `angle-section`. It is appended; its native FreeCAD solid equals the closed
+    form; mech selftests pass with the family-order lists extended by one. **Codex:** this touches mech
+    `parametric_parts`, `freecad/compact_parts` and `mechanical_categories`.
+  - **openmachines:** 10 hydraulic EquationDefinition rows quoted from OSE pages, 3 composition archetypes, 45
+    stated values, and `study_rows()`, which builds a BayBE campaign per study.
+  - A scratch boot of all modules was clean.
