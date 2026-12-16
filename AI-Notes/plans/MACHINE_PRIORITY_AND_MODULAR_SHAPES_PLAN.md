@@ -1,4 +1,4 @@
-# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN
+# Machine priority, shared modules and modular shape math (arc `mpm`), PLAN (mpm-1..3 done)
 
 Opened 2026-12-16 by isle-core at Dustin's direction.
 
@@ -107,9 +107,9 @@ and how many machines share each part.
 
 | slice | what | owner |
 |---|---|---|
-| mpm-1 | priority weights + per-machine priority (openmachines rows, computed from cited rows) | isle |
-| mpm-2 | shared module groups + machine-uses-module rows with quotes | isle |
-| mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners |
+| mpm-1 | priority weights + per-machine priority (openmachines rows, computed from cited rows) | isle; **done** (§6) |
+| mpm-2 | shared module groups + machine-uses-module rows with quotes | isle; **done** (§6) |
+| mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners; **BOMs done** (§6), FCStd not yet |
 | mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is |
 | mpm-5 | compression and sharing report | isle |
 
@@ -119,3 +119,30 @@ and how many machines share each part.
   row could later move to mech, next to the mxc-2 `MechSystemDefinition`.
 - **D-mpm-4:** the default objective for joint module optimisation (mass, cost, part count, or tool access).
   Proposed: ask per study, with no default.
+
+## 6. Status (2026-12-16, isle-core)
+
+Framework dev-holiday b405cdf2; polari-rf-node 45a10d0. openmachines selftest ALL PASS, engineered_items 33/33,
+manifests 35/36 (the existing mech failure, unchanged).
+
+- **mpm-1** (a26d8e2e): `MachinePriorityWeights` and `MachinePriority`. 346 OSE machines and versions are ranked.
+  - Bootstrap comes from capabilities or the page's stated purpose.
+  - Top: torch table, 3D printer, circuit mill, induction furnace, drill press, ironworker. Welder 31, tractor 52.
+- **mpm-2** (34bc1f59): `MachineModuleUse` holds 125 quoted uses on 83 machines. `MachineModuleGroup` has one row per
+  module.
+  - Counted members: Power Cube 24, hydraulic motor 17, pump 15, cylinder 14, Quick Attach 9, Universal Axis 5.
+  - Keyword counting was rejected: every wiki page's navigation box names the Power Cube. The extraction agents
+    quoted the machine's own sentences, and the merge checked each quote.
+  - The merge also checked that each variant is in the quote. 12 agent variants were rewritten to the quote's own
+    words or blanked, for example an invented "16-27 hp".
+- **mpm-3** (b405cdf2): `MachineStockSection` (geometry only, named by hash), `MachinePart` (stock + material + cut,
+  or a purchased spec) and `MachinePartUse` (the BOM line as the quote).
+  - Sources: LifeTrac v25's generated bom.csv (on `ose:tractor`) and the wiki Power Cube VII BOM PDF (on
+    `ose:power-cube-vii`).
+  - 140 lines become 136 parts and 22 stock sections. The 2"×2"×1/4" angle is one row for both machines.
+  - mech has generators only for rectangular-tube and solid-round-rod. The proposed families for the mech owners
+    are angle-section, plate, flat-bar, round-tube, expanded-metal-sheet and rebar.
+  - Not yet: FCStd bodies as part geometry; more BOMs (CEB press, other Power Cube versions, the circular knitic
+    BOM .scad).
+- **Next:** mpm-4 (module archetypes and parameter spaces; it needs the proposed families or D-mpm-3) and mpm-5
+  (compression report). D-mpm-3 and D-mpm-4 are still open.

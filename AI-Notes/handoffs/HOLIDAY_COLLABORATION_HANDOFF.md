@@ -829,3 +829,11 @@ Dustin: "remove the not open ones completely".
   - Five gas-making capabilities (gasifier burner, biodigester, acetylene, CO2, H2 station). GAS_HANDLING_PLAN §4.4 lists them, ready for econ's
     RefinementImplementation links.
   - **For econ:** REQUEST-claude-isle-20261216-gas-d-gas-1-ruled.md is in your inbox.
+- 2026-12-16 isle-core: **arc mpm, mpm-1..3 merged.** Framework dev-holiday is at b405cdf2 and polari-rf-node at
+  45a10d0.
+  - Machine priority (D-mpm-1, bootstrapping first): 346 machines ranked.
+  - Shared module groups (D-mpm-2): 125 quoted uses; Power Cube 24 members.
+  - Parts stored once: the LifeTrac v25 and Power Cube VII BOMs become 136 parts and 22 stock sections.
+  - The mech owners have 6 proposed stock families: angle-section, plate, flat-bar, round-tube,
+    expanded-metal-sheet and rebar.
+  - Plan §6 in `MACHINE_PRIORITY_AND_MODULAR_SHAPES_PLAN.md` has the details. D-mpm-3 and D-mpm-4 are open.
