@@ -680,3 +680,42 @@ Dustin: "remove the not open ones completely".
   - Auto-registration registered 115 classes.
   - Core ready at 784 s, all modules online at 884 s. That is slower than release 104's 583 s / 653 s for 36
     modules.
+- 2026-12-15 pol-core: merged econ's door retirement (cea-3/4) into dev-holiday: framework 2b5a77d6, angular d1e1068,
+  rf-node 574421e. Three list conflicts (both sides kept); mech_tools_selftest moved to mechanical/custom/app_rows.
+  Selftests of the touched areas match dev-holiday plus the new read checks; the merged UI builds from scratch; the
+  54-module boot is clean (54/54, 0 tracebacks, 116 auto-registered classes, peak 429 MiB).
+- 2026-12-15 pol-core: **review of the holiday framework work** (origin/dev..dev-holiday, 492 files, 49 merges), Dustin's
+  ask: keep everything on dev-holiday, merge and review econ's work. Read-only review; nothing below is fixed yet.
+  - Clean across the whole diff: no hand-wired routes, no CAD/mesh/print files, no real identifiers, no network calls at
+    import or boot, vendored data open-licensed. The core changes (auto-registration, read-only solutions, admission)
+    fail safely. Physics checked and correct: screw whirl / Euler, ISO 898-1 / 261, L10, AASHTO details, the motor
+    field engine, CLT ABD, the thermal network.
+  - **Results that say "passes" or "derived-ok" without knowing** (fix first):
+    - `mech_screw/custom/screw_checks.py` buckling: `compressive` unstated -> `passes` ("screw in tension"); mech_faults
+      then shows "buckles: clear". An unstated load direction should be unknown.
+    - `mech_axis_specs/custom/drive_size.py`: an option's status ignores the whirl gap and an unknown scissor structure;
+      `scale_study` is derived-ok when any option meets the duty, even one hanging on an untested or failing member.
+    - `mech_axis_specs/custom/lock_check.py`: with `hold_load_N` stated the catch check is left out, not unknown.
+    - `plant_composites` `coupon_plan`: blank inputs -> a 200 x 200 x 6 mm board, `passes`, size not marked assumed.
+  - **Wrong refusals:** `motors/custom/axial_flux.py` `coil_layout` (only `coils` given): `round()` is half-to-even on the
+    30-degree sector boundaries and `phase_sums` takes each phase's first coil as the sign reference, so 10 magnets /
+    12 coils, 8/9 and 20/12 (all balanced) are refused. The seeded 12/9 passes.
+  - **Medium:**
+    - `modules/polari-modules.json` lacks worksites, maker_projects, maker_kits, jig_generation and experiment_optimization
+      while module_loading's FEATURE_REQUIRES names them; `requires_drift()` is no longer empty.
+    - `maker_projects` / `worksites` `_rows` read the seed templates when a live table is empty, so deleted rows keep
+      deciding verdicts.
+    - `maker_kits/custom/kit_derive.py` and the worksites / maker_projects seeds default `profile` to one real person's
+      profile name; a code default should not be a person.
+  - **Low:** `screw_checks` thermal reads `cte_per_k`, which no table holds (always unknown); `mech_press` `generate()`
+    TypeError on a user pump row missing a number, `write=yes` skips a changed design under the same name, the crosshead
+    passes at stress = yield (no knob); `axial_flux` 50 C winding limit reported as "design param" when defaulted;
+    `axf_srm` uncited 2.0 T / 0.7; `jig_generation/custom/fold_jig.py` lever 0.5 m hides `fold_check`'s assumed-default
+    note; `experiment_optimization` `baybe_bridge` TypeError on a text value; `live_admission._table_classes` misses
+    auto-registered classes on a late admission (maker_kits KitHandler / KitGripOption); `maker_projects` `_persist`
+    swallows errors and still reports written; the five new modules' seeds carry no `_converge`, so a changed analysis
+    or solution row never reaches a node that already has it.
+  - Not run to the end here: axial_flux_selftest and maker_kits_selftest (over 5 minutes each).
+  - The held-lease-after-restart issue econ logged (2026-12-12 / 12-13) is by design today: restart cleanup only closes
+    runs whose lease is not held, and an expired lease needs an evented break. A boot-time evented break of a lease whose
+    run died with the old process is Dustin's call.
