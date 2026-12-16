@@ -823,3 +823,9 @@ Dustin: "remove the not open ones completely".
   - 80 projects are gas-relevant (notes say "Gas handling: relevant"). GAS_HANDLING_PLAN §4.2 lists them, with the
     66 gas process pages.
   - **For econ:** the gas processes there are what materials science would model (D-gas-1).
+- 2026-12-16 isle-core: **D-gas-1 is ruled** (Dustin: econ builds gas materials and processes; isle builds machines
+  and capabilities). **gas-1 is merged:** framework dev-holiday 3bb44b3d, rf-node 12e23ed.
+  - openmachines `OpenDesignGasRole` holds 203 cited gas / fuel streams on 79 machines.
+  - Five capabilities come from gas streams. GAS_HANDLING_PLAN §4.4 lists them, ready for econ's
+    RefinementImplementation links.
+  - **For econ:** REQUEST-claude-isle-20261216-gas-d-gas-1-ruled.md is in your inbox.

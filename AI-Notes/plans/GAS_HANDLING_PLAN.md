@@ -1,4 +1,4 @@
-# Gas handling: making, splitting, storing and using gases (arc `gas`), PLAN, not built
+# Gas handling: making, splitting, storing and using gases (arc `gas`), PLAN (being implemented)
 
 Status: **being implemented** (D-gas-1 ruled 2026-12-16). Opened 2026-12-16 by isle-core at Dustin's direction.
 
@@ -173,6 +173,27 @@ The two sides meet only by name, the way ose-3 links work today. econ's `Refinem
   - use: combustion, fuel-cell-oxidation.
 - **Process names** follow econ's form `<physics>:<input>-><output>`, e.g. `gasification:wood->producer-gas`,
   `water-electrolysis:water->hydrogen+oxygen`.
+
+## 4.4 Built so far (isle side, gas-1, framework 3bb44b3d, 2026-12-16)
+
+- **`OpenDesignGasRole`** in openmachines: 203 stated gas / fuel streams on 79 projects. Each gives the role,
+  direction, gas name (§4.3), feed and physics hint, with its exact page quote. A composition is recorded only where
+  the quote states one; 5 do, and none gives fractions.
+- **Capabilities econ can link** (`RefinementImplementation`, machine_kind 'manufacturing-capability'):
+
+  | capability | process hint | stream |
+  |---|---|---|
+  | ose-gasifier-burner | gasification | syngas |
+  | ose-acetylene-generator | carbide-hydrolysis | acetylene |
+  | ose-agricultural-co2-generator | combustion | carbon-dioxide |
+  | ose-hydrogen-filling-station | water-electrolysis | hydrogen |
+  | ose-nickel-iron-battery | water-electrolysis | hydrogen |
+
+  Pyrolysis and gasification machines that already had a making process keep their own capability. Examples are
+  the charcoal gasifier (`ose-charcoal-gasifier`), the pyrolysis kilns and the Charvester; their gas streams are
+  rows too.
+- **Not capabilities:** emissions, goals and outside designs.
+- **Still to come (econ):** the gas materials, the processes, and D-mfr-9 closure for shift / reforming CO2.
 
 ## 5. Decisions to rule
 
