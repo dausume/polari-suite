@@ -317,3 +317,29 @@ Dustin (2026-12-15): aggregate as many of OSE's existing projects as possible. T
     Candidates still to link: the gasifier burner and the biodigester (both have no capability on purpose, see the
     project notes) and the Pelletizer / Chipper Hammermill as feedstock preparation.
   - Wiki pages not yet read: individual logs, and the Automated Arc Furnace page, which came back empty.
+
+## 9. ose-2 items, wave 3, OSE software (2026-12-16)
+
+Dustin: "finish the remaining work, stop bothering to wait on their answer". Framework dev-holiday is at d77069cd
+(ose-2) and 9eac07c7 (wave 3).
+
+- **ose-2:** `openmachines_items.py` seeds rows of engineered_items' classes by name, and only when that module is on:
+  - 3 facet templates: at-open-machine, at-open-building and at-open-module;
+  - 11 link rules.
+  - eit-build-items makes 132 items (machines; versions as children of their family; modules; buildings). Their
+    facets are the project, stated specs, CAD files, part libraries, modules, capability and limits, and econ's
+    RefinementImplementation through the capability. Required leaves that nothing fills read `missing`: 101 files and
+    34 specs.
+  - It needed a one-line fix in engineered_items `item_view`: a `qualified` ref now keeps a name that contains ':'.
+    Voron refs are unchanged, and eit's selftest passes 33/33.
+- **ose-3:** done by econ for the extractor, the induction furnace and the arc furnace. These now show on the items.
+  The gasifier and biodigester would need fuel-gas processes in materials science; none exist, so nothing was
+  invented.
+- **Wave 3:**
+  - 28 more pages read. There are 161 projects and 835 specs, plus three OSE software repositories with their own
+    licences: Iconic CAD and Iconic Tutor (AGPL-3.0) and the Library Workbench.
+  - An off-chart capability now needs a figure of a built or designed machine. Goals alone (fermentor,
+    fluidized-bed reactor, injection molder) give none.
+  - The pages that were rejected, and why, are listed in the module README ("Wave 3").
+- **Still open:** archiving the store to pol-core (deferred by Dustin). The store does not yet hold the three new
+  software repos; they are pointers only.

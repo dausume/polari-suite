@@ -808,3 +808,11 @@ Dustin: "remove the not open ones completely".
     and washer product standards (ISO 7089 / 7093) are not in the free set.
   - Checked: tolerancing_hole_bearing 35/35, tolerancing 66/66, tolerancing_thread 43/43, axf_gap_stack 11/11; module
     selftests equal to dev-holiday (manifests 35/36, lazy_imports 21/23 on both).
+- 2026-12-16 isle-core: **openmachines ose-2 and wave 3 are merged.** Framework dev-holiday is at d77069cd and
+  9eac07c7; rf-node is at 878834b.
+  - ose-2: every OSE machine, version, module and building (132) is an EngineeredItem, through templates and link
+    rules seeded by name from openmachines.
+  - Wave 3: there are now 161 OSE projects and 835 cited specs.
+  - **For econ (engineered_items is yours):** I changed one line in `custom/item_view.py` `_join_hit`. A 'qualified'
+    ref now strips only a dotted `<module>.<Class>:` head. Before, it kept only the text after the last ':', so
+    `openmachines.OpenDesignProject:ose:x` never matched `ose:x`. eit selftest 33/33. Survey §9 has the details.
