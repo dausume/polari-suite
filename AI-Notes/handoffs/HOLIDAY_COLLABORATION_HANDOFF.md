@@ -740,3 +740,18 @@ Dustin: "remove the not open ones completely".
   - Still open: the 7 files selftest_manifests reports missing from manifests (on dev-holiday before this too);
     `cicd` and `security` absent from the module register (on dev before the holiday); a 'solution' entry at the
     queue head still cannot be pumped (econ, 2026-12-12).
+- 2026-12-15 pol-core: **Polari GD&T, new module `tolerancing` (arc gdt)**, Dustin's ask ("splice together a Polari
+  GD&T ... ensure it stays metric oriented"; paid standards ruled out). Branch feat/gdt-tolerancing-20261215, merged
+  into framework dev-holiday as a7ca46c6; no module requirements, optional.
+  - Rows: TolSource, TolSizeTolerance, TolDatum, TolFeatureControl, TolFit, TolStack, TolProcessCapability.
+  - Free sources only, cited by URL + sha256, never committed: IS 919-1:1993 (= ISO 286-1:1988) limits and fits;
+    IS 8000-1:1985 (= ISO 1101:1983) the 14 characteristics and which take a datum; IS 8000-2:1992 (= ISO 2692:1988)
+    MMC / LMC, virtual size, bonus. The published tables are used; the Annex A formulae are only a cross-check.
+  - Analyses gdt-limits / -fit-check / -frame-check / -bonus / -stack-check / -sources / -formula-crosscheck, each
+    with a gdt-run-* solution. Missing data is unknown; j / J, other letters and sizes past the tables are refused.
+  - Scope: ISO classes c..s / C..S up to 500 mm, IT grades up to 3 150 mm; older editions, so later additions
+    (ISO 1101:2017 modifiers) are not supported.
+  - Checked: selftest 66/66; module selftests equal to dev-holiday; 55-module offline boot 55/55, 0 tracebacks,
+    peak 452 MiB.
+  - Next (not started): thread fit classes (metric_basic refuses them today) from a free thread standard; mech
+    MechFeature bores reading TolSizeTolerance; the motors axial-flux air gap as the first stack (a torque range).
