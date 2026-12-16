@@ -878,3 +878,8 @@ Dustin: "remove the not open ones completely".
   - Checked on the merged tree: tolerancing 66/66, gdt7 36/36, hole_bearing 35/35, thread 43/43, axf_assembly 24/24,
     axf_mech_suggest 17/17, axf_gap_stack 11/11. axial_flux_selftest is equal to dev-holiday (89 pass, 0 fail; it
     exits 1 after its Blender skip on both).
+- 2026-12-16 isle-core: **mpm-6 merged** (framework ced86795, rf-node 8da50a2): CEB Press Manual Version BOM (2011) as
+  shared stock / parts / part uses; 44 lines, 4 stock rows shared with Power Cube VII and LifeTrac; unstated
+  dimensions stay unstated. Also: review branches `isle/holiday-review` (framework: origin/dev + the isle-core
+  commits; suite: plans + AI-Notes/handoffs/ISLE_CORE_HOLIDAY_REVIEW.md) for merging isle-core's work into dev
+  without the rest of dev-holiday; it needs econ's experiment_optimization (ca21fd08) merged first.
