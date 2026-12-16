@@ -120,11 +120,38 @@ These are process or topic pages, not machines. Their figures still need citing 
   - Polyethylene from Ethanol: through ethylene gas, with a fractionation condenser stage.
   - Polylactic acid: OSE names the fermentor and fluidized-bed reactor as its apparatus.
   - Cellulose acetate.
-- **Still being fetched by the wave-4 crawl:**
-  - Methanation, Syngas Fermentation, Bio-Hydrogen and Hydrogen Compression;
-  - Hydrogen Filling Station, Gas Holder and Power-to-Gas;
-  - DME, CNG and Compressed Fuel Gas;
-  - Charcoal Gasifier and Troy Martz Gasifier.
+- **The wave-4 crawl is done (framework 65356761).** It found 66 gas process pages. The ones that matter most for
+  the split chain:
+  - **produce:** Steam Reforming, Hydrocarbon Reforming, Methane Pyrolysis, Plasma Gasification, Bio-Hydrogen,
+    Supercritical Water Electrolysis, Thermochemical Water Splitting, Syngas Fermentation, Anaerobic Digestion,
+    Carbureted Water Gas;
+  - **convert / condition:** Water-Gas Shift Reaction, PROX, Methanation, Biological Methanation, Sabatier
+    Reaction, Bosch Reaction, Fischer-Tropsch, Methane to Methanol, DME from Methanol, Hydrogen from DME, Gas to
+    Liquids, R-CNG;
+  - **store:** Hydrogen Storage, Cryogenic Liquid Energy Storage, Compression of Wood Gas Into Propane Bottles,
+    LNG Train, Power-to-Gas / Power-to-X;
+  - **use:** Fuel Cells, High Temperature Fuel Cell Combined Cycle, IGCC and IGFC, Chemical Looping Combustion;
+  - **solids from gas:** Direct Reduced Iron, Reformer Sponge Iron Reaction, Kværner process (carbon black and H2).
+    These sit next to CO → CNT.
+  - The rest are fuels: Methanol, DME, Ethanol, Butanol, ABE fermentation, Fuel Alcohol, Pyrolysis Oil,
+    Torrefaction and Staged pyrolysis, Algae to Fuel, Mycodiesel and the Power-to-* family.
+- **Machines now in openmachines (80, notes say "Gas handling: relevant"):**
+  - **gas making:**
+    - gasifiers: charcoal, entrained-flow, gasifier stove, grate shaker, All Power Labs PP20, OpenFire;
+    - pyrolysis: reactor and empirical model, auger pyroliser, molten-salt flash, batch kiln, Kon-Tiki kiln,
+      earth pit kiln, charcoal devices, Charvester;
+    - digesters: masonry anaerobic, thermophilic, 55-gallon fermenter;
+    - other: the acetylene generator, alkaline electrolyser, agricultural CO2 generator, Electrilite.
+  - **conditioning and splitting:** biogas upgrader, biofilter, the KIM reformer, gas odorizer, vapor recovery, a
+    vortex tube.
+  - **storage:** gas holder, compressed fuel gas, the FeF fuel tank farm, the hydrogen filling station.
+  - **use:**
+    - burners and stoves: Babington burner and prototype, universal burner unit, CEB masonry stove, rocket stove,
+      Lucia and BioLite stoves, flame weeder, gas mantle, waste incinerator, foundry;
+    - engines and turbines: micro and full gas turbines, free-piston and combined-cycle engines, linear generator,
+      micropower genset, Power Cube flex-fuel;
+    - fuel cells: direct-carbon, microbial, regenerative, EFOY methanol.
+  - The machines are rows only. Their gas flows wait on the gas materials and processes in §3 (D-gas-1).
 
 ## 5. Decisions to rule
 

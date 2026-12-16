@@ -343,3 +343,25 @@ Dustin: "finish the remaining work, stop bothering to wait on their answer". Fra
   - The pages that were rejected, and why, are listed in the module README ("Wave 3").
 - **Still open:** archiving the store to pol-core (deferred by Dustin). The store does not yet hold the three new
   software repos; they are pointers only.
+
+## 10. Wave 4: every machine on the wiki (2026-12-16)
+
+Dustin: "do not disregard machines not in the original catalogue ... make sure you pull every machine". Framework
+dev-holiday is at 65356761; rf-node is at 45a440f.
+
+- **Crawl:** the wiki's machine categories were followed to a fixed point. 1934 pages had not been read before.
+  Each was triaged as machine, version, module, outside machine, process or topic, with a gas flag.
+- **Extraction:** 542 pages were read whole. That covers every machine call, plus borderline topic pages that turned
+  out to be machines (450 kW Induction Furnace, Automated Arc Furnace, Open Source Lathe Prototype I, ...).
+- **Result:** 565 projects (440 OSE, 125 outside) and 1525 cited specs, and 536 ose-2 items. 24 new ose-4
+  capabilities; the sawmill, filament maker and drill press capabilities move to their documented versions.
+- **Gas:** 80 projects are marked "Gas handling: relevant", and 66 gas process pages were found. Both are listed in
+  GAS_HANDLING_PLAN §4.2.
+- **Kept out, with the reason written down:**
+  - Corrections to the extractors' output are in ose-tools `wave4_fix.py` on isle-core: an outside EDM's speed, a
+    vendor's generator figures, a general gas-turbine range, contributor estimates (now goals), and Ironworker
+    figures placed back on the family.
+  - Numbers stated only in words were dropped by the quote check.
+- **Still open:**
+  - The process pages are references, not rows; they wait on the gas slices (D-gas-1).
+  - Most new projects have no CAD files yet: 448 items show `missing` reference files.

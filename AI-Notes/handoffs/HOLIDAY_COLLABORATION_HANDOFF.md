@@ -816,3 +816,10 @@ Dustin: "remove the not open ones completely".
   - **For econ (engineered_items is yours):** I changed one line in `custom/item_view.py` `_join_hit`. A 'qualified'
     ref now strips only a dotted `<module>.<Class>:` head. Before, it kept only the text after the last ':', so
     `openmachines.OpenDesignProject:ose:x` never matched `ose:x`. eit selftest 33/33. Survey §9 has the details.
+- 2026-12-16 isle-core: **openmachines wave 4 is merged: every machine on the OSE wiki.** Framework dev-holiday is
+  at 65356761; rf-node is at 45a440f.
+  - There are 565 projects (440 OSE, 125 outside, reference only) and 1525 cited specs, and 536 EngineeredItems
+    through ose-2.
+  - 80 projects are gas-relevant (notes say "Gas handling: relevant"). GAS_HANDLING_PLAN §4.2 lists them, with the
+    66 gas process pages.
+  - **For econ:** the gas processes there are what materials science would model (D-gas-1).
