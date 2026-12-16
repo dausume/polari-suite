@@ -792,3 +792,19 @@ Dustin: "remove the not open ones completely".
   - Checked: tolerancing 66/66, tolerancing_thread 43/43, axf_gap_stack 11/11; module selftests and
     axial_flux_selftest equal to dev-holiday (the latter exits 1 after its Blender skip on both); 55-module offline
     boot 55/55, 0 tracebacks, peak 410 MiB.
+- 2026-12-16 pol-core: **GD&T gdt-5/6 merged into framework dev-holiday as f1eef8b7** (branch
+  feat/gdt-holes-bearings-20261216), Dustin's ask ("continue onto next steps").
+  - gdt-5, clearance holes: IS 1821:1987 (= ISO 273:1979, free) M1..M150 fine / medium / coarse; the H12 / H13 / H14
+    fields are informative in the standard and only used when asked. mech bores keyed by a screw are placed in the
+    series and the bolt's room is given at the drawn size; a hole smaller than the largest bolt fails.
+  - gdt-6, bearings: IS 5692:1988 (in full conformity with ISO 492-1986, free) Normal and class 6 ring tables. Rings of
+    ISO 15 bearing families are held to it (Normal unless the variant states a class).
+  - **For econ (mech, not changed):** (1) the 18 bearing bores' dims `tolerance: H7` is wrong for a bearing ring
+    (608: 7.992..8.000, so on h6 a transition fit -0.008..+0.009, not clearance) - tolerancing now reports it as a
+    conflict; (2) fit_checks.ISO_273_CLEARANCE agrees with the standard in all 9 rows and could cite tolsrc:is-1821-1987
+    and take the 42 sizes it lacks; (3) 32 motor holes on 8 parts are drawn below the fine series (NEMA 23 frame and
+    two 57 mm steppers at 5.0 mm for M5 leave 0.024 mm for the largest 6g bolt) - maker data, worth a re-read.
+  - Not done: more gap-stack links (v1909 does not draw what sets the rotor spacing); ISO 15 diameter series (V_dp)
+    and washer product standards (ISO 7089 / 7093) are not in the free set.
+  - Checked: tolerancing_hole_bearing 35/35, tolerancing 66/66, tolerancing_thread 43/43, axf_gap_stack 11/11; module
+    selftests equal to dev-holiday (manifests 35/36, lazy_imports 21/23 on both).
