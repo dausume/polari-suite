@@ -851,3 +851,5 @@ Dustin: "remove the not open ones completely".
 - 2026-12-16 isle-core: **mpm-4m merged** (framework 26bb7181, rf-node b027b53). openmachines hydraulics are metric;
   OSE's imperial forms and printed values are kept as provenance. Renamed eq-om-hydraulic-hp / eq-om-motor-hp to
   eq-om-hydraulic-power / eq-om-motor-power.
+- 2026-12-16 isle-core: **spec-metric merged** (framework 13da46f8, rf-node 0eacf9c). OpenDesignSpec has new fields
+  metric_value / _low / _high / _unit / _basis, derived by openmachines_units (exact factors). Scratch boot clean.

@@ -170,5 +170,8 @@ manifests 35/36 (the existing mech failure, unchanged).
   L/min, cm³/rev, mm, kN, N·m). Factors derive from the exact unit definitions. Each equation keeps OSE's imperial
   form and quote; the selftest proves the two forms agree and reproduces OSE's worked examples. Stated values keep
   the printed number and unit.
+- **spec-metric** (framework 13da46f8, rf-node 0eacf9c; scratch boot clean): every OpenDesignSpec carries metric values
+  beside its printed value, derived at seed time from exact unit definitions. 629 converted, 7 refused with a
+  reason (no scale, typos, torque printed in lb). See the openmachines README.
 - **Next:** mpm-5, the compression report (rows stored vs. one row per BOM line; recipes shared). After that, more
   groups (Universal Axis, Quick Attach) or more BOMs.
