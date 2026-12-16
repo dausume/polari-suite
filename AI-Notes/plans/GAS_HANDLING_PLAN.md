@@ -1,7 +1,6 @@
 # Gas handling: making, splitting, storing and using gases (arc `gas`), PLAN, not built
 
 Status: **being implemented** (D-gas-1 ruled 2026-12-16). Opened 2026-12-16 by isle-core at Dustin's direction.
-need, not a design that has been agreed.
 
 > "make a note we will need to implement the gas functionality. I think finding and pulling in Hydrogen Gas
 > production open source projects and engine should be something we do alongside that, this way we can better form
