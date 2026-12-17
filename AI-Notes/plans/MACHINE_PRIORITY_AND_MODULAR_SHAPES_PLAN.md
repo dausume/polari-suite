@@ -237,4 +237,8 @@ manifests 35/36 (the existing mech failure, unchanged).
   (2.17 mm left at worst, angles taken as exact). The hand lever and its pivot are both drawn 22.225 mm and can clash by
   up to 1 mm: it needs a stated fit. Still unknown: side play at the wedge pins (nothing says how the two modules are held
   apart) and the fits with bought bolts and pins.
+- **mpm-14** (framework isle/work, not merged yet; host selftests, no boot): **hand lever pivot H11/c11**, free-turning,
+  boss made smaller (Dustin, 2026-12-17): hole 22.225 to 22.355 mm, boss 21.985 to 22.115 mm, play 0.11 to 0.37 mm.
+  Open: boss step and lever are both 12.7 mm, so the bolt can clamp the lever. Proposed: a 14 mm step (0.3 to 2.3 mm of
+  side play at ISO 2768-c).
 - **Next (agreed 2026-12-17):** FCStd bodies as part geometry (handoff task B); Seed Eco-Home 4 BOM (task C).
