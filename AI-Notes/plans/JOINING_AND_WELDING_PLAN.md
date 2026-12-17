@@ -191,6 +191,10 @@ to solve past a failed gate, and the analysis `exo-characterization`. Still open
 gate margins and no `solvable`, so their rejected designs still only say which side of the limit they are on; the stored
 row `score` stays 0.0 when there is none (kept for old readers; characterization gives None); no joint campaign yet.
 
+**Follow-up (from pol-core, 2026-12-17; not built):** a campaign can pull real results only from `plant_composites`, because
+`baybe_bridge.py` names that one source in code. Weld coupon, motor and print tests need the source to be named as data.
+Any such source must carry run status and "did not break" results as in §6.4.
+
 Open data gaps: no free weld-fatigue table for **aluminium**; friction weld fatigue classes in **steel** are thinly
 published; welds in OSE's CAD are mostly not drawn; OSE states few loads or cycle counts.
 
