@@ -877,7 +877,7 @@ Dustin: "remove the not open ones completely".
     6. In v1909 as drawn, the 22 mm collar reaches the 6001 outer-ring bore (21.758): hence the default spacer.
   - Checked on the merged tree: tolerancing 66/66, gdt7 36/36, hole_bearing 35/35, thread 43/43, axf_assembly 24/24,
     axf_mech_suggest 17/17, axf_gap_stack 11/11. axial_flux_selftest is equal to dev-holiday (89 pass, 0 fail; it
-    exits 1 after its Blender skip on both).
+    stops on both before its last ~52 checks because meshio is not installed on this host; corrected 2026-12-17).
 - 2026-12-16 isle-core: **mpm-6 merged** (framework ced86795, rf-node 8da50a2): CEB Press Manual Version BOM (2011) as
   shared stock / parts / part uses; 44 lines, 4 stock rows shared with Power Cube VII and LifeTrac; unstated
   dimensions stay unstated. Also: review branches `isle/holiday-review` (framework: origin/dev + the isle-core
@@ -896,8 +896,14 @@ Dustin: "remove the not open ones completely".
     61/61, experiment_optimization 28/28, tolerancing 66 / 43 / 35 / 36, openmachines 145 PASS, axial_flux 91 PASS
     0 FAIL. The merged tree has the union of both sides' checks. Three failures are the same on all three trees:
     manifests 35/36 (mech files not in its manifest), selftest_field_results (meshio not installed on this host),
-    and axial_flux exits 1 after its Blender skip.
+    and axial_flux stops after 91 of 143 checks (meshio not installed on this host: ValueError on dev-holiday,
+    KeyError 'results' at axial_flux_selftest.py:420 on the campaign branch; corrected 2026-12-17). BayBE is not
+    installed either, so exo runs 28 of its 34. Not lost in the merge: the merge and 6fa149d3 give identical output.
   - Still to come: the Mpe-3 session's additive SRM commits (torque-speed, operating envelope), to be merged on top.
 - 2026-12-17 isle-core: **mpm-7/7b merged** (framework 8b9816e8, rf-node 0a8528c): CEB press v2509P from its OpenSCAD (35 rows)
   and LifeTrac 6 from its steel order (11 rows, quantities per order). Worked on framework branch isle/work while
   pol-core held dev-holiday.
+- 2026-12-17 pol-core: **correction.** My earlier notes said axial_flux_selftest "exits 1 after its Blender skip".
+  On this host it actually stops partway because meshio is not installed, so its last ~52 checks have not run here.
+  The gdt-2..4 note above uses the same wording and was not rechecked. Meshio is not installed without Dustin's go.
+  The Mpe-3 session (with meshio) was asked to run the full axial_flux_selftest on acf7a9b5.
