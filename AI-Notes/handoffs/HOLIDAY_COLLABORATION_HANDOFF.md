@@ -913,3 +913,9 @@ Dustin: "remove the not open ones completely".
   axial_flux_selftest on acf7a9b5 (clean worktree, meshio present): 143/143, 0 FAIL, exit 0. Its only skip is the
   mfv-8 render (Blender 3.0 there, needs 3.2+). Mpe-3's next push makes the test skip the 5 field-result identity
   checks with a reason when meshio is missing, instead of the KeyError.
+- 2026-12-17 pol-core: **motor-design-control-campaign 9ea8e2df merged into dev-holiday** (framework 8809b78c, rf-node
+  1e3af0b3): SRM torque-speed curve and operating envelope, plus the meshio guard on the field-result identity checks.
+  The merge was clean (6 motors files). Checked on the merged tree: motor_campaign 63/63, and the other motors,
+  tolerancing, exo and openmachines results are unchanged. Without meshio, axial_flux now runs 105 PASS, 0 FAIL, but
+  still stops at axf_field_video.plan_video (axial_flux_selftest.py:601), a second place that needs meshio; this was
+  passed to the Mpe-3 session. Manifests 35/36 and selftest_field_results (meshio) are unchanged.
