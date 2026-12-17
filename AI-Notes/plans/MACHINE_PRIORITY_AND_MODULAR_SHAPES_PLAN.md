@@ -112,7 +112,7 @@ and how many machines share each part.
 | mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners; **BOMs done** (§6), FCStd not yet |
 | mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is; **done for hydraulics** (§6) |
 | mpm-5 | compression and sharing report | isle; **done** (§6) |
-| mpm-6 | more decomposed machines on shared stock and modules | isle; **CEB press v17.08 + v2509P, LifeTrac 6, Power Cube v17.11 done** (§6); versions: most recent + most stable only |
+| mpm-6 | more decomposed machines on shared stock and modules | isle; **CEB press v17.08 + v2509P, LifeTrac 6, Power Cube v17.11, D3D Pro v20.07 + v23.12 + Universal Axis done** (§6); versions: most recent + most stable only |
 
 ## 5. Decisions still open
 
@@ -206,5 +206,17 @@ manifests 35/36 (the existing mech failure, unchanged).
     of one module.
 - **Version status:** the version rule is met for all three machines. CEB press v17.08 (stable) and v2509P (most
   recent); LifeTrac 6 (stable) and v25 (most recent); Power Cube VII (stable) and v17.11 (most recent with a BOM).
-- **Next (proposed):** more groups (Universal Axis, Quick Attach) and more BOMs by the version rule (CEB press v2509P from
-  its parametric OpenSCAD, LifeTrac 6, LifeTrac hydraulics), so the module references carry more machines; FCStd bodies as part geometry.
+- **mpm-9** (framework d90484a3, rf-node 77f434b5; host selftests, no boot): **D3D Pro and the Universal Axis.**
+  - Version rule for the 3D printer: D3D Pro v20.07 ("Stable Release Version", 3D_Printer_Genealogy) and v23.12
+    (newest in the genealogy; new project row). 44 + 83 BOM rows, each quoting its sheet row.
+  - Standard bought parts are matched by designation (type + size), so one row serves both printers and the axis.
+  - The Universal Axis (8 mm) is stored once, as ONE axis: the D3D Mega v23.05 sheet states its 11 axes, and each
+    row tied to the axes is its total / 11 (exact). Rod length stays open; belt length is OSE's formula
+    (`eq-om-ua-belt-length`, 2x + 127 mm; x not defined by the sheet). 4 more users by quote (group of 9).
+    Footprint: 15 KB once vs 101 KB copied into 9 users.
+  - **Quick Attach stays a gap:** OSE's Bobcat-standard sources print no quantities, and the V2 drawing's SAE
+    J2513 numbers are not tied to named dimensions ("Width spacing needs to be double checked").
+  - Other multi-version machines (backhoe, sawmill, trencher, ironworker, torch table, filament maker): no version
+    named stable and no complete BOM for the newest, so no decomposition (survey 2026-12-17).
+- **Next (proposed):** FCStd bodies as part geometry; Quick Attach once a dimensioned source exists (e.g. reading
+  the Bobcat QA v3 FCStd's feature parameters); Seed Eco-Home 4 (sold production model) if habitat is wanted.

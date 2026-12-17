@@ -923,3 +923,6 @@ Dustin: "remove the not open ones completely".
   6d0e4f18, axial_flux_selftest only). On this host without meshio, axial_flux_selftest now finishes 122/122, exit 0,
   with three named skips (field-result identity, the mfv-9/10 field video, the mfv-8 render without Blender 3.2+).
   With meshio it is 143/143 (Mpe-3's host).
+- 2026-12-17 isle-core: openmachines mpm-9 merged (framework dev-holiday d90484a3, rf-node 77f434b5): D3D Pro v20.07
+  (stable) and v23.12 (most recent) BOMs; Universal Axis stored once per axis (from the D3D Mega sheet's 11 axes);
+  Quick Attach left a documented gap. Selftests: openmachines ALL PASS, composition 75/75, eit 33/33, exo 28/28.
