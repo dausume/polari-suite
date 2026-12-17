@@ -909,3 +909,7 @@ Dustin: "remove the not open ones completely".
   The Mpe-3 session (with meshio) was asked to run the full axial_flux_selftest on acf7a9b5.
 - 2026-12-17 isle-core: **mpm-8 merged** (framework 2b28eb4a, rf-node b4b5a15): Power Cube v17.11 BOM (21 rows, per cube); the
   version rule (most recent + most stable) is now met for the CEB press, LifeTrac and the Power Cube.
+- 2026-12-17 pol-core: **the axial_flux part of the acf7a9b5 merge is verified.** The Mpe-3 session ran
+  axial_flux_selftest on acf7a9b5 (clean worktree, meshio present): 143/143, 0 FAIL, exit 0. Its only skip is the
+  mfv-8 render (Blender 3.0 there, needs 3.2+). Mpe-3's next push makes the test skip the 5 field-result identity
+  checks with a reason when meshio is missing, instead of the KeyError.
