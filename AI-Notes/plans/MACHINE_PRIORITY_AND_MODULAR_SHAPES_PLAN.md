@@ -112,7 +112,7 @@ and how many machines share each part.
 | mpm-3 | hydraulics / Power Cube decomposition into family references (store FCStd + BOMs) | isle; new families with mech owners; **BOMs done** (§6), FCStd not yet |
 | mpm-4 | module archetypes, equations and parameter spaces | isle with mech (archetypes); experiment_optimization as is; **done for hydraulics** (§6) |
 | mpm-5 | compression and sharing report | isle; **done** (§6) |
-| mpm-6 | more decomposed machines on shared stock and modules | isle; **CEB press v17.08 BOM done** (§6); versions: most recent + most stable only |
+| mpm-6 | more decomposed machines on shared stock and modules | isle; **CEB press v17.08 + v2509P, LifeTrac 6 done** (§6); versions: most recent + most stable only |
 
 ## 5. Decisions still open
 
@@ -192,7 +192,14 @@ manifests 35/36 (the existing mech failure, unchanged).
     shape, DOM ID/OD, sheet size unit.
   - The 2011 Manual Version BOM from the first mpm-6 pass was removed: it is neither the most recent nor the most
     stable version.
-- **Version status:** CEB press v17.08 (stable) done, v2509P (most recent, OpenSCAD) next; Power Cube VII (stable)
-  done, newest with a BOM to be found; LifeTrac v25 (most recent) done, LifeTrac 6 (stable, "In active use") to do.
+- **mpm-7 / 7b** (framework 8b9816e8, rf-node 0a8528c; host selftests, no boot):
+  - **CEB press v2509P**, the most recent version: CNC plate blanks from its parametric OpenSCAD (vars.scad
+    evaluated, 178 variables). The sources disagree on counts (assembly model, export cut lists, CNC layout), so
+    each row quotes all three. 35 rows, sharing the 1/2" and 1/8" plate rows with v17.08.
+  - **LifeTrac 6**, the stable version: its main order sheet is deleted (HTTP 410). The surviving steel order (11
+    rows) has quantities per order; how many tractors one order builds is not printed. The 1/2" plate row is now
+    used by four machines.
+- **Version status:** CEB press v17.08 (stable) and v2509P (most recent) done; LifeTrac 6 (stable) and v25 (most
+  recent) done; Power Cube VII (stable) done, the newest Power Cube with a BOM still to be found.
 - **Next (proposed):** more groups (Universal Axis, Quick Attach) and more BOMs by the version rule (CEB press v2509P from
   its parametric OpenSCAD, LifeTrac 6, LifeTrac hydraulics), so the module references carry more machines; FCStd bodies as part geometry.

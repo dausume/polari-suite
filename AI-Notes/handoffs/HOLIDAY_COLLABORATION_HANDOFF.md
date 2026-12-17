@@ -898,3 +898,6 @@ Dustin: "remove the not open ones completely".
     manifests 35/36 (mech files not in its manifest), selftest_field_results (meshio not installed on this host),
     and axial_flux exits 1 after its Blender skip.
   - Still to come: the Mpe-3 session's additive SRM commits (torque-speed, operating envelope), to be merged on top.
+- 2026-12-17 isle-core: **mpm-7/7b merged** (framework 8b9816e8, rf-node 0a8528c): CEB press v2509P from its OpenSCAD (35 rows)
+  and LifeTrac 6 from its steel order (11 rows, quantities per order). Worked on framework branch isle/work while
+  pol-core held dev-holiday.
