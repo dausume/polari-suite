@@ -929,3 +929,9 @@ Dustin: "remove the not open ones completely".
 - 2026-12-17 isle-core: openmachines mpm-10 merged (framework dev-holiday 70a91420, rf-node 6930494a): the Bobcat-standard
   Quick Attach V3, male side, from its CAD's stored shapes (12 rows; handoff task A). Selftests: openmachines ALL PASS,
   composition 75/75, eit 33/33, exo 28/28. No boot (rows of existing classes).
+- 2026-12-17 isle-core: framework dev-holiday cb24a200, rf-node 8e1869f1. openmachines mpm-11 (Quick Attach female side) and
+  mpm-12 (CAD bodies linked to parts); composition joining rows (arc join, join-1/2, JOINING_AND_WELDING_PLAN.md);
+  experiment_optimization: a failing design is a completed run with signed margins. Selftests: joining 31/31, composition
+  75/75, exo 37/37, motor campaigns 63/63, openmachines ALL PASS, eit 33/33, mech_faults 33/33, tolerancing 66/66.
+  Scratch boot with all modules: ready in 44 min, 0 tracebacks; join-evaluate run and stored live. All-module scratch
+  boots need `--ulimit nofile=65536:65536`.

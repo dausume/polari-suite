@@ -99,6 +99,7 @@ existing classes and one `EquationDefinition` row, which the selftest evaluates.
   plates** (variant says so).
 
 ### B. CAD bodies (FCStd) as part geometry
+**Started 2026-12-17 as mpm-12 (framework cb24a200); see MACHINE_PRIORITY plan §6. Other machines' bodies remain.**
 - `FREECAD_ASSESS.json` already holds, per wiki FCStd file: opens / recomputes, invalid shapes, solid count,
   volume and bounding box.
 - `MachinePart.geometry_id` exists, but only LifeTrac v25 rows (from its generated BOM) fill it.

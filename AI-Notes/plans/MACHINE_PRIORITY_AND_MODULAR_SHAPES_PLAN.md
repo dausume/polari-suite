@@ -226,4 +226,10 @@ manifests 35/36 (the existing mech failure, unchanged).
     main attach plate is 1/4" (6.35 mm).
   - Open: overall width, material, welds, plate forming / flat pattern, spring, threads; the female side
     (`File:Bobcat-QA-female.FCStd`) is not read.
+- **mpm-11** (framework cb24a200, rf-node 8e1869f1; scratch boot clean): **Quick Attach, female side**, from
+  `File:Bobcat-QA-female.FCStd`: one bent 9.525 mm plate and two end plates, 1066.8 mm wide. Nominally the two sides
+  mate with no overlap. Their sizes, fits and stacks are `tolerancing` rows; OSE states no tolerance, so all are unknown.
+- **mpm-12** (same merge): **CAD bodies linked to parts** (task B, first part). 15 of D3D Pro v23.12's 17 printed parts,
+  the Quick Attach parts, and the Universal Axis ends and closure, now one part row each for both printers (395 parts).
+  Not linked: CarriageSide (four different bodies under one BOM line) and Spoolholder (a mesh).
 - **Next (agreed 2026-12-17):** FCStd bodies as part geometry (handoff task B); Seed Eco-Home 4 BOM (task C).

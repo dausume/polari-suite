@@ -183,7 +183,7 @@ run, passing or not. Existing statuses and campaigns stay as they are.
 | join-6 | bolts (cft), sheet seams, brazing and adhesives as rivals | the same joint compared across families |
 | join-7 | friction welder as a machine: force, speed and power sizing for a stated bar size | against published parameters |
 
-**Built 2026-12-17** (framework, local): six row classes under composition; 4 sources, 6 processes, 15 criteria, 10 tool
+**Built 2026-12-17** (framework cb24a200): six row classes under composition; 4 sources, 6 processes, 15 criteria, 10 tool
 needs; analyses `join-evaluate` and `join-catalogue`. A process limit is simply a criterion, so the planned
 `JoinProcessLimit` was dropped. Margins are measured against the limit, not the value: a zero gap would otherwise give an
 infinite margin. In `experiment_optimization`: `run_status`, `design_verdict` and `margins_json` on candidates, an opt-in
