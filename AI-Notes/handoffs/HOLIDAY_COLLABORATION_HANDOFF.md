@@ -886,3 +886,15 @@ Dustin: "remove the not open ones completely".
 - 2026-12-16 isle-core: **mpm-6b merged** (framework e5bd672e, rf-node a8a2ce9): the CEB BOM is now v17.08 (stable)
   instead of the 2011 Manual Version, per Dustin's version rule (BOMs only for the most recent and most stable
   versions). 57 rows from the sheet the v17.08 wiki page links; vendor contacts never quoted.
+- 2026-12-16 pol-core: **motor-design-control-campaign merged into dev-holiday** (framework acf7a9b5, rf-node
+  69f500e3). Dustin asked for everything to be merged into dev-holiday and checked. This was coordinated with
+  isle-core (mpm-6b went in first, e5bd672e) and with the Mpe-3 session (6fa149d3, which includes
+  motor-engine-validation). The only conflict was modules/motors/polari-app.json; both selftest lists were kept.
+  - isle/holiday-review was left out, at isle-core's request: it is dev-based, and its content is already on
+    dev-holiday. topology/drift-noise and suite codex/mech-freecad-desktop are dev-based too and were not merged.
+  - Checked on the merged tree against both bases: motors 98 / 79 / 335 / 6 / 22 / 11 / 24 / 17 / 10, campaign
+    61/61, experiment_optimization 28/28, tolerancing 66 / 43 / 35 / 36, openmachines 145 PASS, axial_flux 91 PASS
+    0 FAIL. The merged tree has the union of both sides' checks. Three failures are the same on all three trees:
+    manifests 35/36 (mech files not in its manifest), selftest_field_results (meshio not installed on this host),
+    and axial_flux exits 1 after its Blender skip.
+  - Still to come: the Mpe-3 session's additive SRM commits (torque-speed, operating envelope), to be merged on top.
