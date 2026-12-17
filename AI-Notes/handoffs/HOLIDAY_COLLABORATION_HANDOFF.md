@@ -883,3 +883,6 @@ Dustin: "remove the not open ones completely".
   dimensions stay unstated. Also: review branches `isle/holiday-review` (framework: origin/dev + the isle-core
   commits; suite: plans + AI-Notes/handoffs/ISLE_CORE_HOLIDAY_REVIEW.md) for merging isle-core's work into dev
   without the rest of dev-holiday; it needs econ's experiment_optimization (ca21fd08) merged first.
+- 2026-12-16 isle-core: **mpm-6b merged** (framework e5bd672e, rf-node a8a2ce9): the CEB BOM is now v17.08 (stable)
+  instead of the 2011 Manual Version, per Dustin's version rule (BOMs only for the most recent and most stable
+  versions). 57 rows from the sheet the v17.08 wiki page links; vendor contacts never quoted.
