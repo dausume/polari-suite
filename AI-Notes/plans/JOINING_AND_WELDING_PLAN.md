@@ -1,6 +1,6 @@
 # Joining and welding: choosing the connection that lasts (arc `join`), PLAN (nothing built)
 
-Status: **plan, D-join-1..3 ruled 2026-12-17 (§8); nothing built**. Opened 2026-12-17 by isle-core.
+Status: **plan, D-join-1..3 ruled 2026-12-17 (§8); join-1, join-2 and the recording half of join-3b built**. Opened 2026-12-17 by isle-core.
 
 > "we may also want to build out a welding module for accounting for different kinds of welds and tools needed for
 > welds. I think friction welds in particular are important. We should be able to evaluate based on GD&T conditions, as
@@ -109,7 +109,6 @@ Under `composition`, as a `joining` group beside `interface`, because the interf
 ### 6.1 Rows
 - `JoinProcess`: one way to join (MIG, TIG, stick, spot, rotary friction, friction stir, braze, bolt, rivet, clinch,
   adhesive). Family, whether it melts the metal, comes apart, adds material, its sources.
-- `JoinProcessLimit`: one cited number or rule for a process: thickness, gap, mismatch, material pair, access, position.
 - `JoinDetailClass`: one fatigue detail class and its stress-cycle table, cited.
 - `JoinToolRequirement`: what a process needs (machine, force, power, gas, filler, jig, inspection), matched to
   openmachines rows, so it says whether an OSE machine can do it.
@@ -151,7 +150,7 @@ Two separate facts, never one status:
 | **run** status: did the check or test finish? | `completed`, `refused` (input missing), `error` (the solver broke) |
 | **design** verdict, one per criterion | `meets`, `fails`, `unknown` |
 
-- **Every criterion gets a signed margin** (capacity / demand - 1): +0.2 passes with 20 % to spare, -0.3 misses by 30 %.
+- **Every criterion gets a signed margin** ((limit - value) / limit for a maximum): +0.2 passes with 20 % to spare, -0.3 misses by 30 %.
   It runs smoothly through zero, so the failure boundary is a surface an equation can be fitted to.
 - **No stopping at the first failure.** All criteria are computed as far as the physics allows, so one failed gate does
   not hide the others. What could not be computed is empty with a reason, never 0.
@@ -175,7 +174,7 @@ run, passing or not. Existing statuses and campaigns stay as they are.
 
 | slice | builds | proof |
 |---|---|---|
-| join-1 | in composition: `JoinProcess`, `JoinProcessLimit`, `JoinToolRequirement`, `JoinCriterion`; arc, spot, rotary friction and friction stir rows; IS 15728 and NASA tables | each number printed in its quote; Annex C table against the page image |
+| join-1 | in composition: `JoinProcess`, `JoinCriterion`, `JoinToolRequirement`, `JoinSource`; arc, spot, rotary friction and friction stir rows; IS 15728 and NASA tables | each number printed in its quote; Annex C table against the page image |
 | join-2 | `JoinEvaluation` with run status, verdicts and signed margins; the rule-out step, reading `tolerancing` | hand cases each side of every limit; no tolerance gives unknown; a failing design is a `completed` run with all its margins |
 | join-3 | IS 1024 classes A to G, life and cumulative damage | table values returned exactly; a hand-summed two-level duty |
 | join-3b | failures into parameter spaces: the `experiment_optimization` additions and a first campaign (fillet size, thickness, load) | the fitted zero-margin line matches the hand-worked limit; a refused run does not move it |
@@ -183,6 +182,14 @@ run, passing or not. Existing statuses and campaigns stay as they are.
 | join-5 | first real joints: Quick Attach end plate to bent plate; a hydraulic cylinder rod to its eye | states what is missing (loads, weld drawings) rather than guess |
 | join-6 | bolts (cft), sheet seams, brazing and adhesives as rivals | the same joint compared across families |
 | join-7 | friction welder as a machine: force, speed and power sizing for a stated bar size | against published parameters |
+
+**Built 2026-12-17** (framework, local): six row classes under composition; 4 sources, 6 processes, 15 criteria, 10 tool
+needs; analyses `join-evaluate` and `join-catalogue`. A process limit is simply a criterion, so the planned
+`JoinProcessLimit` was dropped. Margins are measured against the limit, not the value: a zero gap would otherwise give an
+infinite margin. In `experiment_optimization`: `run_status`, `design_verdict` and `margins_json` on candidates, an opt-in
+to solve past a failed gate, and the analysis `exo-characterization`. Still open in join-3b: the motor adapters give no
+gate margins and no `solvable`, so their rejected designs still only say which side of the limit they are on; the stored
+row `score` stays 0.0 when there is none (kept for old readers; characterization gives None); no joint campaign yet.
 
 Open data gaps: no free weld-fatigue table for **aluminium**; friction weld fatigue classes in **steel** are thinly
 published; welds in OSE's CAD are mostly not drawn; OSE states few loads or cycle counts.
