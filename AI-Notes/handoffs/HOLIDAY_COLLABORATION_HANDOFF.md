@@ -935,3 +935,9 @@ Dustin: "remove the not open ones completely".
   75/75, exo 37/37, motor campaigns 63/63, openmachines ALL PASS, eit 33/33, mech_faults 33/33, tolerancing 66/66.
   Scratch boot with all modules: ready in 44 min, 0 tracebacks; join-evaluate run and stored live. All-module scratch
   boots need `--ulimit nofile=65536:65536`.
+- 2026-12-17 isle-core: framework dev-holiday bd519456, rf-node e36a3f4f. composition join-3: weld fatigue life from IS 1024
+  (`JoinDetailClass`, `join-life-options`). openmachines mpm-13: ISO 2768-c declared for the Quick Attach, with the new
+  tolerancing scope `machine-project` (agreed with pol-core). openmachines now requires tolerancing. Scratch boot with all
+  modules: ready, 0 tracebacks; a failing weld run and stored live. Selftests: joining_fatigue 31/31, joining 31/31,
+  composition 75/75, tolerancing 66+43+35+36, openmachines ALL PASS. moduleService.selftest_manifests 35/36: mech files
+  missing from mech's manifest, there before this push.

@@ -191,7 +191,7 @@ to solve past a failed gate, and the analysis `exo-characterization`. Still open
 gate margins and no `solvable`, so their rejected designs still only say which side of the limit they are on; the stored
 row `score` stays 0.0 when there is none (kept for old readers; characterization gives None); no joint campaign yet.
 
-**join-3 built 2026-12-17** (framework isle/work a22bbbec; not merged yet): `JoinDetailClass` holds IS 1024's seven classes
+**join-3 built 2026-12-17** (framework bd519456): `JoinDetailClass` holds IS 1024's seven classes
 with their tables and the 16 weld details of 5.4, plus the throat rule of 5.5. A joint states its details
 (`weld_details_json`), its duty (stresses and counts, with a source) and its own required life. Analysis
 `join-life-options` lists every way to make the joint, longest life first, with what each demands.

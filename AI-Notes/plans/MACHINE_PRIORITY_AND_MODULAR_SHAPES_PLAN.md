@@ -232,7 +232,7 @@ manifests 35/36 (the existing mech failure, unchanged).
 - **mpm-12** (same merge): **CAD bodies linked to parts** (task B, first part). 15 of D3D Pro v23.12's 17 printed parts,
   the Quick Attach parts, and the Universal Axis ends and closure, now one part row each for both printers (395 parts).
   Not linked: CarriageSide (four different bodies under one BOM line) and Spoolholder (a mesh).
-- **mpm-13** (framework isle/work a9a8e1e1; not merged yet): **ISO 2768-c declared for the Quick Attach** (Dustin,
+- **mpm-13** (framework bd519456, rf-node e36a3f4f; scratch boot clean): **ISO 2768-c declared for the Quick Attach** (Dustin,
   2026-12-17), through a new `tolerancing` scope `machine-project` agreed with pol-core. The sides go together in height
   (2.17 mm left at worst, angles taken as exact). The hand lever and its pivot are both drawn 22.225 mm and can clash by
   up to 1 mm: it needs a stated fit. Still unknown: side play at the wedge pins (nothing says how the two modules are held
