@@ -1,0 +1,144 @@
+# Joining and welding: choosing the connection that lasts (arc `join`), PLAN (nothing built)
+
+Status: **plan, awaiting Dustin's rulings (§8)**. Opened 2026-12-17 by isle-core.
+
+> "we may also want to build out a welding module for accounting for different kinds of welds and tools needed for
+> welds. I think friction welds in particular are important. We should be able to evaluate based on GD&T conditions, as
+> well as material conditions, what Weld or connection approach should be ideal. We should be focusing on longevity and
+> reliability of products" (Dustin, 2026-12-17)
+
+## 1. The question the module answers
+
+Given two parts, their materials, the joint's geometry and tolerances, and the duty (load, cycles, environment, whether
+it must come apart): which ways of joining are possible, which lasts longest, and what tools does it need?
+
+Welds are one family among several. A module that only knew welds could never answer "bolt it instead", so the module is
+proposed as `joining`, with welding its first and largest family.
+
+## 2. What exists (reuse, do not rebuild)
+
+| need | existing | gap |
+|---|---|---|
+| geometry and tolerances | `tolerancing` (arc gdt): sizes, datums, feature control, fits, stacks | no weld fit-up (gap, mismatch, angular peaking); a general tolerance cannot yet name an openmachines part |
+| bolted joints | `CONTACT_AND_FASTENING_PLAN.md` (cft): preload, slip, separation, stripping | fatigue of the bolt |
+| sheet seams, clinches, rivets | `material_origami` `OrigamiJointType` / `OrigamiJointCapability` | sheet only; capability rows are the right shape to copy |
+| how joints fail | `mech_faults`, composition `FailureModeDefinition` | no weld modes |
+| fatigue | `motors/custom/motor_fatigue.py` (base material only) | no welded-detail classes |
+| machines | openmachines: `ose:welder`, power and force specs; category `join` | no link from a process to what it needs |
+| evidence on sheet merging | `METAL_FOLD_AND_MERGE_SURVEY.md` §B.3 onward (spot, laser, friction stir spot, forge) | survey only |
+
+## 3. Sources read (free to read; stored in `~/mech-app/incoming/joining/`)
+
+| source | gives |
+|---|---|
+| **IS 15728:2006** (identical with ISO 15620:2000), friction welding | the process, its parameters, machine requirements, weldable material pairs (Annex C), quality categories A / B / C (Annex D), tests (Annex E) |
+| **IS 1024:1999**, welds under dynamic loading | detail classes A to G with allowable stress against cycles; design rules |
+| **IS 9595:1996**, arc welding of C and C-Mn steels | procedure and preheat (downloaded, **not yet read in detail**) |
+| **MSFC-SPEC-3679 Rev A** (NASA, 2018, approved for public release) | fit-up limits by process: mismatch, joint gap, peaking. Aerospace hardware, so strict |
+| Malopheyev et al. 2020, *Materials* 13(19):4246, CC BY | friction stir fatigue, AA6061-T6 and an Al-Mg-Sc alloy |
+| Maddox 2003 editorial, TWI (all rights reserved: cite only) | friction stir against MIG / TIG; kissing bonds |
+
+**Not readable:** Eurocode 3 part 1-9 and Eurocode 9 part 1-3 (weld fatigue) refuse download at archive.org (403); the
+IIW fatigue recommendations and ISO 13920:2023 (tolerances of welded constructions) are sold. Nothing is cited from them.
+
+## 4. What the sources already settle
+
+**The shape of the joint matters more than the strength of the steel.** IS 1024, allowable maximum tensile stress, load
+cycling from zero to maximum, all steels alike:
+
+| detail | 2 million cycles | 10 million cycles |
+|---|---|---|
+| Class A: full-penetration butt weld, ground flush, proved free of defects | 193.1 MPa | 177.0 MPa |
+| Class F: for example a transverse load-carrying fillet weld | 77.2 MPa | 54.7 MPa |
+| Class G: for example a longitudinal load-carrying fillet weld | 51.0 MPa | 32.8 MPa |
+
+So moving a joint from class G to class A allows 3.8 times the stress at 2 million cycles and 5.4 times at 10 million.
+IS 1024 5.4.1 says the allowable stress for a detail is the same for mild and high tensile steel: stronger steel
+does not buy fatigue life in a weld.
+
+**Geometry rules processes out.** MSFC-SPEC-3679, before welding:
+
+| process | thickness | mismatch | gap |
+|---|---|---|---|
+| friction stir, conventional | 6.36 to 16.5 mm | 0.508 mm | 1 mm |
+| friction stir, self-reacting | 5.0 to 8.3 mm | 1 mm | 0.76 mm |
+| laser / electron beam | up to 6.25 mm | the lesser of 10 % of thickness and 0.25 mm | by thickness; at most 0.25 mm |
+| arc, steel (after welding) | any | the lesser of 1.5 mm and 20 % of the thinner part | not stated |
+
+Table XI prints aluminium's arc limit as "0.04 [10.16]"; 0.04 in is 1.016 mm, so the bracket is a misprint.
+
+**Friction welding joins pairs arc welding struggles with.** IS 15728 Annex C marks aluminium to steel, copper to steel,
+copper to aluminium, and cast iron to steel as weldable. 4.2 says weldability criteria for other processes are "not
+always valid" for it, and more pairs can be joined than with most other processes. Annex C also says it gives **no
+information on weld quality**, so it can rule a pair in for trial, never prove a joint.
+
+**Friction welds have their own hidden flaw.** A stuck ("kissing") bond looks joined and is not. IS 15728 E.1.7:
+ultrasonic testing "cannot detect" them. Maddox reports root flaws up to 0.35 mm deep were harmless in one aluminium
+study. Reliability therefore rests on recording force, speed and length loss on every weld, plus destructive samples.
+
+## 5. Friction welding: the two kinds that matter first
+
+| | rotary (IS 15728) | friction stir |
+|---|---|---|
+| joins | an end of a round bar or tube to another part | plate and sheet edges, laps |
+| how | one part spins against the other, then a forge push | a hard tool spins and travels along the seam |
+| our uses (candidates, not checked) | cylinder rod to eye, shaft to yoke, pin to plate, aluminium to copper terminals | aluminium frames, tanks, cold plates |
+| filler, gas, melting | none | none |
+| needs | spindle, brake or flywheel, axial force, force and length recording | rigid mill, force control, backing anvil |
+| machine path | a lathe-like machine; hydraulics we already have rows for | a milling machine: Waterloo runs one at 7.5 hp for 1 to 12 mm Al and Mg; one vendor asks for 8 kN on the Z axis |
+| main limit | one side must be able to spin; leaves a flash collar | the exit hole; steel wears the tool (to be sourced) |
+
+IS 15728 Annex B lists more (stud, linear, plug, surfacing, orbital); they get rows, not checks, at first.
+
+## 6. Design
+
+### 6.1 Rows
+- `JoinProcess`: one way to join (MIG, TIG, stick, spot, rotary friction, friction stir, braze, bolt, rivet, clinch,
+  adhesive). Family, whether it melts the metal, comes apart, adds material, its sources.
+- `JoinProcessLimit`: one cited number or rule for a process: thickness, gap, mismatch, material pair, access, position.
+- `JoinDetailClass`: one fatigue detail class and its stress-cycle table, cited.
+- `JoinToolRequirement`: what a process needs (machine, force, power, gas, filler, jig, inspection), matched to
+  openmachines rows, so it says whether an OSE machine can do it.
+- `JoinRequirement`: one real joint: the two parts, geometry, tolerancing rows, duty, consequence category.
+- `JoinEvaluation`: one run of the check below; never overwritten.
+
+### 6.2 The check
+1. **Rule out.** Each process is `possible`, `ruled out` or `unknown` against material pair, thickness, shape, fit-up and
+   access. Fit-up is worst case: the tolerance stack's largest gap and mismatch against the process limit.
+2. **Life.** Fatigue life for the detail class against the stated duty; bolts through cft. Other ways to die (corrosion,
+   crevice, galvanic pair, creep, loosening) are listed as failure modes with their conditions.
+3. **Confidence.** Can the likely flaw be found by an inspection we can do? If not, process recording and samples are
+   required, and the result says so.
+4. **Rank** what is left: life margin first, then detectability, then repairability, then tools already owned, then cost.
+   Cost never outranks life.
+5. **Suggest** the change that helps most: "grind flush and prove it free of defects: class D to A", "move the weld out of the bend", "tighten this
+   gap by 0.3 mm and friction stir becomes possible".
+
+Missing data gives `unknown`, never a pass. A joint with no stated duty gets no life and no "ideal".
+
+### 6.3 Boundaries
+- `tolerancing` keeps tolerances (pol-core); joining only reads it. Weld fit-up names are proposed to pol-core.
+- Base material properties stay in materials science (econ). Joining holds only joint data.
+- mech stays Codex's. Fold seams stay in `material_origami`; joining refers to them.
+
+## 7. Slices
+
+| slice | builds | proof |
+|---|---|---|
+| join-1 | `JoinProcess`, `JoinProcessLimit`, `JoinToolRequirement`; arc, spot, rotary friction and friction stir rows; IS 15728 and NASA tables | each number printed in its quote; Annex C table against the page image |
+| join-2 | the rule-out step, reading `tolerancing` | hand cases each side of every limit; no tolerance gives unknown |
+| join-3 | IS 1024 classes A to G, life and cumulative damage | table values returned exactly; a hand-summed two-level duty |
+| join-4 | ranking, suggestions, failure modes | a joint where cost would change the answer, and does not |
+| join-5 | first real joints: Quick Attach end plate to bent plate; a hydraulic cylinder rod to its eye | states what is missing (loads, weld drawings) rather than guess |
+| join-6 | bolts (cft), sheet seams, brazing and adhesives as rivals | the same joint compared across families |
+| join-7 | friction welder as a machine: force, speed and power sizing for a stated bar size | against published parameters |
+
+Open data gaps: no free weld-fatigue table for **aluminium**; friction weld fatigue classes in **steel** are thinly
+published; welds in OSE's CAD are mostly not drawn; OSE states few loads or cycle counts.
+
+## 8. Decisions for Dustin
+- **D-join-1 scope:** one `joining` module with welding as its first family (recommended), or a `welding` module alone.
+- **D-join-2 reliability target:** what life must a joint show? Recommended: no finite target is assumed; each machine
+  states its cycles, and a joint whose failure can hurt someone is category A of IS 15728 Annex D.
+- **D-join-3 order:** rotary friction and steel arc welds first (recommended: OSE machines are mostly steel, and the steel
+  fatigue tables are the ones we can read), friction stir next.
