@@ -1,6 +1,6 @@
-# Joining and welding: choosing the connection that lasts (arc `join`), PLAN (nothing built)
+# Joining and welding: choosing the connection that lasts (arc `join`), join-1 to join-3 built
 
-Status: **plan, D-join-1..3 ruled 2026-12-17 (§8); join-1, join-2 and the recording half of join-3b built**. Opened 2026-12-17 by isle-core.
+Status: **plan, D-join-1..3 ruled 2026-12-17 (§8); join-1, join-2, join-3 and the recording half of join-3b built**. Opened 2026-12-17 by isle-core.
 
 > "we may also want to build out a welding module for accounting for different kinds of welds and tools needed for
 > welds. I think friction welds in particular are important. We should be able to evaluate based on GD&T conditions, as
@@ -190,6 +190,21 @@ infinite margin. In `experiment_optimization`: `run_status`, `design_verdict` an
 to solve past a failed gate, and the analysis `exo-characterization`. Still open in join-3b: the motor adapters give no
 gate margins and no `solvable`, so their rejected designs still only say which side of the limit they are on; the stored
 row `score` stays 0.0 when there is none (kept for old readers; characterization gives None); no joint campaign yet.
+
+**join-3 built 2026-12-17** (framework isle/work a22bbbec; not merged yet): `JoinDetailClass` holds IS 1024's seven classes
+with their tables and the 16 weld details of 5.4, plus the throat rule of 5.5. A joint states its details
+(`weld_details_json`), its duty (stresses and counts, with a source) and its own required life. Analysis
+`join-life-options` lists every way to make the joint, longest life first, with what each demands.
+- **Misprints in IS 1024**, found because 1/f runs straight against the stress ratio: class C tension, full reversal, 1e8
+  cycles, 85.5 (used: 58.5, as the same line's compression column prints); class F compression, ratio 0.5, 1e7 cycles,
+  382.2 (used: 328.2, digits swapped, the safe side); class C compression, ratio -0.7, 1e5 cycles, 150.2 (kept: safe side).
+  The life sum in 5.3.2 is printed "> 1" and read as "not greater than 1".
+- **Choices made:** 1/f interpolated between ratios; log-log between cycles. The 5.3.1 waiver below the 10 million cycle
+  stress is not used: the table is applied anyway. A stress above the first column gives only an upper bound on life, so
+  it can prove a failure but never a pass.
+- **Not covered:** friction welds and aluminium (the standard does not cover them), the strength of the parts themselves,
+  the 80 % cuts for field and overhead welds, Table 8 (smallest fillet by plate thickness). Friction weld life in steel
+  needs a source or our own coupon tests before friction can be ranked against arc on life.
 
 **Follow-up (from pol-core, 2026-12-17; not built):** a campaign can pull real results only from `plant_composites`, because
 `baybe_bridge.py` names that one source in code. Weld coupon, motor and print tests need the source to be named as data.
