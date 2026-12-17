@@ -1,6 +1,6 @@
 # Joining and welding: choosing the connection that lasts (arc `join`), PLAN (nothing built)
 
-Status: **plan, awaiting Dustin's rulings (§8)**. Opened 2026-12-17 by isle-core.
+Status: **plan, D-join-1..3 ruled 2026-12-17 (§8); nothing built**. Opened 2026-12-17 by isle-core.
 
 > "we may also want to build out a welding module for accounting for different kinds of welds and tools needed for
 > welds. I think friction welds in particular are important. We should be able to evaluate based on GD&T conditions, as
@@ -12,8 +12,8 @@ Status: **plan, awaiting Dustin's rulings (§8)**. Opened 2026-12-17 by isle-cor
 Given two parts, their materials, the joint's geometry and tolerances, and the duty (load, cycles, environment, whether
 it must come apart): which ways of joining are possible, which lasts longest, and what tools does it need?
 
-Welds are one family among several. A module that only knew welds could never answer "bolt it instead", so the module is
-proposed as `joining`, with welding its first and largest family.
+Welds are one family among several: a welding-only module could never answer "bolt it instead". So the subject is
+joining, with welding its first and largest family. It is **not a new module**: it sits under `composition` (§6.0).
 
 ## 2. What exists (reuse, do not rebuild)
 
@@ -22,6 +22,9 @@ proposed as `joining`, with welding its first and largest family.
 | geometry and tolerances | `tolerancing` (arc gdt): sizes, datums, feature control, fits, stacks | no weld fit-up (gap, mismatch, angular peaking); a general tolerance cannot yet name an openmachines part |
 | bolted joints | `CONTACT_AND_FASTENING_PLAN.md` (cft): preload, slip, separation, stripping | fatigue of the bolt |
 | sheet seams, clinches, rivets | `material_origami` `OrigamiJointType` / `OrigamiJointCapability` | sheet only; capability rows are the right shape to copy |
+| the joint itself | composition `InterfaceDefinition`: the designed boundary between two members of a sub-assembly (`CompositionNode`): degrees of freedom removed, separable or not, `retention_scheme`, failure modes, equations. mech `MechJoint` is a thin row over it (D-mxc-8) | retention schemes stop at fastener, press, adhesive, solder ...: no weld or braze. Nothing says why a scheme was chosen |
+| several standards at once | `material_standards`: standard, edition, requirement, use context, evidence | materials only; the pattern to copy |
+| exploring designs | `experiment_optimization`: campaign, parameters, candidates with gates and reasons | failed designs lose their numbers (§6.4) |
 | how joints fail | `mech_faults`, composition `FailureModeDefinition` | no weld modes |
 | fatigue | `motors/custom/motor_fatigue.py` (base material only) | no welded-detail classes |
 | machines | openmachines: `ose:welder`, power and force specs; category `join` | no link from a process to what it needs |
@@ -92,6 +95,17 @@ IS 15728 Annex B lists more (stud, linear, plug, surfacing, orbital); they get r
 
 ## 6. Design
 
+### 6.0 Where it sits (D-join-1)
+Under `composition`, as a `joining` group beside `interface`, because the interface already is the joint:
+
+    CompositionNode (sub-assembly) -> InterfaceDefinition (the joint) -> JoinRequirement / JoinEvaluation (why this way)
+                                                 ^ MechJoint (kind, features, preload)
+
+- `InterfaceDefinition` is unchanged. Joining rows name it by `interface_ref`.
+- `RETENTION_SCHEMES` gains `weld`, `friction-weld` and `braze`, appended, as `crimp` and others were.
+- A welded interface is `designed_separable = False`, which composition already treats as part-side.
+- Materials, tolerances and equations stay data references, never imports, as composition requires.
+
 ### 6.1 Rows
 - `JoinProcess`: one way to join (MIG, TIG, stick, spot, rotary friction, friction stir, braze, bolt, rivet, clinch,
   adhesive). Family, whether it melts the metal, comes apart, adds material, its sources.
@@ -100,7 +114,9 @@ IS 15728 Annex B lists more (stud, linear, plug, surfacing, orbital); they get r
 - `JoinToolRequirement`: what a process needs (machine, force, power, gas, filler, jig, inspection), matched to
   openmachines rows, so it says whether an OSE machine can do it.
 - `JoinRequirement`: one real joint: the two parts, geometry, tolerancing rows, duty, consequence category.
-- `JoinEvaluation`: one run of the check below; never overwritten.
+- `JoinCriterion`: one threshold from one standard, edition or design rule (value, unit, clause, quote, when it applies).
+  A joint may be judged by many at once.
+- `JoinEvaluation`: one run of the check below; never overwritten. See §6.4 for what it records.
 
 ### 6.2 The check
 1. **Rule out.** Each process is `possible`, `ruled out` or `unknown` against material pair, thickness, shape, fit-up and
@@ -114,6 +130,9 @@ IS 15728 Annex B lists more (stud, linear, plug, surfacing, orbital); they get r
 5. **Suggest** the change that helps most: "grind flush and prove it free of defects: class D to A", "move the weld out of the bend", "tighten this
    gap by 0.3 mm and friction stir becomes possible".
 
+The ranking in step 4 uses the criteria the joint or machine names. Results are shown per standard and never blended into
+one verdict: a joint may meet IS 1024 and fail the NASA fit-up limit, and both are true.
+
 Missing data gives `unknown`, never a pass. A joint with no stated duty gets no life and no "ideal".
 
 ### 6.3 Boundaries
@@ -121,13 +140,45 @@ Missing data gives `unknown`, never a pass. A joint with no stated duty gets no 
 - Base material properties stay in materials science (econ). Joining holds only joint data.
 - mech stays Codex's. Fold seams stay in `material_origami`; joining refers to them.
 
+### 6.4 A design that fails is a successful run (D-join-2)
+> "failures should be recordable as successful runs although they are design failures because we need to be able to map
+> failures into design parameter spaces for optimization and characterization equations" (Dustin, 2026-12-17)
+
+Two separate facts, never one status:
+
+| fact | values |
+|---|---|
+| **run** status: did the check or test finish? | `completed`, `refused` (input missing), `error` (the solver broke) |
+| **design** verdict, one per criterion | `meets`, `fails`, `unknown` |
+
+- **Every criterion gets a signed margin** (capacity / demand - 1): +0.2 passes with 20 % to spare, -0.3 misses by 30 %.
+  It runs smoothly through zero, so the failure boundary is a surface an equation can be fitted to.
+- **No stopping at the first failure.** All criteria are computed as far as the physics allows, so one failed gate does
+  not hide the others. What could not be computed is empty with a reason, never 0.
+- **Each failure names its mode** (composition `FailureModeDefinition`), so the map shows which mode governs where.
+- **Tests that end early or never break are kept as such:** "survived 2 million cycles, stopped" is a lower bound on
+  life, not a failure at 2 million.
+- `refused` and `error` runs are kept but never fitted.
+
+**What blocks this today in `experiment_optimization`** (read in `custom/design_space.py`, 2026-12-17):
+1. a candidate failing any gate becomes `rejected` and is never screened, so only pass / fail and a sentence survive;
+2. a gate that answers "cannot tell" is also `rejected`: unknown and failed cannot be told apart by status;
+3. `failed-solve` covers every refusal by the solver, whatever the cause;
+4. a candidate with no score is stored with score 0.0, which a fit would read as a real result;
+5. `feasible_designs` hands only passing designs on. Right for recommending a build, but nothing hands on the failures.
+
+Proposed, additive, with the module's owner: `run_status` and `margins_json` on `ExperimentCandidate`, an optional
+"keep solving past a failed gate" for adapters that can, and a `characterization_points` read returning every completed
+run, passing or not. Existing statuses and campaigns stay as they are.
+
 ## 7. Slices
 
 | slice | builds | proof |
 |---|---|---|
-| join-1 | `JoinProcess`, `JoinProcessLimit`, `JoinToolRequirement`; arc, spot, rotary friction and friction stir rows; IS 15728 and NASA tables | each number printed in its quote; Annex C table against the page image |
-| join-2 | the rule-out step, reading `tolerancing` | hand cases each side of every limit; no tolerance gives unknown |
+| join-1 | in composition: `JoinProcess`, `JoinProcessLimit`, `JoinToolRequirement`, `JoinCriterion`; arc, spot, rotary friction and friction stir rows; IS 15728 and NASA tables | each number printed in its quote; Annex C table against the page image |
+| join-2 | `JoinEvaluation` with run status, verdicts and signed margins; the rule-out step, reading `tolerancing` | hand cases each side of every limit; no tolerance gives unknown; a failing design is a `completed` run with all its margins |
 | join-3 | IS 1024 classes A to G, life and cumulative damage | table values returned exactly; a hand-summed two-level duty |
+| join-3b | failures into parameter spaces: the `experiment_optimization` additions and a first campaign (fillet size, thickness, load) | the fitted zero-margin line matches the hand-worked limit; a refused run does not move it |
 | join-4 | ranking, suggestions, failure modes | a joint where cost would change the answer, and does not |
 | join-5 | first real joints: Quick Attach end plate to bent plate; a hydraulic cylinder rod to its eye | states what is missing (loads, weld drawings) rather than guess |
 | join-6 | bolts (cft), sheet seams, brazing and adhesives as rivals | the same joint compared across families |
@@ -136,9 +187,10 @@ Missing data gives `unknown`, never a pass. A joint with no stated duty gets no 
 Open data gaps: no free weld-fatigue table for **aluminium**; friction weld fatigue classes in **steel** are thinly
 published; welds in OSE's CAD are mostly not drawn; OSE states few loads or cycle counts.
 
-## 8. Decisions for Dustin
-- **D-join-1 scope:** one `joining` module with welding as its first family (recommended), or a `welding` module alone.
-- **D-join-2 reliability target:** what life must a joint show? Recommended: no finite target is assumed; each machine
-  states its cycles, and a joint whose failure can hurt someone is category A of IS 15728 Annex D.
-- **D-join-3 order:** rotary friction and steel arc welds first (recommended: OSE machines are mostly steel, and the steel
-  fatigue tables are the ones we can read), friction stir next.
+## 8. Decisions (Dustin, 2026-12-17)
+- **D-join-1 scope and home:** not a new module. "perhaps look at making it something subordinate to the assembly
+  modules or under something already there we are using for combining parts into sub-assemblies". Looked: the fit is
+  `composition` (§6.0).
+- **D-join-2 reliability target:** yes, each machine states its own life; several standards and thresholds side by side;
+  design failures recorded as successful runs (§6.4).
+- **D-join-3 order:** yes, rotary friction and steel arc welds first, then friction stir.
