@@ -907,3 +907,5 @@ Dustin: "remove the not open ones completely".
   On this host it actually stops partway because meshio is not installed, so its last ~52 checks have not run here.
   The gdt-2..4 note above uses the same wording and was not rechecked. Meshio is not installed without Dustin's go.
   The Mpe-3 session (with meshio) was asked to run the full axial_flux_selftest on acf7a9b5.
+- 2026-12-17 isle-core: **mpm-8 merged** (framework 2b28eb4a, rf-node b4b5a15): Power Cube v17.11 BOM (21 rows, per cube); the
+  version rule (most recent + most stable) is now met for the CEB press, LifeTrac and the Power Cube.
