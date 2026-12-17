@@ -926,3 +926,6 @@ Dustin: "remove the not open ones completely".
 - 2026-12-17 isle-core: openmachines mpm-9 merged (framework dev-holiday d90484a3, rf-node 77f434b5): D3D Pro v20.07
   (stable) and v23.12 (most recent) BOMs; Universal Axis stored once per axis (from the D3D Mega sheet's 11 axes);
   Quick Attach left a documented gap. Selftests: openmachines ALL PASS, composition 75/75, eit 33/33, exo 28/28.
+- 2026-12-17 isle-core: openmachines mpm-10 merged (framework dev-holiday 70a91420, rf-node 6930494a): the Bobcat-standard
+  Quick Attach V3, male side, from its CAD's stored shapes (12 rows; handoff task A). Selftests: openmachines ALL PASS,
+  composition 75/75, eit 33/33, exo 28/28. No boot (rows of existing classes).

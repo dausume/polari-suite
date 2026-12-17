@@ -79,6 +79,7 @@ existing classes and one `EquationDefinition` row, which the selftest evaluates.
 ## 3. Next three tasks (agreed with Dustin 2026-12-17)
 
 ### A. Quick Attach plate from the Bobcat QA v3 CAD
+**DONE 2026-12-17 as mpm-10 (framework 70a91420), male side; see plan §6. Pad004 below is Pivot 1's round end, not plate.**
 - **Why it's a gap:** the Bobcat-standard sources print no quantities.
   - The old OSE plate is "Deprecated" (*QA Plate* page).
   - `File:SkidSteerQuick_V2.dxf` names parts and McMaster numbers: shaft collar 6436K15, thrust bearing

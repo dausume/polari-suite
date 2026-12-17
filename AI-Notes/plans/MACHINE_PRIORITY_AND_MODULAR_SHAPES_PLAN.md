@@ -218,5 +218,12 @@ manifests 35/36 (the existing mech failure, unchanged).
     J2513 numbers are not tied to named dimensions ("Width spacing needs to be double checked").
   - Other multi-version machines (backhoe, sawmill, trencher, ironworker, torch table, filament maker): no version
     named stable and no complete BOM for the newest, so no decomposition (survey 2026-12-17).
-- **Next (proposed):** FCStd bodies as part geometry; Quick Attach once a dimensioned source exists (e.g. reading
-  the Bobcat QA v3 FCStd's feature parameters); Seed Eco-Home 4 (sold production model) if habitat is wanted.
+- **mpm-10** (framework 70a91420, rf-node 6930494a; host selftests, no boot): **Quick Attach V3, male side, from CAD.**
+  - Source: the stored shapes of `File:Bobcat_QA_v3.fcstd` (sha1 d8f088d2b8). It closes mpm-9's gap for the male side.
+  - Two identical final modules, 533.4 mm apart, so one attach is two modules: 12 rows, each component checked to lie
+    wholly inside the final solid. Now 413 BOM lines, 396 parts, 39 stock sections, 10 projects.
+  - Correction to the handoff: Pad003 (the hand lever) is 1/2" plate, but Pad004 is the round end of Pivot 1. The
+    main attach plate is 1/4" (6.35 mm).
+  - Open: overall width, material, welds, plate forming / flat pattern, spring, threads; the female side
+    (`File:Bobcat-QA-female.FCStd`) is not read.
+- **Next (agreed 2026-12-17):** FCStd bodies as part geometry (handoff task B); Seed Eco-Home 4 BOM (task C).
