@@ -919,3 +919,7 @@ Dustin: "remove the not open ones completely".
   tolerancing, exo and openmachines results are unchanged. Without meshio, axial_flux now runs 105 PASS, 0 FAIL, but
   still stops at axf_field_video.plan_video (axial_flux_selftest.py:601), a second place that needs meshio; this was
   passed to the Mpe-3 session. Manifests 35/36 and selftest_field_results (meshio) are unchanged.
+- 2026-12-17 pol-core: **Mpe-3's second meshio guard merged** (framework a7decc10, rf-node f22d2d65; campaign
+  6d0e4f18, axial_flux_selftest only). On this host without meshio, axial_flux_selftest now finishes 122/122, exit 0,
+  with three named skips (field-result identity, the mfv-9/10 field video, the mfv-8 render without Blender 3.2+).
+  With meshio it is 143/143 (Mpe-3's host).
