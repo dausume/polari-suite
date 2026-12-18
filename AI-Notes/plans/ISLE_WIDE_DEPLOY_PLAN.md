@@ -1126,6 +1126,7 @@ pol-core with everything" (ruling 7) for the modules of this month.
 |---|---|---|---|---|
 | the core as it runs (islemesh, polariapps) | 2 | 50 s | not read | clean |
 | the core + buildings, buildings_homes, buildings_structure | 5 | 60 s | 239 MiB | clean |
+| the buildings instance as proposed: islemesh, polariapps, tolerancing, buildings, buildings_homes, buildings_structure | 6 | 60 s | 234 MiB | clean; the 8 lumber least-size rows, the code values and the structure proofs are served; PyNite 2.0.2 and prettytable 3.19.0 import |
 | the mechanical set alone (below) | 27 | 346 s (health at about 350 s) | 270 MiB | clean; the rows of mech, motors, tolerancing, composition and the optimizer are served |
 | electronics (16) + the mechanical set, on one instance | 40 | 874 s | 313 MiB | clean, but too slow (below) |
 | every module of the image, eager boot | 101 | 52 min | 545 MiB | clean (framework `d782e1ea`) |
@@ -1153,7 +1154,7 @@ before it listens, and it grows with the number of modules switched on. Memory i
 | electronics, 16 modules, as today | `polari-pol` on pol-core | the release (new images only) |
 | the BayBE worker `baybe-engines` (store app, 2000 MiB / 2 CPUs) | isle-core | the release (`--store-app`) |
 | the mechanical set, 27 modules, as its own instance `mech` | isle-core (6 CPUs; FreeCAD is there; the BayBE worker beside it) | `isle polari instance deploy`, after the release |
-| buildings (buildings, buildings_homes, buildings_structure, with islemesh and polariapps), as its own instance `buildings` | econ-core (light: 60 s, 240 MiB; econ's CPU is taken by the motor studies, so nothing heavy goes there) | `isle polari instance deploy`, after the release |
+| buildings (buildings, buildings_homes, buildings_structure, with islemesh, polariapps and tolerancing: without tolerancing the lumber least-size rows are not seeded, by design, as isle-core pointed out; buildings_greenhouses joins it at the next build), as its own instance `buildings` | econ-core (light: 60 s, 240 MiB; econ's CPU is taken by the motor studies, so nothing heavy goes there) | `isle polari instance deploy`, after the release |
 | the twin engines | econ-core | unchanged |
 
 The mechanical set, in one instance because its modules import each other: islemesh, polariapps, scoring, aquaponics,
