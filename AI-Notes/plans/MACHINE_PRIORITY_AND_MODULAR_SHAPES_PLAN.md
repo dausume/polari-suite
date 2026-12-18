@@ -242,4 +242,12 @@ manifests 35/36 (the existing mech failure, unchanged).
 - **mpm-15** (same merge): the boss step and the lever are both drawn 12.7 mm, so the bolt could clamp the lever. Dustin
   made the **step 14 mm** (2026-12-17): 0.3 to 2.3 mm of side play at ISO 2768-c. The drawn 12.7 is kept beside it
   (`DECLARED_SIZES`); the CAD file is not changed. Not checked: the shoulder bolt's length (it must reach 1.3 mm further).
-- **Next (agreed 2026-12-17):** FCStd bodies as part geometry (handoff task B); Seed Eco-Home 4 BOM (task C).
+- **mpm-16** (framework isle/work, not merged yet; host selftests): **Seed Eco-Home 4** from the "Final" sheet its BOM
+  page links: 367 lines, 330 bought parts. The sheet is the buy list of more than one house ("both houses", "for 3
+  houses", "150 R2000, 114 R1300") and prints no unit, so the lines are an `order` in units `as printed`; each keeps
+  its Purpose note and nothing is split between houses. Lumber and sheet goods stay nominal names; no wood family is
+  made up. Seed Eco-Home 7 has no BOM yet (page at 0 %, BOM page holds seven product links).
+  - **To decide (Dustin):** whether to add wood stock families (they need actual sizes, which this sheet does not
+    print; the Master sheet has an "Actual Dimensions" column that was not read), and whether a per-house split is
+    wanted (it would need a source that states it).
+- **Next:** FCStd bodies as part geometry for the other machines (handoff task B, started as mpm-12).
