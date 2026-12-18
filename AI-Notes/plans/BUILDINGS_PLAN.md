@@ -104,14 +104,14 @@ or tried yet. The framework already has the seam: `requires.engines` in a manife
 | building model, exchange | IfcOpenShell (IFC files) | yes, bindings | LGPL-3.0 | python engine |
 | building model, drawing | FreeCAD BIM workbench (in FreeCAD since 1.0) | yes | not read; FreeCAD is already a `mechanical` engine | the existing freecad engine |
 | structure: frames, beams, P-delta | Pynite | pure Python | MIT | python engine |
-| structure: nonlinear, seismic | OpenSees / OpenSeesPy | yes | noncommercial grant only; commercial use needs a licence | not taken unless Dustin rules otherwise |
+| structure: nonlinear, seismic | OpenSees / OpenSeesPy | yes | noncommercial grant only; commercial use needs a licence | **left out** (Dustin 2026-12-18: "leave out openSees") |
 | energy, heat, moisture in assemblies | EnergyPlus (+ its Python API) | yes | its own BSD-style text; read in full before use | worker image |
 | energy model building | OpenStudio | bindings | BSD-style text; read in full before use | worker image, with EnergyPlus |
 | weather files (EPW), sun | Ladybug / Honeybee | pure Python | AGPL-3.0 | separate process only, or not taken |
 | sun and PV yield | pvlib | pure Python | BSD-3-Clause | python engine |
 | groundwater: water table, flow to a footing drain | MODFLOW 6 + FloPy | FloPy is Python; MODFLOW is a binary | US public domain (USGS), CC0 waiver | worker image + python driver |
 | soil: bearing capacity, settlement | geolysis | pure Python | MIT | python engine |
-| soil: wider geotechnical formulae | groundhog | pure Python | GPL-3.0 in the repository; PyPI page says CC BY-NC-SA | conflict; not taken until settled |
+| soil: wider geotechnical formulae | groundhog | pure Python | GPL-3.0 in the repository (an old PyPI page, 0.4.0, says CC BY-NC-SA) | **taken** (Dustin 2026-12-18: "groundhog is gpl3 so it is fine"); separate process, as other copyleft engines; record the licence file of the version installed |
 | heat and seepage fields in ground | scikit-fem | pure Python | already a `materials_science` engine | reuse |
 
 Not found in this pass: a maintained open Python engine for frost depth, for wind and snow loads from a code, or for
