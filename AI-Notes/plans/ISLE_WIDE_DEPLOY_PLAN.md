@@ -1162,7 +1162,9 @@ plant_morphology, mathshapes, techtree, supplychain, composition, magnetics, mat
 mechanical, mech_rails, mech_belts, mech_screw, mech_protection, mech_faults, mech_axis_specs, motors,
 experiment_optimization, openmachines, jig_generation, bizops, model_regimes.
 
-Not placed: the two instance deploys are the user's to run and are not decided. Not measured: the same boots on
+Decided (the user, 2026-12-18): "electronics and mechanical on different devices would be perfect". The two instance
+deploys are the user's to run, after release 105 is on the devices. A coupled simulation of electronics and mechanics
+therefore relays between instances from the start (COUPLED_SIMULATION_GAPS.md). Not measured: the same boots on
 isle-core and econ-core themselves; a boot with a used database.
 
 ### BayBE as built
