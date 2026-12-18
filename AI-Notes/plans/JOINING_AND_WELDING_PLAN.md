@@ -206,6 +206,26 @@ with their tables and the 16 weld details of 5.4, plus the throat rule of 5.5. A
   the 80 % cuts for field and overhead welds, Table 8 (smallest fillet by plate thickness). Friction weld life in steel
   needs a source or our own coupon tests before friction can be ranked against arc on life.
 
+**join-4 built 2026-12-18** (framework isle/work, not merged yet): analysis `join-rank` and row `JoinProcessFact`.
+- **Order, fixed:** life, flaw detection, repair, tools an OSE machine provides, cost. A later step only orders what
+  the earlier ones left level, so cost cannot outrank life. Within a step: known good, unknown, known bad. Each place
+  names the step that decided it. Rank 1 is recommended only when its life is known to meet the stated need.
+- **What is ranked:** each process with each weld detail that fits the joint (stick with a flush-ground class A butt
+  weld is one option, stick as-welded class E another). A longer life leads also among the unknown and the failing.
+- **Facts used, each quoted:** an arc butt weld can be proved free of defects without destroying it (IS 1024 5.4 a); a
+  bad arc weld is cut out, rewelded and reinspected (IS 9595 32.2); repair welding is permitted inside the first weld
+  zone (MSFC-SPEC-3679, Repair Welding); ultrasonics cannot find a friction weld's kissing bond (IS 15728 E.1.7).
+- **Unknown, because no source here says:** flaw detection in fillet welds and in friction stir welds; repair of a
+  rotary friction weld. A fact with no quote is not used.
+- **Ruled out:** a process that fails a fit-up or material limit of the governing sources (all sources when the joint
+  names none) is not ranked; the result says by how much the gap or step must come down.
+- **Cost:** none is stored. A caller may pass costs; one without a unit and a source is not used, and two units are
+  not compared. Proof: the worst-life option made the cheapest does not move.
+- **Tools:** only MIG names an OSE machine (the Welder, in its research phase). Stick and TIG have no machine row yet,
+  so they are unknown, not "not provided".
+- **Not done from the plan's step 5:** "move the weld out of the bend" kind of suggestions need the joint's geometry in
+  the model; only detail-class and fit-up suggestions are made.
+
 **Follow-up (from pol-core, 2026-12-17; not built):** a campaign can pull real results only from `plant_composites`, because
 `baybe_bridge.py` names that one source in code. Weld coupon, motor and print tests need the source to be named as data.
 Any such source must carry run status and "did not break" results as in §6.4.
