@@ -66,7 +66,8 @@ Rules that are new here:
 | bld-3 | design quantities per building, where a source states them (CAD, module breakdown pages) | an order and a design quantity for the same item, kept apart |
 | bld-4 | `buildings_greenhouses`: OSE's aquaponic and Longpond greenhouses | says what their pages do not state |
 | bld-5 | codes and checks (D-bld-4): a `BuildingCode` source row per code and edition, criteria per clause, judged side by side with signed margins as in joining; spans and loads, heat loss (through `thermal_schematics`); construction tolerances through `tolerancing` | each against a cited clause; a design that fails is a completed run |
-| bld-6 to bld-8 | engines, see 4c | a published worked example reproduced by each engine |
+| bld-6 | structure engine (Pynite): built, see 3c | done: 18 published formulas reproduced |
+| bld-7, bld-8 | ground and energy engines, see 4c | a published worked example reproduced by each engine |
 | bld-9 | pages | with pol-core |
 
 ## 3b. bld-2: what was built (2026-12-18)
@@ -87,6 +88,55 @@ Rules that are new here:
     was read.
   - Specific gravity in the table is ovendry weight over volume at the stated moisture: not a density. Density,
     shrinkage and the across-the-grain constants are still to read (chapters 4 and 5, other tables).
+
+## 3c. bld-6: what was built (2026-12-18)
+
+Dustin: "Go ahead and start with pynite". On the framing's unknown species: "look through OSEs other pages but also
+you can just take the lower and upper bounds of different variants of that species and test using all of both kinds".
+
+**D-bld-5 (from the second quote): an unnamed species is bounded, not guessed.** When a source names a kind of wood
+and no species, the member is run at the lowest and the highest value of every species of that kind that we hold.
+
+- **Sub-module `buildings_structure`** (requires `buildings`). Rows: `StructureProof`, `StructureMemberCase`. Bridge
+  `custom/pynite_bridge.py`. Analyses `bld-structure-engine-proofs`, `bld-structure-member-case`, each with a
+  solution `bld-structure-run-...` to ask it over the API.
+- **Engine: PyNiteFEA 2.0.2** (MIT; the licence file in the wheel was read). 2.0.2 is the newest release whose stated
+  requirements fit the backend image's numpy 2.1.3; from 2.1.0 the package asks for numpy >= 2.4.0. 3.3.0 gave the
+  same answers on numpy 2.1.3 in a trial, but against its own metadata, so it is not used. Moving to 3.x waits on the
+  image's numpy. `requirements.txt` pins `PyNiteFEA==2.0.2` and `prettytable==3.19.0`: the next image build installs
+  them. Until then the engine is absent on built images and every structure result is a refusal that says so.
+- **Proved first.** Four figures of AWC Design Aid No. 6 (Figures 1, 15, 23, 29: simple beam, propped cantilever,
+  fixed-fixed, two equal spans; 18 formulas, read from the page images because the formulas are drawn). The engine
+  must reproduce all of them in the running process before a member result is returned. Tolerance 1e-9, except the
+  two formulas printed with the rounded divisor 185 (exactly 184.6), where the tolerance is that rounding (0.5/185).
+  All 18 held on the first run; the worst exact one was off by 5e-16. No tolerance was changed after a run.
+- **Material `wood-softwood`** (core reference material, contributed by buildings): the lowest and highest of all 47
+  softwoods of Wood Handbook Table 5-3a. Bending modulus 5.5 to 13.7 GPa at 12 % (Northern white cedar to slash
+  pine), 4.4 to 11.0 GPa green. The table holds species never sold as framing, so this is wider than any yard's.
+- **Two joist cases of Seed Eco-Home 4** (buy-list rows 193 "2x12x16" and 214 "2x12x20 joists"), each at its full
+  bought length under 1 N/mm, run at both ends of the range, dry on the dry least size and green on the green one:
+
+  | Case | Span used | Midspan deflection per 1 kN/m | Bending stress per 1 kN/m |
+  |---|---|---|---|
+  | row 193, 2x12 | 4876.8 mm (16 ft, upper bound) | 7.3 to 20.3 mm | 5.3 to 5.7 MPa |
+  | row 214, 2x12 | 6096 mm (20 ft, upper bound) | 17.7 to 49.6 mm | 8.2 to 9.0 MPa |
+
+  The verdict of both is `unknown`. Missing: the design span (a bought length is only the longest it can be), the
+  design load, and design values for a grade with a code's limits.
+- **OSE pages searched for species and grade (2026-12-18): nothing.** Seed_Eco-Home_4, _5, _4_Industry_Standards,
+  _4_Calculations, _4_Build_Instructions, _4_BOM, Seed_Home_v2, Lumber_Sourcing and three wiki searches. No species,
+  grade, design load, spacing or code year. Not fetched: Seed_Home_2_Calculations, Seed_Eco-Home_Design_Guide,
+  Rich's_Seed_Eco-Home_Design, and the Google documents the Calculations page points to.
+
+Findings:
+- The "16" in "2x12x16" has no unit in the sheet. It is read as feet and the case says so.
+- Clear-wood strength is carried beside each stress for scale and never makes a pass.
+- Pynite's member needs G, Poisson's ratio, density, the other second moment and a torsion constant. In a planar
+  beam they do not enter; they are set to 1 and a selftest shows that 777 gives the same numbers.
+
+Next for structure: joist spacing and spans (bld-3 design quantities), a load source (bld-5: which code), design
+values by species group and grade (a source still to choose and read; none has been),
+then studs as columns and a wall or roof frame.
 
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
