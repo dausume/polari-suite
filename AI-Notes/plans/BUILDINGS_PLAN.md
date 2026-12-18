@@ -230,6 +230,25 @@ Dustin: "joist tables after if you have time".
   dead load are stated.
 - **Still not read:** rafter and ceiling joist tables (R802), girders and headers, cantilevers, snow and wind loads.
 
+## 3g. bld-5 third part: rafter tables, and the first greenhouse roof check (2026-12-18)
+
+Dustin: "rafter tables sound good".
+
+- **Held now:** Table R802.5.1(1) (roof live load 20 psf, ceiling not attached, L/180) and R802.5.1(2) (ceiling
+  attached, L/240), 2 x 4 to 2 x 12: 1280 cells; 2321 `BuildingCodeValue` rows in all. 112 cells print "Note b"
+  (span exceeds 26 feet) and are held as "more than 26 ft", never as a span. All 1280 cells pass five orderings.
+- **`judge_span` grew:** it can be narrowed by what is stated (species group, grade, dead load) and takes the
+  member's own spacing. New verdict **`not-covered`**: the spacing is wider than the table lists, so the prescriptive
+  table says nothing. It is neither a pass nor a failure.
+- **Greenhouse 1 roof (`buildings_greenhouses/custom/roof_check.py`):** 16 ft 2x8 "SYP #1" at the stated 4 ft
+  centres is **not covered**: the tables stop at 24 in. OSE's own review says the 2015 version "may pass code, but
+  only with engineering approval" and that the move to 2 ft centres in 2016 was "for easy code compliance"; the table
+  shows why. At 2 ft centres the same rafter may span 17-9 at 10 psf dead load (16 ft meets it) and 15-4 at 20 psf.
+- **Readings of mine, marked as such:** "SYP" is read as the code's Southern pine group.
+- **Missing for a verdict:** the site's ground snow load (decides which rafter table applies; tables (3) to (8) for
+  30, 50 and 70 psf are not read), the dead load, the design span, greenhouse 2's rafter size and grade.
+- **Not served over the API yet:** the roof check is a function with a selftest.
+
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
 > "Incorporating in hardwoods as a new material is something we need to do if it is used as a building material in eco
