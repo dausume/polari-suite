@@ -69,6 +69,25 @@ Rules that are new here:
 | bld-6 to bld-8 | engines, see 4c | a published worked example reproduced by each engine |
 | bld-9 | pages | with pol-core |
 
+## 3b. bld-2: what was built (2026-12-18)
+
+- **Materials on the core model (D-bld-3).** `buildings/custom/materials.py` builds core `MaterialsScienceMaterial`,
+  `MaterialSection` and `MaterialPropertyValue` rows, contributed by `buildings`. No vocabulary key had to be added:
+  bending strength, bending modulus, crushing strength and shear were already there.
+- **Sources read by a tool:** Wood Handbook FPL-GTR-282 Table 5-3a (113 species, green and 12 %), and PS 20-25 Table 3
+  (39 nominal sizes with least dressed sizes, dry and green). Files under `~/mech-app/incoming/buildings/`.
+- **Seeded for Seed Eco-Home 4:** nine red oak species and American basswood with values; "red oak" as a group with
+  ranges; oak, hardwood, pine and softwood not named closer, without values. Nine products. 12 order lines linked.
+- **GD&T (D-bld-4), first use:** each product size is a `TolSizeTolerance` row. A standard minimum is one-sided.
+- **Findings:**
+  - The framing lumber's species and grade are printed nowhere in the two sheets. Without them no strength of a stud or
+    joist can be cited, so a structural check of the frame needs that answered first.
+  - `tolerancing` needs both deviations and answers "unknown" for a one-sided limit. To raise with pol-core.
+  - The red oak boards' actual sizes equal the softwood minimums for the same nominal names. No hardwood size standard
+    was read.
+  - Specific gravity in the table is ovendry weight over volume at the stated moisture: not a density. Density,
+    shrinkage and the across-the-grain constants are still to read (chapters 4 and 5, other tables).
+
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
 > "Incorporating in hardwoods as a new material is something we need to do if it is used as a building material in eco
