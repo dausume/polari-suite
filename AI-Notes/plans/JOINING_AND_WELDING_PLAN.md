@@ -206,7 +206,7 @@ with their tables and the 16 weld details of 5.4, plus the throat rule of 5.5. A
   the 80 % cuts for field and overhead welds, Table 8 (smallest fillet by plate thickness). Friction weld life in steel
   needs a source or our own coupon tests before friction can be ranked against arc on life.
 
-**join-4 built 2026-12-18** (framework isle/work, not merged yet): analysis `join-rank` and row `JoinProcessFact`.
+**join-4 built 2026-12-18** (framework ef60eb7f; scratch boot clean): analysis `join-rank` and row `JoinProcessFact`.
 - **Order, fixed:** life, flaw detection, repair, tools an OSE machine provides, cost. A later step only orders what
   the earlier ones left level, so cost cannot outrank life. Within a step: known good, unknown, known bad. Each place
   names the step that decided it. Rank 1 is recommended only when its life is known to meet the stated need.
