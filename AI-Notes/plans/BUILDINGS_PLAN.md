@@ -14,6 +14,17 @@
   fit them.
 - **D-bld-2:** one sub-module per kind of building. `buildings_homes` first; `buildings_greenhouses` and others follow.
 
+> "we should make sure building material specific values and properties are tracked as a sub-object of a standard
+> polari material defiend via materials science. Design should be according to standard architectural designs and
+> building codes and/or leverage GD&T from mechanical engineering where it makes sense to"
+
+- **D-bld-3:** a building material is a core `MaterialsScienceMaterial`. Its building values are sub-objects of it:
+  `MaterialSection` and `MaterialPropertyValue` rows with `contributed_by = 'buildings'`, as mech, magnetics and casting
+  already contribute theirs. Buildings keeps no material table of its own.
+- **D-bld-4:** design follows standard architectural practice and building codes, cited side by side as the joining
+  standards are. Sizes, fits and tolerances go through `tolerancing` (GD&T) where that fits; construction tolerances
+  that a code or trade standard states are cited from there.
+
 ## 2. Shape
 
 Sub-modules are separate modules with the `buildings_` prefix that require `buildings`, the way `mech_belts` and
@@ -50,10 +61,11 @@ Rules that are new here:
 | slice | builds | proof |
 |---|---|---|
 | bld-1 | the two modules, the Seed Eco-Home 4 buy list | hand-checked rows; the Labor lines add up to the printed total |
-| bld-2 | building materials as stock: lumber (nominal and actual size), sheet goods, insulation by R-value, pipe and wire by trade size; read the "Master" sheet's "Actual Dimensions" column | a nominal 2x6 never used as 2 x 6 inches |
+| bld-2 | building materials on the core material model (D-bld-3): core materials for what the buy list uses (softwood lumber, OSB, plywood, PVC, EPDM, fibreglass, concrete), each with cited values in sections contributed by `buildings`; `BuildingProduct` rows for what is a product, not a material (a 2x6 stud: nominal name, actual size, the material it is made of); order lines linked to products | a nominal 2x6 never used as 2 x 6 inches; a material value read back through the core material view |
+| bld-2b | vocabulary: building properties the core vocabulary lacks (thermal resistance per thickness, vapour permeance, fire class, strength grade), proposed to the materials owner | each key with its unit and a cited definition |
 | bld-3 | design quantities per building, where a source states them (CAD, module breakdown pages) | an order and a design quantity for the same item, kept apart |
 | bld-4 | `buildings_greenhouses`: OSE's aquaponic and Longpond greenhouses | says what their pages do not state |
-| bld-5 | checks: spans and loads, heat loss (through `thermal_schematics`), codes side by side | each against a cited rule |
+| bld-5 | codes and checks (D-bld-4): a `BuildingCode` source row per code and edition, criteria per clause, judged side by side with signed margins as in joining; spans and loads, heat loss (through `thermal_schematics`); construction tolerances through `tolerancing` | each against a cited clause; a design that fails is a completed run |
 | bld-6 | pages | with pol-core |
 
 ## 5. Open questions
