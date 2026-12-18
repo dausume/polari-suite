@@ -255,3 +255,21 @@ published; welds in OSE's CAD are mostly not drawn; OSE states few loads or cycl
 - **D-join-2 reliability target:** yes, each machine states its own life; several standards and thresholds side by side;
   design failures recorded as successful runs (§6.4).
 - **D-join-3 order:** yes, rotary friction and steel arc welds first, then friction stir.
+
+## join-6: declared inputs for the Quick Attach joint (2026-12-18)
+
+Dustin, 2026-12-18, on the three inputs asked of him (steel, required life, governing standard): "just go with your
+recommendations or find solutions if they are not listed". OSE's wiki was searched again: it names no steel grade for
+the Quick Attach, no design life, no weld standard and no load on it. So four inputs are DECLARED on the joint row
+(framework `8c9f1c82`), each marked as a design decision with its basis, not as a fact from OSE:
+
+| Input | Declared | Basis |
+|---|---|---|
+| material | steel, unalloyed | OSE's LifeTrac 6 steel order: "Flat plate is mild steel, 1/2\" thick" |
+| governing standards | IS 9595:1996 and IS 1024:1999 | the general fabrication pair recommended on 2026-12-17; the NASA specification stays beside them, not governing |
+| required life | 1e8 cycles | the longest life IS 1024 tabulates; OSE: "The machine is overbuilt with a focus on lifetime design and ease of repair." To be replaced by a stated machine life |
+| consequence | A | IS 15728 Annex D: "Where failure of welded components is dangerous for the product and the environment." |
+
+`join-rank` now lists three things missing for this joint, not seven: fit-up, weld detail, duty. None has a source.
+The wiki does say "No structural engineering analysis has been performed on the LifeTrac III or IV", and that OSE is
+"moving to the Bobcat Standard Quick Attach plate", which "Conforms to SAE-J2513" (a mounting standard, sold, not read).

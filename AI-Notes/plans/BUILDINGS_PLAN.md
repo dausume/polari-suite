@@ -65,7 +65,7 @@ Rules that are new here:
 | bld-2b | vocabulary: building properties the core vocabulary lacks (thermal resistance per thickness, vapour permeance, fire class, strength grade), proposed to the materials owner | each key with its unit and a cited definition |
 | bld-3 | design quantities per building, where a source states them (CAD, module breakdown pages) | an order and a design quantity for the same item, kept apart |
 | bld-4 | `buildings_greenhouses`: OSE's aquaponic and Longpond greenhouses | says what their pages do not state |
-| bld-5 | codes and checks (D-bld-4): a `BuildingCode` source row per code and edition, criteria per clause, judged side by side with signed margins as in joining; spans and loads, heat loss (through `thermal_schematics`); construction tolerances through `tolerancing` | each against a cited clause; a design that fails is a completed run |
+| bld-5 | **first part done 2026-12-18, see 3d.** codes and checks (D-bld-4): a `BuildingCode` source row per code and edition, criteria per clause, judged side by side with signed margins as in joining; spans and loads, heat loss (through `thermal_schematics`); construction tolerances through `tolerancing` | each against a cited clause; a design that fails is a completed run |
 | bld-6 | structure engine (Pynite): built, see 3c | done: 18 published formulas reproduced |
 | bld-7, bld-8 | ground and energy engines, see 4c | a published worked example reproduced by each engine |
 | bld-9 | pages | with pol-core |
@@ -137,6 +137,56 @@ Findings:
 Next for structure: joist spacing and spans (bld-3 design quantities), a load source (bld-5: which code), design
 values by species group and grade (a source still to choose and read; none has been),
 then studs as columns and a wall or roof frame.
+
+## 3d. bld-5 first part, D-bld-6, and what the ground engine showed (2026-12-18)
+
+Dustin, 2026-12-18: "the materials are owned by the general material object we already use for everything else, we can
+have a dedicated sub-object for building materials. Everything else just go with your recommendations or find solutions
+if they are not listed".
+
+**D-bld-6: there is no separate vocabulary owner to ask.** The material is the core material object. Values that only
+buildings use (thermal resistance per thickness, vapour permeance, fire class, strength grade and its design values)
+go in a dedicated building sub-object of the core material, owned by `buildings`; the core vocabulary file is not
+edited for them. bld-2b is therefore no longer a proposal to another owner. Not built yet: no such value has been read
+from a source. The first candidates are the design values the code's span tables rest on.
+
+**Which code first: the International Residential Code** (the recommendation, now taken). The edition held is 2012,
+because it is the one that could be read: the scan Public.Resource.Org published as law incorporated by reference
+(sha1 475dd149...; no text layer, pages read by eye). The current edition at codes.iccsafe.org refused automated
+reading. A row says what this edition prints, never which edition is in force at a site; whether Missouri or DeKalb
+County enforce any is not known.
+
+Built (framework `66e86306`): row class `BuildingCodeValue`, source `bsrc-icc-irc-2012`, 145 values: 9 least live loads
+(Table R301.5; rooms 40 psf = 1.916 kPa, sleeping rooms 30 psf = 1.437 kPa, by the code's own factor 0.0479), 8
+deflection limits (Table R301.7; L/360 floors with plaster or stucco, L/240 other members), 128 longest spans of 2 x 12
+floor joists (Table R502.3.1(2): 4 spacings x 4 species groups x 4 grades x 2 dead loads; 3073.4 mm to 7086.6 mm). The
+table as read is consistent with itself (no span grows with wider spacing, lower grade or heavier dead load).
+
+`member_case` now carries a `code` block. Spacing is not stated by the design, so the engine runs at each spacing the
+span table lists, at both loads and both limits. A bought length is an upper bound on the span: it can meet a limit,
+never fail it.
+
+| Joist row | Span table (cells that allow it) | Deflection, 40 psf, L/360 |
+|---|---|---|
+| 193, 4876.8 mm | 74 of 128 | meets at 304.8 mm spacing over the whole softwood range (4.2 to 11.9 mm against 13.5); unknown at wider spacings |
+| 214, 6096 mm | 23 of 128 | unknown at every spacing; at 609.6 mm even the stiffest softwood would break it if the span really were the bought length |
+
+Not read: Table R502.3.1(1) (sleeping areas), the other joist sizes, roof, snow, wind and seismic loads, walls,
+foundations, and the design values behind the span tables. Strength is still not judged.
+
+**Lumber least sizes.** Since pol-core's gdt-8, the 8 `TolSizeTolerance` rows that come from PS 20's minimum sizes say
+`limit='min'` (framework `abbddf2b`); `tolerancing` answers them with a least size and no greatest size. The 4
+printed-actual trim rows state no tolerance and stay unknown.
+
+**Ground engine (bld-7): not built, and why.** geolysis 0.24.1 was tried in a scratch container: MIT (licence file
+read), installs beside the image's numpy. Its source shows that its "Terzaghi" method uses Terzaghi's Nc and Nq with
+N-gamma = (Nq - 1) tan(1.4 phi), which the one source read (Kouretzis, *Fundamentals of Foundation Engineering and
+their Applications* 2e, CC BY 4.0, section 5.04) attributes to Meyerhof (1963), and it rounds each factor to two
+places. That book's own examples use other factors (Australian Standard AS 5100.3) and none matches the engine's
+mix. The US government manuals that would hold a Terzaghi worked example (EM 1110-1-1905, UFC 3-220-10, FHWA
+NHI-06-089) refused automated download. Until a published example is in hand that the engine reproduces, nothing is
+built on it. Ways forward: Dustin saves one of those PDFs locally; or the proof is made against the engine's Vesic
+method from a source that prints one.
 
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
