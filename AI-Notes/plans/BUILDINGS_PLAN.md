@@ -68,6 +68,25 @@ Rules that are new here:
 | bld-5 | codes and checks (D-bld-4): a `BuildingCode` source row per code and edition, criteria per clause, judged side by side with signed margins as in joining; spans and loads, heat loss (through `thermal_schematics`); construction tolerances through `tolerancing` | each against a cited clause; a design that fails is a completed run |
 | bld-6 | pages | with pol-core |
 
+## 4b. Hardwoods (Dustin, 2026-12-18)
+
+> "Incorporating in hardwoods as a new material is something we need to do if it is used as a building material in eco
+> houses"
+
+They are used, as interior trim, so they go into bld-2 as core materials:
+- **Red oak:** "Master" sheet rows 719-723 and 740-744, a store receipt pasted into the sheet: "1/2X4-4' CLR RED OAK BRD
+  S4S ... Size: 7/16\" x 3-1/2\" x 4' Actual Size" and "1X2-8' CLR RED OAK BOARD S4S ... Size: 3/4\" x 1-1/2\" x 8' Actual
+  Size". These lines print nominal and actual size side by side.
+- **Oak, kind not stated:** row 798-802, "Unfinished Oak Cove/Inside Corner Moulding", 3/8 x 3/8 x 4'.
+- **Basswood:** rows 726-730, "Unfinished Hardwood Reversible Fluted Moulding ... Color: Unfinished Basswood".
+- **Hardwood, species not stated:** "Final" sheet row 502, "casing | white hardwood", count 1.
+- **Not hardwood:** "Spring Birch" is the colour of a vinyl plank floor; "special walnut" is a stain colour. The butcher
+  block's wood is not stated.
+
+Property values need a cited source; the USDA Forest Products Laboratory *Wood Handbook* is the candidate (not fetched
+yet). A species gets values only where the source prints them for that species; "hardwood, species not stated" gets
+none.
+
 ## 5. Open questions
 
 - Which third house does "for 3 houses" mean?
