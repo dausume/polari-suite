@@ -1113,3 +1113,72 @@ One release carries every piece; the install still adds one piece at a time
 
 Nothing in this section is deployed, built, installed or downloaded. Each step
 from 3 on needs the user's go.
+
+## 11. Release 105: the new modules spread over the isle (2026-12-18)
+
+**The ask (the user, 2026-12-18):** "we should be distributing these across the isle where they seem they can fit",
+and "BayBE SHOULD be in this release, if we need to make an image for it so be it". This replaces "one instance on
+pol-core with everything" (ruling 7) for the modules of this month.
+
+### Measured (pol-core, 4 CPUs, backend image of framework `4392a4a2` or one layer before, lazy boot, 2 GiB cap, default limits, no network, empty database)
+
+| Set | Modules | Every module online after | Peak memory | Result |
+|---|---|---|---|---|
+| the core as it runs (islemesh, polariapps) | 2 | 50 s | not read | clean |
+| the core + buildings, buildings_homes, buildings_structure | 5 | 60 s | 239 MiB | clean |
+| the mechanical set alone (below) | 27 | 346 s (health at about 350 s) | 270 MiB | clean; the rows of mech, motors, tolerancing, composition and the optimizer are served |
+| electronics (16) + the mechanical set, on one instance | 40 | 874 s | 313 MiB | clean, but too slow (below) |
+| every module of the image, eager boot | 101 | 52 min | 545 MiB | clean (framework `d782e1ea`) |
+
+A module itself starts in seconds (mech 7 s, motors 6 s, openmachines 7 s). The time is the instance preparing itself
+before it listens, and it grows with the number of modules switched on. Memory is no limit on any device.
+
+### What the tools allow today
+
+- `isle release build --module-add` adds ONE module per step; each step starts the instance again and waits at most
+  600 s for that module. 24 modules onto `polari-pol` would be 24 restarts, the later ones past the limit. Not usable
+  for a large set. Owed: one step that sets a list, with a wait sized to the set.
+- It can only name an instance under the device's instance folder. On isle-core that is the `electronics` frontend
+  only: the core's own backend is not such an instance, so no release step can add a module to it.
+- A module's requirements are NOT switched on with it: with mech on and composition not listed, mech came online and
+  composition's rows answered 404. Every requirement has to be in the list.
+- `isle polari instance deploy --name <n> --modules <list>` starts a new instance once with the whole list (a sudo
+  step on the device). It waits 300 s for health; a set that needs longer reports "not ready" and comes up anyway
+  (`isle polari instance verify <n>` afterwards).
+
+### Placement
+
+| Piece | Where | How it gets there |
+|---|---|---|
+| electronics, 16 modules, as today | `polari-pol` on pol-core | the release (new images only) |
+| the BayBE worker `baybe-engines` (store app, 2000 MiB / 2 CPUs) | isle-core | the release (`--store-app`) |
+| the mechanical set, 27 modules, as its own instance `mech` | isle-core (6 CPUs; FreeCAD is there; the BayBE worker beside it) | `isle polari instance deploy`, after the release |
+| buildings (buildings, buildings_homes, buildings_structure, with islemesh and polariapps), as its own instance `buildings` | econ-core (light: 60 s, 240 MiB; econ's CPU is taken by the motor studies, so nothing heavy goes there) | `isle polari instance deploy`, after the release |
+| the twin engines | econ-core | unchanged |
+
+The mechanical set, in one instance because its modules import each other: islemesh, polariapps, scoring, aquaponics,
+plant_morphology, mathshapes, techtree, supplychain, composition, magnetics, material_origami, tolerancing, gears, mech,
+mechanical, mech_rails, mech_belts, mech_screw, mech_protection, mech_faults, mech_axis_specs, motors,
+experiment_optimization, openmachines, jig_generation, bizops, model_regimes.
+
+Not placed: the two instance deploys are the user's to run and are not decided. Not measured: the same boots on
+isle-core and econ-core themselves; a boot with a used database.
+
+### BayBE as built
+
+`polari-rf-node/prf-baybe-engines` (econ-core's source) did not build: BayBE refuses to import when it finds a
+`BAYBE_*` environment variable it does not know, and the image's build argument and three knobs were named so. Renamed
+(`PIN_TORCH`, `PIN_BAYBE`, `WORKER_MAX_*`; the backend knob is now `BAYESOPT_ENGINES_URL`), and econ-core added a
+keep-alive on `/recommend`. Image 1.38 GB. From the backend image over a Docker network: the ladder resolves the
+worker and a recommendation comes back. Timings on 2 CPUs, a 315-point space, batch of 3: 0.1 s with no measurements,
+4 s with 20, 15 s with 200, 38 s with 1000. The backend needed two additions to use it on the isle (framework
+`4392a4a2`): a catalogue entry, without which the store cannot publish it, and a binder for the engine name `baybe`,
+without which an installed worker is recorded and never bound. Store definition: Isle-Mesh branch
+`store/baybe-engines-20261218` (not merged). Not checked: a request longer than 60 s through the isle name.
+
+### The packet
+
+Release 105, built on pol-core, not run: isle CLI 0.1.225, backend image of framework `4392a4a2`, frontend image of
+Angular `40e3a575`, the store app `baybe-engines` 2026.12.18-1 for isle-core, a backup and the update on all three
+devices. Later on dev-holiday and not in it: buildings_greenhouses and the full joist tables (isle-core), econ-core's
+`cad-regeneration` and `motor-hot-spot-rerun` branches.

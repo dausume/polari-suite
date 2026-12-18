@@ -965,3 +965,7 @@ Dustin: "remove the not open ones completely".
 - 2026-12-18 pol-core: `AI-Notes/plans/COUPLED_SIMULATION_GAPS.md` (arc csim, survey only): what stops engines,
   assemblies, mechanical and electronics sharing a simulation, the owner's direction on the clock, and the first slice
   csim-1 (a group of N paired sim spaces with a defined step order; beside the multi-scale architecture, not replacing it).
+- 2026-12-18 pol-core: release 105 packet built (not run), with the BayBE worker as a store app for isle-core; the
+  measurements and the placement of the new modules over the three devices are in
+  `AI-Notes/plans/ISLE_WIDE_DEPLOY_PLAN.md` section 11. Two instance deploys (mech on isle-core, buildings on
+  econ-core) are proposed and are the owner's to decide and run.
