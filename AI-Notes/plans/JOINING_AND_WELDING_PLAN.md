@@ -226,6 +226,21 @@ with their tables and the 16 weld details of 5.4, plus the throat rule of 5.5. A
 - **Not done from the plan's step 5:** "move the weld out of the bend" kind of suggestions need the joint's geometry in
   the model; only detail-class and fit-up suggestions are made.
 
+**join-5 built 2026-12-18** (framework isle/work, not merged yet): `openmachines_joints.py` seeds two real joints as
+`JoinRequirement` rows; `join-rank` now returns `missing`, what a joint has not stated and what each gap stops.
+- **Quick Attach female side, end plate to bent plate:** both 9.525 mm, from the CAD. The file holds them only as one
+  fused solid; no weld is drawn and nothing says how they are joined.
+- **CEB press cylinder, rod to piston, not rod to eye:** the *CEB Cylinder* page says the cylinder has "no rod end", and
+  "The Rod is welded to the Piston in my version". Rod 63.5 mm. How the rod meets the piston is not stated; the CAD file
+  (Universal Cylinder Builder ADW.FCStd) has not been read.
+- **Result for both:** nothing recommended. Missing: material, fit-up, weld detail, duty, required life, governing
+  standards, consequence of failure; for the rod also the joint form.
+- **A load that is stated but not used:** the press force (2300 psi on 19.6 in^2, 200.5 kN). Whether the rod weld or a
+  shoulder carries it is not stated, so it is not entered as the weld's duty.
+- **Found on the way:** nothing yet rules a process out by shape. A rotary friction weld is still listed for two flat
+  plates. The plan's rule-out step names shape and access; they need a cited limit per process.
+- **To decide (Dustin):** the material, the required life of each machine, and which standards govern.
+
 **Follow-up (from pol-core, 2026-12-17; not built):** a campaign can pull real results only from `plant_composites`, because
 `baybe_bridge.py` names that one source in code. Weld coupon, motor and print tests need the source to be named as data.
 Any such source must carry run status and "did not break" results as in §6.4.
