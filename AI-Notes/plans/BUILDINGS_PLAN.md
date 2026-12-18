@@ -66,7 +66,8 @@ Rules that are new here:
 | bld-3 | design quantities per building, where a source states them (CAD, module breakdown pages) | an order and a design quantity for the same item, kept apart |
 | bld-4 | `buildings_greenhouses`: OSE's aquaponic and Longpond greenhouses | says what their pages do not state |
 | bld-5 | codes and checks (D-bld-4): a `BuildingCode` source row per code and edition, criteria per clause, judged side by side with signed margins as in joining; spans and loads, heat loss (through `thermal_schematics`); construction tolerances through `tolerancing` | each against a cited clause; a design that fails is a completed run |
-| bld-6 | pages | with pol-core |
+| bld-6 to bld-8 | engines, see 4c | a published worked example reproduced by each engine |
+| bld-9 | pages | with pol-core |
 
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
@@ -86,6 +87,44 @@ They are used, as interior trim, so they go into bld-2 as core materials:
 Property values need a cited source; the USDA Forest Products Laboratory *Wood Handbook* is the candidate (not fetched
 yet). A species gets values only where the source prints them for that species; "hardwood, species not stated" gets
 none.
+
+## 4c. Engines (Dustin, 2026-12-18)
+
+> "we should also try and see if there are existing open source building architecture and building simulation software
+> especially if it uses python, that we can integrate into polari to act as an engine for building architecture
+> simulation as well as handling simulation of plausibility of the base structure (due to complications from ground
+> water and weather)"
+
+First survey, 2026-12-18. Licences were read from each project's own licence file unless marked. Nothing is installed
+or tried yet. The framework already has the seam: `requires.engines` in a manifest, kind `python` (in process) or
+`system` / worker image (separate process), resolved by a ladder that ends in a refusal by name.
+
+| job | candidate | Python | licence (as read) | how it would sit |
+|---|---|---|---|---|
+| building model, exchange | IfcOpenShell (IFC files) | yes, bindings | LGPL-3.0 | python engine |
+| building model, drawing | FreeCAD BIM workbench (in FreeCAD since 1.0) | yes | not read; FreeCAD is already a `mechanical` engine | the existing freecad engine |
+| structure: frames, beams, P-delta | Pynite | pure Python | MIT | python engine |
+| structure: nonlinear, seismic | OpenSees / OpenSeesPy | yes | noncommercial grant only; commercial use needs a licence | not taken unless Dustin rules otherwise |
+| energy, heat, moisture in assemblies | EnergyPlus (+ its Python API) | yes | its own BSD-style text; read in full before use | worker image |
+| energy model building | OpenStudio | bindings | BSD-style text; read in full before use | worker image, with EnergyPlus |
+| weather files (EPW), sun | Ladybug / Honeybee | pure Python | AGPL-3.0 | separate process only, or not taken |
+| sun and PV yield | pvlib | pure Python | BSD-3-Clause | python engine |
+| groundwater: water table, flow to a footing drain | MODFLOW 6 + FloPy | FloPy is Python; MODFLOW is a binary | US public domain (USGS), CC0 waiver | worker image + python driver |
+| soil: bearing capacity, settlement | geolysis | pure Python | MIT | python engine |
+| soil: wider geotechnical formulae | groundhog | pure Python | GPL-3.0 in the repository; PyPI page says CC BY-NC-SA | conflict; not taken until settled |
+| heat and seepage fields in ground | scikit-fem | pure Python | already a `materials_science` engine | reuse |
+
+Not found in this pass: a maintained open Python engine for frost depth, for wind and snow loads from a code, or for
+moisture in walls on its own. Those look like cited formulae and tables of a code, which is D-bld-4's job, with the
+engines above doing the field solves.
+
+Rules for taking one: the licence file read in full and recorded; copyleft engines run as a separate process, never
+imported into the framework (as CBMC and cppcheck are run); each engine proved on a published worked example before any
+result is shown; an engine that is absent is a refusal by name, never a silent fallback.
+
+Proposed order: bld-6 Pynite on a Seed Eco-Home wall and roof member; bld-7 ground (geolysis for bearing, then
+MODFLOW 6 / FloPy for the water table against the foundation); bld-8 EnergyPlus for heat loss and weather; IFC in and
+out with bld-3. Pages move to bld-9.
 
 ## 5. Open questions
 
