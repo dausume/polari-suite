@@ -226,7 +226,7 @@ with their tables and the 16 weld details of 5.4, plus the throat rule of 5.5. A
 - **Not done from the plan's step 5:** "move the weld out of the bend" kind of suggestions need the joint's geometry in
   the model; only detail-class and fit-up suggestions are made.
 
-**join-5 built 2026-12-18** (framework isle/work, not merged yet): `openmachines_joints.py` seeds two real joints as
+**join-5 built 2026-12-18** (framework dc65b2ab; scratch boot clean): `openmachines_joints.py` seeds two real joints as
 `JoinRequirement` rows; `join-rank` now returns `missing`, what a joint has not stated and what each gap stops.
 - **Quick Attach female side, end plate to bent plate:** both 9.525 mm, from the CAD. The file holds them only as one
   fused solid; no weld is drawn and nothing says how they are joined.
