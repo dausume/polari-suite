@@ -941,3 +941,12 @@ Dustin: "remove the not open ones completely".
   modules: ready, 0 tracebacks; a failing weld run and stored live. Selftests: joining_fatigue 31/31, joining 31/31,
   composition 75/75, tolerancing 66+43+35+36, openmachines ALL PASS. moduleService.selftest_manifests 35/36: mech files
   missing from mech's manifest, there before this push.
+- 2026-12-18 pol-core: framework dev-holiday 14fb16ca, Angular 119a4b69, rf-node 477ba847. tolerancing gdt-8: one-sided
+  sizes, approved by the owner (`TolSizeTolerance.limit` '' / 'min' / 'max'; the open side is None downstream; one
+  deviation without a limit word stays unknown; RSS refuses a one-sided link). For isle-core: the 12 buildings_homes
+  lumber rows can say `limit='min'` (their call, after their ask to the owner; persisted rows need a PUT). UI: check forms
+  show their answers (door-form show_result), dead mechanical nav routes fixed, orphan pages placed in app menus, new
+  `/display/motor-axf` (axial-flux design card, computed once, then read from the store). Selftests on the merge:
+  tolerancing 20+66+43+35+36, motors 335/335, axf_page 15/15, axf_assembly 24/24, apps 131/131, buildings 11/11,
+  buildings_homes 28/28, composition 75/75, joining_rank 24/24; Angular 636/636 (63 skipped). Manifests 35/36 (the mech gap).
+  Not yet seen on a booted node.
