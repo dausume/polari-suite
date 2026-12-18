@@ -1153,8 +1153,8 @@ before it listens, and it grows with the number of modules switched on. Memory i
 |---|---|---|
 | electronics, 16 modules, as today | `polari-pol` on pol-core | the release (new images only) |
 | the BayBE worker `baybe-engines` (store app, 2000 MiB / 2 CPUs) | isle-core | the release (`--store-app`) |
-| the mechanical set, 27 modules, as its own instance `mech` | isle-core (6 CPUs; FreeCAD is there; the BayBE worker beside it) | `isle polari instance deploy`, after the release |
-| buildings (buildings, buildings_homes, buildings_structure, with islemesh, polariapps and tolerancing: without tolerancing the lumber least-size rows are not seeded, by design, as isle-core pointed out; buildings_greenhouses joins it at the next build), as its own instance `buildings` | econ-core (light: 60 s, 240 MiB; econ's CPU is taken by the motor studies, so nothing heavy goes there) | `isle polari instance deploy`, after the release |
+| the mechanical set, 27 modules, as its own instance `mech` | isle-core (6 CPUs; FreeCAD is there; the BayBE worker beside it) | the placement packet, after the release |
+| buildings (buildings, buildings_homes, buildings_structure, with islemesh, polariapps and tolerancing: without tolerancing the lumber least-size rows are not seeded, by design, as isle-core pointed out; buildings_greenhouses joins it at the next build), as its own instance `buildings` | econ-core (light: 60 s, 240 MiB; econ's CPU is taken by the motor studies, so nothing heavy goes there) | the placement packet, after the release |
 | the twin engines | econ-core | unchanged |
 
 The mechanical set, in one instance because its modules import each other: islemesh, polariapps, scoring, aquaponics,
@@ -1166,6 +1166,25 @@ Decided (the user, 2026-12-18): "electronics and mechanical on different devices
 deploys are the user's to run, after release 105 is on the devices. A coupled simulation of electronics and mechanics
 therefore relays between instances from the start (COUPLED_SIMULATION_GAPS.md). Not measured: the same boots on
 isle-core and econ-core themselves; a boot with a used database.
+
+### One plan file, run from the core (the user, 2026-12-18)
+
+The user, on being handed one command per device: "we should be able to just generate a Plan file and deploy using just
+that file from the isle core and it will send everything we need to where it needs to go". The packet is that file; it
+lacked a step for a placement. Built the same day (Isle-Mesh dev-holiday `68c13c62`):
+
+- a release step `instance-deploy` (instance, the whole module list, role): the device runs `isle polari instance
+  deploy` through the journal, started once, and the run waits until every module of the list is online in the
+  instance's own backend, with a limit sized to the list (600 s and 45 s a module). A deploy whose own 300 s health
+  wait ran out is waited for and then finished by the same operation.
+- `isle release build <out> --instance-deploy <device>:<instance>:<module,module,...>[:<role>]`: in a release, with
+  store apps, or alone. Alone it makes a packet of placements and nothing else.
+- found on the way: `--module-add` refused every module name with an underscore; fixed.
+
+So the two instance deploys of the table above are one packet, `placement-buildings-mech`, built and not run. One limit:
+a core on release 104 refuses a step it does not know, so release 105 (which brings the step) is run first and the
+placement packet after it; from 105 on a release can carry its placements itself. Not proven: the step on a real
+device (128 runner tests and 33 builder tests pass; no instance was deployed by it).
 
 ### BayBE as built
 
