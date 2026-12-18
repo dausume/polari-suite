@@ -1,6 +1,6 @@
 # Buildings (arc bld)
 
-**Status:** bld-1 built 2026-12-18 on framework `isle/work`, not merged yet. Owner: isle-core.
+**Status:** bld-1 and bld-2 built 2026-12-18 and pushed (framework dev-holiday 7e0f4830; scratch boot on e48c37b8 clean: 45 min, 0 tracebacks, rows as expected). Owner: isle-core.
 
 ## 1. Rulings (Dustin, 2026-12-18)
 

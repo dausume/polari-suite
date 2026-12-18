@@ -242,6 +242,7 @@ manifests 35/36 (the existing mech failure, unchanged).
 - **mpm-15** (same merge): the boss step and the lever are both drawn 12.7 mm, so the bolt could clamp the lever. Dustin
   made the **step 14 mm** (2026-12-17): 0.3 to 2.3 mm of side play at ISO 2768-c. The drawn 12.7 is kept beside it
   (`DECLARED_SIZES`); the CAD file is not changed. Not checked: the shoulder bolt's length (it must reach 1.3 mm further).
+- **mpm-16 was taken back out** in framework 7e0f4830: houses belong to the `buildings` module (BUILDINGS_PLAN.md). What follows is the record of what it was.
 - **mpm-16** (framework dc65b2ab; host selftests, no boot): **Seed Eco-Home 4** from the "Final" sheet its BOM
   page links: 367 lines, 330 bought parts. The sheet is the buy list of more than one house ("both houses", "for 3
   houses", "150 R2000, 114 R1300") and prints no unit, so the lines are an `order` in units `as printed`; each keeps
