@@ -950,3 +950,18 @@ Dustin: "remove the not open ones completely".
   tolerancing 20+66+43+35+36, motors 335/335, axf_page 15/15, axf_assembly 24/24, apps 131/131, buildings 11/11,
   buildings_homes 28/28, composition 75/75, joining_rank 24/24; Angular 636/636 (63 skipped). Manifests 35/36 (the mech gap).
   Not yet seen on a booted node.
+- 2026-12-18 pol-core, the owner's ask "try to merge everything" across the three devices: framework dev-holiday
+  d782e1ea, Angular 40e3a575, rf-node ef34258b. Merged: topology/drift-noise (an instance's own container is neither
+  missing nor unexpected); codex/voron-steel-20261130 (formed steel families, beam attachments, hex-nut-carrier, four
+  assembly-step operation kinds in composition's OPERATION_KINDS) and codex/voron24-econ-ui (mech parts library, compact
+  part editor, assembly bench), both from isle-core; econ's motor-campaign-envelope-2 (motor families, gangs, lift
+  capability, the BayBE engines ladder), gdt-part-pairing (tolerancing gdt-9 pairing, gdt-10 position zones from the
+  fit) and rf-node baybe-engines (prf-baybe-engines, port 9890; its image is not built). Pinned counts updated after
+  the voron merge: 12 parametric families, 37 part families / 484 variants, 9 operation kinds. Checked: 78 selftests on
+  the merged tree against dev-holiday (every difference explained), Angular 674/674. NOT merged:
+  econ/makerbeam-blender-20261118 (118 CAD reference files, ruling 8; 48 conflicts) and the uncommitted files in the
+  two mech-app worktrees. Release-105 base image booted clean from 6ebd1a84 (all modules, ready in 53 min, 0
+  tracebacks, 0 INSERT FAILED, about 450 MiB); the final image is layered from the tip above.
+- 2026-12-18 pol-core: `AI-Notes/plans/COUPLED_SIMULATION_GAPS.md` (arc csim, survey only): what stops engines,
+  assemblies, mechanical and electronics sharing a simulation, the owner's direction on the clock, and the first slice
+  csim-1 (a group of N paired sim spaces with a defined step order; beside the multi-scale architecture, not replacing it).
