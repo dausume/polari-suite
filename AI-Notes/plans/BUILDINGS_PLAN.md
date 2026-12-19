@@ -279,6 +279,32 @@ Dustin: "rafter tables sound good".
   so a difference would be silent).
 - Still needed for a real verdict: a sourced ground snow load for the site, the roof dead load, the design span.
 
+## 3j. bld-7: the ground, by the manual's own formulae (2026-12-19)
+
+Dustin saved EM 1110-1-1905 ("Bearing Capacity of Soils", U.S. Army Corps of Engineers, 30 October 1992; sha1
+b27db469...) on 2026-12-19. That settled the engine question of 3d.
+
+- **geolysis is not taken.** It reproduces the manual's clay example (7.98 against 8 ksf) but gives 6.54 ksf where the
+  manual's Vesic method prints 5.86 for a rectangular footing under an inclined load: 12 percent on the unsafe side.
+  Its "Vesic" inclination factors are the ones the manual prints for Meyerhof, it takes one unit weight where the
+  manual takes two, and it treats the water table differently.
+- **No outside engine.** Module `buildings_ground` writes the manual's formulae out as cited code (Equation 4-1,
+  Tables 4-1 to 4-6, Equations 1-4, 1-6, 1-7): Terzaghi, Meyerhof, Hansen, Vesic.
+- **Proved on the manual itself:** its six worked answers (8, 5.25, 4.69, 5.86, 2.54, 2.94 ksf) within 0.6 percent and
+  63 printed intermediate numbers within 1.6 percent (declared tolerances 1 and 2 percent: the manual carries two or
+  three figures through each step); its factor table, 312 cells, agrees in all but one (Hansen N-gamma at 48 degrees,
+  printed 368.88, formula 368.67). Example c reuses example b's failure depth (5.2 ft at 26 degrees; Equation 1-4 gives
+  4.80); kept and said. Nothing is answered while a proof fails.
+- **Served:** analyses `bld-ground-proofs` and `bld-ground-bearing-capacity`, solutions `bld-ground-run-proofs` and
+  `bld-ground-run-bearing-capacity`. Called live in a scratch boot: example b in metric gives 251.9, 224.3, 280.5 kPa.
+- **What it is not:** an ultimate capacity only. No factor of safety (Table 1-2 not read), no settlement (EM
+  1110-1-1904, not held), no frost depth, no layered soil. A missing soil value is asked for, never assumed; cases the
+  manual leaves open are refused by name; parts no worked example exercises are listed as unproved in the answer.
+- **No soil of any site is held.** A verdict on any OSE building needs a soil report or stated design values.
+
+Next for the ground: Table 1-2 (factors of safety) and Table 4-8 (presumptive values) from the same manual; settlement
+needs EM 1110-1-1904; the water table against a foundation (MODFLOW 6 / FloPy) is still open.
+
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
 > "Incorporating in hardwoods as a new material is something we need to do if it is used as a building material in eco
