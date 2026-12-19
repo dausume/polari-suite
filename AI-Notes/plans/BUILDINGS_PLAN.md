@@ -266,6 +266,19 @@ Dustin: "rafter tables sound good".
 - **Still missing:** a ground snow load for any site. The code leaves it to the jurisdiction (Table R301.2(1)); its
   map is a figure, and a value read off a map by eye would be my guess, not a source. Needs a county or ASCE figure.
 
+## 3i. bld-4b: the greenhouse roof check is served (2026-12-18)
+
+- The roof-rafter check is served the way `buildings_structure` serves its results: a read-only analysis
+  `bld-greenhouse-roof-rafters` and a solution `bld-greenhouse-run-roof-rafters`. Input `building` is a
+  Building name; left empty, every greenhouse held is answered.
+- Called live in a scratch boot (framework 2e1f65e4, all modules): greenhouse 1 `not-covered` (4 ft centres,
+  tables stop at 24 in), greenhouse 2 and LongPond `unknown` with what is missing listed, a building not held
+  is reported as not held. None of these is a pass.
+- Guard added to the greenhouses selftest: the 4 lumber products and 8 size tolerances seeded by both
+  `buildings_homes` and `buildings_greenhouses` are identical (a second seed of an existing name is skipped,
+  so a difference would be silent).
+- Still needed for a real verdict: a sourced ground snow load for the site, the roof dead load, the design span.
+
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
 > "Incorporating in hardwoods as a new material is something we need to do if it is used as a building material in eco
