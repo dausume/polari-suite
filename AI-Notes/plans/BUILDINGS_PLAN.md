@@ -249,6 +249,23 @@ Dustin: "rafter tables sound good".
   30, 50 and 70 psf are not read), the dead load, the design span, greenhouse 2's rafter size and grade.
 - **Not served over the API yet:** the roof check is a function with a selftest.
 
+## 3h. bld-5 fourth part: the snow-load rafter tables (2026-12-18)
+
+- **Held now:** all eight rafter tables, R802.5.1(1) to (8): 5120 cells, 6161 `BuildingCodeValue` rows in all.
+  Tables (3) to (8) are for ground snow loads of 30, 50 and 70 psf, each with the ceiling not attached and attached.
+- **Checked:** every ordering over all 3840 new cells (spacing, grade, dead load, depth, deflection limit, snow), and
+  rows the tables print identically are identical in my reading across all 5120.
+- **Kept as printed, each row saying so:**
+  - table (4) prints one cell as "10-" with no inches: held as "at least 10 ft", never as a span;
+  - table (6) allows 16-8 where table (4) allows 15-11 for the same cell, although (6) has the tighter limit: the
+    code disagrees with itself, both kept;
+  - tables (7) and (8), Hem-fir SS 2 x 12 at 24 in: 13-11 and 12-4, odd beside their neighbours, confirmed at 300 dpi.
+- **Greenhouse rafter (2x8 Southern pine #1) at 2 ft centres, dead load 10 psf, no ceiling:** 17-9 with no snow
+  table, 14-9 at 30 psf of ground snow, 12-0 at 50, 10-5 at 70. A 16 ft bought length is longer than every snow
+  figure, so the design span is what decides it.
+- **Still missing:** a ground snow load for any site. The code leaves it to the jurisdiction (Table R301.2(1)); its
+  map is a figure, and a value read off a map by eye would be my guess, not a source. Needs a county or ASCE figure.
+
 ## 4b. Hardwoods (Dustin, 2026-12-18)
 
 > "Incorporating in hardwoods as a new material is something we need to do if it is used as a building material in eco
