@@ -1,5 +1,7 @@
 # Buildings (arc bld)
 
+**Tabled 2026-12-20 (Dustin):** "We had best leave the building work tabled for a bit ... we are not making buildings anytime soon, OSE is, but my project polari ... is for now just meant to be focused on shelving and the bare minimum routes to make them viable." bld-1 to bld-7 stay as built (last push framework dev-holiday 77c5d3d9). The offered next steps (EM 1110-1-1905 Tables 1-2 and 4-8, a sourced snow load, R802.4, settlement by EM 1110-1-1904) wait. What carries over to shelving: the source-and-quote rows, the tolerance rows, and the proven-engine gate (the cft-8 frame solver reuses the Design Aid 6 proofs).
+
 **Status:** bld-1 and bld-2 built 2026-12-18 and pushed (framework dev-holiday 7e0f4830; scratch boot on e48c37b8 clean: 45 min, 0 tracebacks, rows as expected). Owner: isle-core.
 
 ## 1. Rulings (Dustin, 2026-12-18)

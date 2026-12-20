@@ -85,6 +85,21 @@ Each slice is rows + Python wrapped as an analysis + a hand-computed selftest. N
 Order: cft-1 and cft-3 now (they depend on nothing). cft-2 and cft-4 after dma-2 and dma-3. cft-6 after dma-7.
 cft-5 and cft-7 with asi-2. cft-8 before pfp-3 (the spliced shelf is a redundant structure). cft-9 and cft-10 last.
 
+**cft-8 built 2026-12-20 (isle-core, at Dustin's word "furniture assembly solving is critical").**
+`materialsScience/engines/frame_engine.py` is a 3-D frame solver of our own (numpy): Euler-Bernoulli beams, rigid
+offsets, and joints as exact Lagrange constraints on the axes each joint transmits in its own frame. Pynite was the
+first choice; it cannot express a joint between two parts that releases axes in a tilted frame, nor an offset from a
+member line to a joint face, so it is the independent check instead (agreement on three 3-D frames to ~1e-10). The
+proofs gate every result: AWC Design Aid No. 6 Figures 1, 15, 23, 29 (18 printed values), the symmetric four-support
+frame (W/4), a determinate frame unchanged by stiffness, and a rigid offset. Two refusals: rigid redundancy (the share
+would depend on joint stiffness that no row holds) and mechanism. `mech-assembly-reactions` takes `stiffness_json`
+(a members model or "rigid" per free body) and returns verdict `shared`. Selftests: materialsScience
+`selftest_frame_engine` 29/29 with Pynite, mech `mech_shared_reactions_selftest` 29/29 (the shelf W/4; a front-edge
+load against statics; the propped cantilever 3wl/8, 5wl/8, wl^2/8 through mech), cft-4 unchanged 42/42.
+Next (cft-8b): build the stiffness model of the generated shelf unit from rows (extrusion sections, E in the printed
+condition), so pfp-3's post loads become solved instead of the stated quarter share. Open for it: the torsion constant
+J and shear modulus G of a slotted printed extrusion are not held.
+
 ## 5. Decisions
 
 Dustin said "go with your recommendations" on 2026-11-28, so these proceed as recommended unless he says otherwise.
