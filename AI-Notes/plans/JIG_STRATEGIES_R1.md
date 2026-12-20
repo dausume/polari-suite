@@ -394,6 +394,15 @@ custom APIs.
 | **G20** | First-order form-closure test for a held body from its B-rep contact normals (rank / positive-span test on unilateral contact wrenches), with nuts and tools counted as bodies. | native | M | medium (the 0.5 mm sweep stands in for it) |
 | **G21** | Holding force of a magnet on a captive steel nut through a PLA wall. | data or bought-part datasheet | S | low |
 
+**G14 built 2026-12-20 (isle-core).** Source: MIL-STD-1472H (15 Sep 2020, Distribution A), Figure 23 "Arm, hand, and
+thumb-finger strength (5th percentile male data)", p. 104, with 5.1.4.3.3 ("shall be corrected, where applicable, for
+females. Two thirds of each value shown is considered to be a reasonable adjustment"). Ruling (Dustin): "Anyone can
+assemble is the ideal assumption." So each limit is the weakest value of its column over every shoulder angle and both
+hands, times two-thirds: push 98 -> 65.3 N, down 58 -> 38.7 N, up 40 -> 26.7 N, as cited `ManufacturingLimit` rows on
+the hand-assembly capability. The insertion check picks the limit by the path's direction against gravity (45 degree
+bands). The lifting limit is still a named gap. G19 was already built as `assembly_proof.nut_drop_check` (2026-11-30).
+An automated capability takes the same keys, so the checks and jigs carry over unchanged.
+
 Existing gaps this work leans on: G1 (rest pose of a proud saddle), G2 (jamming/wedging), G5 (flexible saddle or
 clip in contact), G6 (fastening data), G7 (creep of clamps), G8 (carrying a member with unheld nuts), and the two data
 rows of ASSEMBLY_STEP_PROOF_R1 §5 (PLA self-friction, hand limits).
