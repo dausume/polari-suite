@@ -91,6 +91,17 @@ The 330 STLs the FreeCAD worker exported for the voron assembly were all checked
   refusal when the pair is missing (missing is unknown, never 0). Solver parameters (timestep, `solref`, `solimp`,
   margin) are stated knobs on the result, each with its basis.
 
+**mj-3 built 2026-12-21** (framework `mech.custom.mjcf_scene`, cad-engines `/mech/assembly-build`, local commits).
+The isle route was tested in a scratch container from polari/cad-engines:freecad-1.1.4: the three-way shelf, 28
+variants and 867 bodies, built in 28 s, and the bracket shelf's 24 variants too. Every mesh passes the winding and
+volume checks; every variant has its B-rep inertia. pol-core: cad-engines is NOT deployed on the isle yet (no 'cad'
+binding); that takes a release (`isle app deploy --engine`), Dustin's approval.
+
+First real release, a shelf tile raised 5 mm in the whole unit: it did NOT come to its placed pose, because parts
+fitted AFTER it (its own screws, the seam clamps above it) were in the scene. With its screws removed it rested at
++2.57 mm, tilted 1.8 deg, under the clamps. So **mj-4 builds the scene from the assembly STEP order**: only the bodies
+already placed when the part is released, plus the part.
+
 **mj-4 the analysis `mech-step-settle`** (AnalysisDefinition + `mech-run-step-settle` SolutionDefinition, treeObject
 wrapper, `requires.engines` entry in the manifest):
 - In: an assembly, a step, the released body, its start pose, a load basis.
