@@ -152,6 +152,14 @@ driver, speed_rad_s[], current_a[], ambient_c, dt_s; out per point: torque_nm, w
 flag with its reason, `model_used`, a basis on every value). Where only a datasheet card exists, the detailed model IS
 the card curve, so a tier-A line fitted to that card is reported as NOT independently validated.
 
+Dustin, 2026-12-21: "this way we can still check after the fact if something done by mujoco would have lead to
+failure in real life due to real world conditions we can only learn in the review processing". So the review's main
+verdict is per run: **would this have failed in real life?** With the failure mode named: a motor that stalls,
+overheats or leaves its envelope; a part that yields or deflects past its clearance (FEM); a contact that slips at
+the measured μ; a rest pose that moves at a finer mesh. And the review can be RE-RUN on an old run whenever better
+real-world data arrives (a measured μ, a measured print tolerance, an ambient temperature, a test result), because
+the run keeps its full recorded history. Each review is a new row, so the history of what was known when is kept.
+
 The review writes its own row: per simplification the largest deviation, the tolerance, and pass / fail /
 not-evaluated (a detailed model that is missing is named). A run whose review fails keeps its result, labelled
 "simplified model not validated: <which>". Design failures are kept as successful runs for the parameter map.
