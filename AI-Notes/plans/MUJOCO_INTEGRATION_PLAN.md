@@ -193,7 +193,12 @@ Every number on the selftest is closed form or from the B-rep proof; MuJoCo's ou
 
 ## 6. Rulings and inputs needed from Dustin
 
-- **R-c** (from R1): may MuJoCo's native mesh SDF be the representation of non-convex parts?
+- **R-c** ANSWERED 2026-12-21, Dustin: "using shape following mode for collision is fine": the native mesh SDF is the
+  collision representation of every part (R-5 still holds: it can say "settles", never "clear").
+- **FreeCAD on the isle** (Dustin 2026-12-21): "The freecad should be pointing to the freecad engine on the isle or
+  freecad app bound to the isle, because this is meant to be isle functionality done via polari". So the geometry
+  export (`mech-assembly-geometry` build: B-rep, STL, mass properties) resolves through the cad-engines ladder
+  (CAD_ENGINES_URL, then the isle binding `cad`, then the topology provider), not a FreeCAD on the calling machine.
 - R-e (priority), R-f (the sample) and R-g (copying) were answered 2026-12-21: see the top of this plan.
 - PLA-on-PLA μ is still absent (R1 R-b). Until a cited pair exists, settle runs that need it are refused or graded
   provisional with a stated test input.
