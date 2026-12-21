@@ -131,6 +131,26 @@ two-node thermal RC for tier B. Unknown values stay unknown, so the run refuses.
 from mech_drivetrain, belts and mech_screw. The rated continuous current and the RC are on every row, even when tier
 B is never used.
 
+**mj-10 the review step: every simplification is validated against the real model.** Dustin, 2026-12-21: "we
+should be able to have whatever was simplified as something we can validate against the real models so we can ensure
+they are realistic even if we are using simplified models. A validation step checking how they ran against real
+models for a detailed check should be available as a review-step."
+
+So each run records WHICH simplifications it used, with the inputs the detailed model needs to replay it. A separate
+analysis, `mech-sim-review` (AnalysisDefinition + `mech-run-sim-review`, run on demand as a review step, not on every
+run), replays the recorded run through the detailed model and reports each deviation against a stated tolerance:
+
+| simplification in the run | detailed model it is replayed through | compared |
+|---|---|---|
+| tier-A idealised motor (straight torque-speed line) | econ's full motor model: torque table / torque-speed CLI, envelope, two-node thermal (srm_winding_thermal; MotorCard for steppers) | torque the real motor could give at each recorded (speed, current) against what the run applied; winding temperature; any point outside the envelope |
+| one tessellation and octree depth per part | the same B-rep exported finer by the same worker; a deeper octree | rest pose, contact normal forces (mesh convergence, R-5) |
+| rigid parts | the FEM in materialsScience (W13) with the run's peak contact loads | the deflection the rigid model ignored, against the contact clearances |
+| stated knobs (μ, solref, solimp, timestep) | the same run at the other end of each knob's stated range; dt halved | rest pose, peak forces |
+
+The review writes its own row: per simplification the largest deviation, the tolerance, and pass / fail /
+not-evaluated (a detailed model that is missing is named). A run whose review fails keeps its result, labelled
+"simplified model not validated: <which>". Design failures are kept as successful runs for the parameter map.
+
 ## 4. Gate (an engine must reproduce published examples before use)
 
 Run in a scratch container first, then in the worker image, before any analysis uses it:
@@ -155,6 +175,7 @@ Every number on the selftest is closed form or from the B-rep proof; MuJoCo's ou
 | mj-6 | jam check closed form, then `mech-step-jam` | S + M | mj-4 |
 | mj-7 | robot-arm MJCF import (URDF → MJCF) into the shelf scenes (a shelf unit as a microfactory cell) | M | mj-2 |
 | mj-8 | motor-driven joints: tier A MuJoCo-native idealised DC motor (gain, bias, gear, forcerange, armature); tier B Python emulator for tables and thermal limits | S + M | mj-4, econ's rows |
+| mj-10 | `mech-sim-review`: replay a run's simplifications through the detailed models (motors, finer mesh, FEM, knob ranges) as a review step | M | mj-4, mj-8 |
 | mj-9 | load rows back: peak and time-history contact/joint forces as MechLoadCase for the existing checks | S | mj-4 |
 
 ## 6. Rulings and inputs needed from Dustin
