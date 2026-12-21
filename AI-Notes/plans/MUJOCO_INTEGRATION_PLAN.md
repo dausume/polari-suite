@@ -147,6 +147,11 @@ run), replays the recorded run through the detailed model and reports each devia
 | rigid parts | the FEM in materialsScience (W13) with the run's peak contact loads | the deflection the rigid model ignored, against the contact clearances |
 | stated knobs (μ, solref, solimp, timestep) | the same run at the other end of each knob's stated range; dt halved | rest pose, peak forces |
 
+The motor replay calls econ's AnalysisDefinition `motor-detail` through call_analysis (inputs: design_or_card,
+driver, speed_rad_s[], current_a[], ambient_c, dt_s; out per point: torque_nm, winding temperature, out-of-envelope
+flag with its reason, `model_used`, a basis on every value). Where only a datasheet card exists, the detailed model IS
+the card curve, so a tier-A line fitted to that card is reported as NOT independently validated.
+
 The review writes its own row: per simplification the largest deviation, the tolerance, and pass / fail /
 not-evaluated (a detailed model that is missing is named). A run whose review fails keeps its result, labelled
 "simplified model not validated: <which>". Design failures are kept as successful runs for the parameter map.
