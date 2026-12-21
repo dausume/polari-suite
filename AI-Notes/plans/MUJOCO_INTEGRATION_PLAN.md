@@ -107,19 +107,23 @@ never in an engine). A run writes its per-contact and per-joint forces as `MechL
 time, and the time history for a later fatigue check. The existing panel, joint and fastening checks consume them, as
 cft-8c's shelf checks consume the frame's joint loads. MuJoCo never grades a part.
 
-**mj-8 motor-driven joints (with econ, who owns the motor side).** The joints are driven by Polari's own motor models,
-never by MuJoCo's ideal actuators. The worker receives plain JSON built from motor rows, never the rows themselves:
-- in: a `MotorDesignDefinition` (custom: SRM, axial flux, solenoid) or a `MotorCard` (the 31 commercial steppers),
-  plus its driver and drivetrain (ratio and efficiency from mech_drivetrain, belts, mech_screw);
-- out (econ provides as rows, each value with its basis):
-  - torque table T(speed, current) at stated winding temperatures; the worker interpolates inside the table and
-    REFUSES outside it (no extrapolation);
-  - the driver's current and voltage limits;
-  - rotor inertia, detent or cogging torque, Coulomb and viscous loss;
-  - a two-node thermal RC (R and C per node, ambient, the winding limit temperature).
-- each step: torque from the table at the joint speed and commanded current, capped by the driver and the
-  torque-speed curve, applied through the drivetrain (MuJoCo `gear`, tendons for belts). The winding temperature is
-  integrated at a slower rate. A motor that would pass its thermal limit STOPS the run with a refusal.
+**mj-8 motor-driven joints (with econ, who owns the motor side).** Dustin, 2026-12-21: "we can simplify our motor
+models into idealized motors and/or implement simplified emulators in python that MuJoCo can more natively leverage".
+So there are two tiers, both labelled as simplified on the result:
+- **Tier A, MuJoCo-native (first).** A linear DC-motor model maps EXACTLY onto MuJoCo's `general` actuator,
+  force = gain x ctrl + bias2 x velocity: with ctrl = the applied voltage V, gain = k_t / R and bias2 = -k_t k_e / R,
+  the torque is (k_t / R) V - (k_t k_e / R) omega, the straight torque-speed line from stall torque to no-load speed.
+  The gear ratio is MuJoCo's `gear`; `forcerange` caps the torque at the driver's current limit (k_t I_max);
+  `armature` adds the reflected rotor inertia (J_rotor x gear^2). A stepper or an SRM gets the same line fitted to its
+  card or curve and stated as an idealisation (its pull-out curve and ripple are not modelled).
+- **Tier B, a small Python emulator, only where tier A is too coarse** (a torque table, thermal limits). It runs in
+  the worker beside the solver, reads the joint speed each step, and sets the actuator's ctrl from the table or the RC
+  winding model. A run outside the table, or past the thermal limit, stops with a refusal.
+
+econ provides simplified rows per motor, each value with its basis: k_t, k_e (or stall torque and no-load speed at a
+stated voltage), winding R, rotor inertia, driver current and voltage limits; optionally a torque table and a
+two-node thermal RC for tier B. Unknown values stay unknown, so the run refuses. Drivetrain ratio and efficiency come
+from mech_drivetrain, belts and mech_screw.
 
 ## 4. Gate (an engine must reproduce published examples before use)
 
@@ -144,7 +148,7 @@ Every number on the selftest is closed form or from the B-rep proof; MuJoCo's ou
 | mj-5 | `mech-tip-margin` native (G3 static) then `mech-step-tip` | S + S | mj-4 |
 | mj-6 | jam check closed form, then `mech-step-jam` | S + M | mj-4 |
 | mj-7 | robot-arm MJCF import (URDF → MJCF) into the shelf scenes (a shelf unit as a microfactory cell) | M | mj-2 |
-| mj-8 | motor-driven joints from econ's motor rows (torque table + thermal RC) | M | mj-4, econ's rows |
+| mj-8 | motor-driven joints: tier A MuJoCo-native idealised DC motor (gain, bias, gear, forcerange, armature); tier B Python emulator for tables and thermal limits | S + M | mj-4, econ's rows |
 | mj-9 | load rows back: peak and time-history contact/joint forces as MechLoadCase for the existing checks | S | mj-4 |
 
 ## 6. Rulings and inputs needed from Dustin
