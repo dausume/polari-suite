@@ -102,6 +102,25 @@ wrapper, `requires.engines` entry in the manifest):
 **mj-5 tipping and jamming** (`mech-step-tip`, `mech-step-jam`), each only after its native closed form exists and
 agrees on the shared cases.
 
+**Results go back as load rows; Polari judges strength** (Dustin's ruling: structural checks stay in materialsScience,
+never in an engine). A run writes its per-contact and per-joint forces as `MechLoadCase` rows: the peak with its
+time, and the time history for a later fatigue check. The existing panel, joint and fastening checks consume them, as
+cft-8c's shelf checks consume the frame's joint loads. MuJoCo never grades a part.
+
+**mj-8 motor-driven joints (with econ, who owns the motor side).** The joints are driven by Polari's own motor models,
+never by MuJoCo's ideal actuators. The worker receives plain JSON built from motor rows, never the rows themselves:
+- in: a `MotorDesignDefinition` (custom: SRM, axial flux, solenoid) or a `MotorCard` (the 31 commercial steppers),
+  plus its driver and drivetrain (ratio and efficiency from mech_drivetrain, belts, mech_screw);
+- out (econ provides as rows, each value with its basis):
+  - torque table T(speed, current) at stated winding temperatures; the worker interpolates inside the table and
+    REFUSES outside it (no extrapolation);
+  - the driver's current and voltage limits;
+  - rotor inertia, detent or cogging torque, Coulomb and viscous loss;
+  - a two-node thermal RC (R and C per node, ambient, the winding limit temperature).
+- each step: torque from the table at the joint speed and commanded current, capped by the driver and the
+  torque-speed curve, applied through the drivetrain (MuJoCo `gear`, tendons for belts). The winding temperature is
+  integrated at a slower rate. A motor that would pass its thermal limit STOPS the run with a refusal.
+
 ## 4. Gate (an engine must reproduce published examples before use)
 
 Run in a scratch container first, then in the worker image, before any analysis uses it:
@@ -124,7 +143,9 @@ Every number on the selftest is closed form or from the B-rep proof; MuJoCo's ou
 | mj-4 | `mech-step-settle` + selftest (gate 4 and 6) | M | mj-2, mj-3 |
 | mj-5 | `mech-tip-margin` native (G3 static) then `mech-step-tip` | S + S | mj-4 |
 | mj-6 | jam check closed form, then `mech-step-jam` | S + M | mj-4 |
-| mj-7 | robot-arm MJCF import (URDF → MJCF) | M | mj-2, R-g |
+| mj-7 | robot-arm MJCF import (URDF → MJCF) into the shelf scenes (a shelf unit as a microfactory cell) | M | mj-2 |
+| mj-8 | motor-driven joints from econ's motor rows (torque table + thermal RC) | M | mj-4, econ's rows |
+| mj-9 | load rows back: peak and time-history contact/joint forces as MechLoadCase for the existing checks | S | mj-4 |
 
 ## 6. Rulings and inputs needed from Dustin
 
