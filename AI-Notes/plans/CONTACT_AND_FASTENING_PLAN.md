@@ -142,6 +142,42 @@ Selftests:
 Open: splices are continuous in the frame model. Fastening still takes the simple end reaction (cft-8c: feed it the
 solved joint and group forces). Pattern loading is not run. No friction coefficient for a foot on a floor is held.
 
+**cft-8c built 2026-12-21 (isle-core).** The fastening checks in `shelf_checks` now take the solved joint loads
+(`shelf_frame.joint_loads`) instead of the end reaction R = w L / 2:
+
+- Each joint's shear and tension are read in its own frame (z = the screw axis) and enveloped over the GJ bracket.
+- For each fastened kind, two joints go to `mech-joint-fastening`: the one with the largest shear and the one with the
+  largest tension. The kinds are bracket post leg, bracket rail leg, cube screw, plate and tile.
+- A joint in a redundant group has no load of its own; a self-equilibrated part can be added to any split. Two things
+  are fixed instead:
+  - The frame engine now gives the resultant of a group's joints on one node, when every other joint on that node is
+    unique. For example, a bracket's two post screws: the bracket's own equilibrium fixes it.
+  - From that resultant comes a PROVEN LOWER BOUND: n joints adding up to F include one carrying at least |F| / n.
+    Shear and tension get the same bound when the joints share an axis.
+  - A check at a lower bound can fail for real; its pass proves nothing.
+- The old "each screw carries at most the group resultant" note was wrong and has been removed.
+- When the frame is not solved (three-way without feet), the old rule stays, labelled an ASSUMPTION.
+
+Results:
+
+- three-way with feet: 284 fastened joints, 220 solved and 64 with a group lower bound; none undetermined.
+- largest solved screw loads:
+  - plate: 261.7 N shear;
+  - tile: 196.8 N shear;
+  - plate seam: 108.1 N tension.
+
+Every fastening grade is still invalid. The missing data:
+- the clamped-part stack and hole;
+- the instance materials;
+- the steel/PLA friction;
+- PLA strengths;
+- the screw class (K-4).
+
+Open:
+- a bolt-group split (the elastic method), so screws in a group get their own loads;
+- prying (joint bending to screw tension);
+- the data above.
+
 ## 5. Decisions
 
 Dustin said "go with your recommendations" on 2026-11-28, so these proceed as recommended unless he says otherwise.
