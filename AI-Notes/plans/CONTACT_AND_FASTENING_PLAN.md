@@ -100,6 +100,48 @@ Next (cft-8b): build the stiffness model of the generated shelf unit from rows (
 condition), so pfp-3's post loads become solved instead of the stated quarter share. Open for it: the torsion constant
 J and shear modulus G of a slotted printed extrusion are not held.
 
+**cft-8b built 2026-12-20 (isle-core, framework cca9dd86).** `mech.custom.shelf_frame` builds the shelf unit's
+stiffness model from its rows. Posts, rails and joists are members, using the integrator section and the core E in
+their printed condition. Cubes, brackets, plates, tiles and feet are rigid. The unit stands on the floor through the new
+`supports_json`:
+
+- bracket corner: the four posts;
+- three-way: the corner feet;
+- three-way without feet: refused, per asi-2.
+
+The ruled 10 kg per shelf beam goes in as line loads. GJ is not held, so the frame is solved at both ends of a declared
+bracket: G = E/2 with J = ixx + iyy, and that divided by 1000. The larger demand is used.
+
+`mech-assembly-reactions` gained:
+
+- `supports_json`;
+- line loads (point_json `to`);
+- `rest_as_contact`;
+- `member_forces`;
+- joint groups: load shared through rigid parts only is flagged not unique, with the group resultant given.
+
+The frame engine now substitutes rigid links exactly, assembles sparse, and has `redundant='combine'`. It still
+refuses when a ground joint is among the dependent ones.
+
+Results (pfp-3 `shelf_checks` now uses them; the quarter rule is kept beside):
+
+- bracket unit: 245.05 N per post, equal to the quarter rule by symmetry;
+- three-way with feet: 164.38 N per post, against the quarter rule's 244.65 N, because the bottom level goes straight
+  to the feet;
+- floor friction the pinned frame needs: 0.20 to 0.92 across the GJ bracket (open check);
+- post bending from frame action: open, no beam-column check.
+
+Selftests:
+
+- frame engine 33/33 with Pynite;
+- shared reactions 42/42;
+- reactions 42/42;
+- shelf 45/45;
+- `mech_shelf_frame_selftest` 18/18 (statics identities that hold whatever the stiffness).
+
+Open: splices are continuous in the frame model. Fastening still takes the simple end reaction (cft-8c: feed it the
+solved joint and group forces). Pattern loading is not run. No friction coefficient for a foot on a floor is held.
+
 ## 5. Decisions
 
 Dustin said "go with your recommendations" on 2026-11-28, so these proceed as recommended unless he says otherwise.
