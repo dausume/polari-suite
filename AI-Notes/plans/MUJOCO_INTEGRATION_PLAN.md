@@ -120,10 +120,16 @@ So there are two tiers, both labelled as simplified on the result:
   the worker beside the solver, reads the joint speed each step, and sets the actuator's ctrl from the table or the RC
   winding model. A run outside the table, or past the thermal limit, stops with a refusal.
 
+Tier A has no heat, and the long-term limits are hard, so every tier-A run gets a cheap POST-RUN thermal check (econ,
+2026-12-21): from the actuator force history, I = tau / k_t (at the motor, after the gear), I^2 R into the two-node RC
+with R at its stated winding temperature (copper about +0.39 %/K, the row says which). The run is refused when the
+winding limit is passed, and at least when the RMS current exceeds the rated continuous current.
+
 econ provides simplified rows per motor, each value with its basis: k_t, k_e (or stall torque and no-load speed at a
 stated voltage), winding R, rotor inertia, driver current and voltage limits; optionally a torque table and a
 two-node thermal RC for tier B. Unknown values stay unknown, so the run refuses. Drivetrain ratio and efficiency come
-from mech_drivetrain, belts and mech_screw.
+from mech_drivetrain, belts and mech_screw. The rated continuous current and the RC are on every row, even when tier
+B is never used.
 
 ## 4. Gate (an engine must reproduce published examples before use)
 
