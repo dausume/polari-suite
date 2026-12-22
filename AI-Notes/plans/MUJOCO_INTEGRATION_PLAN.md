@@ -133,6 +133,31 @@ they must be held until their screws are in), 3 corner tiles (tile-0-10, 1-10, 2
 plan places them before two of their four supports, 9 not run (feet and parts on the floor: no floor friction source),
 37 sub-assembly moves not run. Found and fixed: mjcf_scene.quat() turned half-turned parts the wrong way (3 parts).
 
+**mj-11 MuJoCo worlds as Polari objects, rendered by jinja-script** (Dustin 2026-12-22: "we should be capable of
+rendering mujoco configurations ... using ... jinja2 templating and jinjascript ... dynamically loading the custom
+jinjascript rendered world configurations for mujoco, and having polari native objects that can be used to define and
+derive them"). Built from what exists, nothing parallel:
+- **jinja-script, tag schema** (Isle-Mesh embed-jinja; Polari port in suite `pol-build/`): the source of truth is an
+  ANNOTATED WORKING MJCF file, itself valid MJCF (MuJoCo ignores comments), carrying its logic in comments:
+  `<!-- jinja-start -->` ... `<!-- jinja-end -->`, logic lines `<!-- # {% for b in bodies %} -->`, author notes
+  `<!-- ## variation: ... -->` stripped. The framework gets a Python port of the tag-schema processor (it cannot call
+  the suite's bash), checked BYTE-FOR-BYTE against `pol-build/embed-jinja-file-processor.sh` on the same files; the
+  render uses pol-build / cmod's Jinja2 settings (StrictUndefined: a missing context key fails by name).
+- **Templates are data, loaded at run time**: annotated MJCF files under `modules/mech/templates/mujoco/`, each named
+  by an `EngineModelTemplate` row (engine_kind `multibody`, engine `mujoco`) with its typed parameter slots in
+  MJCF's own sections (practitioners know them): compiler/option, asset, worldbody, contact, actuator, sensor. A new
+  world kind = a new annotated file + a template row; no code change. The template's sha256 is checked on load.
+- **`MultibodyModelDefinition`** (beside FEM / DFT / MD / Meso definitions; `model_execution.find_model` learns it):
+  a configured world. Its section JSON is DERIVED from Polari rows (an assembly's geometry, a step's presence, the
+  material model's friction via `interaction()`, knobs with their basis) or written by hand; bindings as the others.
+  Execution: capability gate (mujoco importable, or the mj-1 worker) -> derive -> render -> MuJoCo -> result on the
+  row (`last_result_json`), with provenance: template sha, context sha, rendered MJCF sha, jinja2 and mujoco versions.
+- **Parity first**: mjcf_scene.build_scene becomes "derive the context + render `assembly_scene.xml`"; its output
+  must match the current builder's on every scene (the selftests' and the three-way shelf's 64) as canonical XML
+  before the hand-built string is retired.
+- Later: show a world in the simSpace3D viewer (Mesh3DDefinition from the same STLs); SimulationRun / design-space
+  rows for sweeps of a world's knobs.
+
 **mj-5 tipping and jamming** (`mech-step-tip`, `mech-step-jam`), each only after its native closed form exists and
 agrees on the shared cases.
 
