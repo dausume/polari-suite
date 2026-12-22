@@ -155,6 +155,12 @@ derive them"). Built from what exists, nothing parallel:
 - **Parity first**: mjcf_scene.build_scene becomes "derive the context + render `assembly_scene.xml`"; its output
   must match the current builder's on every scene (the selftests' and the three-way shelf's 64) as canonical XML
   before the hand-built string is retired.
+- **Built 2026-12-22** (framework, local commits): polariFiles.jinja_script (byte parity with pol-build's processor;
+  sandboxed mode for templates that arrive through data); mjcf_scene renders assembly_scene.xml (canonical-XML parity
+  on all 64 shelf scenes); the multibody family (Dustin chose the core family): MultibodyModelDefinition, engines
+  multibody.mjcf-render / multibody.mujoco-world with two EngineModelTemplate rows, templates only from the
+  framework's templates/mujoco/ folders; mech's world_definition and a world row on every settle job. The free-fall
+  gate found that xpos lags qpos by one step after mj_step: fixed in the engine and in step_settle.
 - Later: show a world in the simSpace3D viewer (Mesh3DDefinition from the same STLs); SimulationRun / design-space
   rows for sweeps of a world's knobs.
 
