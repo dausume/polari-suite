@@ -110,6 +110,26 @@ wrapper, `requires.engines` entry in the manifest):
 - R-5 holds: mesh-based, it can say "settles" or "force needed", never "clear".
 - It writes the optional `poses` block of the step's `simulated` record (R1 §7).
 
+**mj-4 built 2026-12-22** (framework `mech.custom.step_settle`, local commit). The scene follows the step order; only
+neighbours within reach = pos_tol + r x rot_tol are in it (exact for the verdict); each unit stands on a surface at its
+own lowest point. Verdicts: seated, rests-elsewhere, unsupported (falls at the free-fall rate: it must be held until
+fastened), leaves, not-settled, not-run (a rigid sub-assembly move; a friction pair with no source, named).
+
+Friction (Dustin asked for published values 2026-12-22; CANDIDATES until he approves):
+| pair | lowest static | source |
+|---|---|---|
+| PLA / PLA (as printed) | 0.12 | Santana, Lino Alves, Sabino Netto, Proc. IMechE L 235(6):1351, 2021, doi 10.1177/1464420720978997 (inclined plane; abstract only read) |
+| PLA / steel | 0.20 | Stoimenov et al., Tribology in Industry 46(1):97, 2024, doi 10.24874/ti.1546.08.23.10 (sanded PLA, 70 N) |
+| PLA / aluminium | none found | |
+| PLA / floors (concrete, wood, tile) | none found | |
+The lowest static value is used: the question is whether a part slides off when set down.
+
+Three-way shelf trial (declared trial knobs pos_tol 0.5 mm, rot_tol 1 deg, 1 s, rest 1 mm/s): 17 seated (15 tiles,
+2 cubes; worst 0.19 mm / 0.92 deg; contact force = m g within 0.1 %), 44 unsupported (every side plate and bracket:
+they must be held until their screws are in), 3 corner tiles (tile-0-10, 1-10, 2-10) tip about 14 deg because the
+plan places them before two of their four supports, 9 not run (feet and parts on the floor: no floor friction source),
+37 sub-assembly moves not run. Found and fixed: mjcf_scene.quat() turned half-turned parts the wrong way (3 parts).
+
 **mj-5 tipping and jamming** (`mech-step-tip`, `mech-step-jam`), each only after its native closed form exists and
 agrees on the shared cases.
 
