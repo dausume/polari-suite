@@ -115,7 +115,8 @@ neighbours within reach = pos_tol + r x rot_tol are in it (exact for the verdict
 own lowest point. Verdicts: seated, rests-elsewhere, unsupported (falls at the free-fall rate: it must be held until
 fastened), leaves, not-settled, not-run (a rigid sub-assembly move; a friction pair with no source, named).
 
-Friction (framework `modules/mech/custom/friction_pairs.json`; Dustin APPROVED 2026-12-22 the two published values, and
+Friction (in the material model, Dustin 2026-12-22: PLA's own frictionStaticSelf and MaterialInteraction rows from
+`mech.custom.material_core.cited_friction_rows`, read through `material_view.interaction()`; Dustin APPROVED 2026-12-22 the two published values, and
 PLA/aluminium as a REFERENCE ESTIMATE equal to PLA/steel: both metals are far harder than PLA, so the polymer side
 sets dry friction; flagged on every result that uses it, to be replaced by a measurement):
 | pair | lowest static | source |
