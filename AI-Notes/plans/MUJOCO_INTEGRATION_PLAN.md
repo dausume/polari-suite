@@ -115,12 +115,14 @@ neighbours within reach = pos_tol + r x rot_tol are in it (exact for the verdict
 own lowest point. Verdicts: seated, rests-elsewhere, unsupported (falls at the free-fall rate: it must be held until
 fastened), leaves, not-settled, not-run (a rigid sub-assembly move; a friction pair with no source, named).
 
-Friction (Dustin asked for published values 2026-12-22; CANDIDATES until he approves):
+Friction (framework `modules/mech/custom/friction_pairs.json`; Dustin APPROVED 2026-12-22 the two published values, and
+PLA/aluminium as a REFERENCE ESTIMATE equal to PLA/steel: both metals are far harder than PLA, so the polymer side
+sets dry friction; flagged on every result that uses it, to be replaced by a measurement):
 | pair | lowest static | source |
 |---|---|---|
 | PLA / PLA (as printed) | 0.12 | Santana, Lino Alves, Sabino Netto, Proc. IMechE L 235(6):1351, 2021, doi 10.1177/1464420720978997 (inclined plane; abstract only read) |
 | PLA / steel | 0.20 | Stoimenov et al., Tribology in Industry 46(1):97, 2024, doi 10.24874/ti.1546.08.23.10 (sanded PLA, 70 N) |
-| PLA / aluminium | none found | |
+| PLA / aluminium | 0.20 reference estimate | the PLA / steel value (no measurement found) |
 | PLA / floors (concrete, wood, tile) | none found | |
 The lowest static value is used: the question is whether a part slides off when set down.
 
