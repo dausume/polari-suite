@@ -187,7 +187,12 @@ derive them"). Built from what exists, nothing parallel:
     the binding's `frame: 'z-up'`; `RenderSession.camera_schedule_json`; `mech.custom.animation.multibody_job`
     (recording + world + session cameras/schedule -> assembly-render-job/1, half-open camera ranges, stills at each
     switch, one lens per job). Pure selftests: views 12/12, Blender job 13/13.
-  - **Still open:** realtime route (a step-at-a-time runner on the simulation step API); frontend: STL loader for
+  - **Built 2026-12-23 (framework, local): the realtime route.** `mujoco_engine.World` (one stepping path for the
+    recorded run and the live one, so live frame k = recorded frame k); `materialsScience.multibody_live`:
+    multibody-live-start / -step / -stop analyses in bounded batches (Polari has no background runner) writing the
+    same rows frame by frame for the viewer's LIVE mode; a world lost to a restart is rebuilt and replayed and goes
+    on only if it reproduces the stored frame exactly. Container selftests: live 14/14, multibody 9/9 (recording).
+  - **Still open:** frontend: STL loader for
     the MJCF assets, the camera list + schedule in the viewer, interpolation between frames; a Blender run of a
     multibody job on the isle (cad-engines), textured fidelity level; MuJoCo's own offscreen renderer.
 - Later: show a world in the simSpace3D viewer (Mesh3DDefinition from the same STLs); SimulationRun / design-space
