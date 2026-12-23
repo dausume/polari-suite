@@ -110,6 +110,94 @@ wrapper, `requires.engines` entry in the manifest):
 - R-5 holds: mesh-based, it can say "settles" or "force needed", never "clear".
 - It writes the optional `poses` block of the step's `simulated` record (R1 §7).
 
+**mj-4 built 2026-12-22** (framework `mech.custom.step_settle`, local commit). The scene follows the step order; only
+neighbours within reach = pos_tol + r x rot_tol are in it (exact for the verdict); each unit stands on a surface at its
+own lowest point. Verdicts: seated, rests-elsewhere, unsupported (falls at the free-fall rate: it must be held until
+fastened), leaves, not-settled, not-run (a rigid sub-assembly move; a friction pair with no source, named).
+
+Friction (in the material model, Dustin 2026-12-22: PLA's own frictionStaticSelf and MaterialInteraction rows from
+`mech.custom.material_core.cited_friction_rows`, read through `material_view.interaction()`; Dustin APPROVED 2026-12-22 the two published values, and
+PLA/aluminium as a REFERENCE ESTIMATE equal to PLA/steel: both metals are far harder than PLA, so the polymer side
+sets dry friction; flagged on every result that uses it, to be replaced by a measurement):
+| pair | lowest static | source |
+|---|---|---|
+| PLA / PLA (as printed) | 0.12 | Santana, Lino Alves, Sabino Netto, Proc. IMechE L 235(6):1351, 2021, doi 10.1177/1464420720978997 (inclined plane; abstract only read) |
+| PLA / steel | 0.20 | Stoimenov et al., Tribology in Industry 46(1):97, 2024, doi 10.24874/ti.1546.08.23.10 (sanded PLA, 70 N) |
+| PLA / aluminium | 0.20 reference estimate | the PLA / steel value (no measurement found) |
+| PLA / floors (concrete, wood, tile) | none found | |
+The lowest static value is used: the question is whether a part slides off when set down.
+
+Three-way shelf trial (declared trial knobs pos_tol 0.5 mm, rot_tol 1 deg, 1 s, rest 1 mm/s): 17 seated (15 tiles,
+2 cubes; worst 0.19 mm / 0.92 deg; contact force = m g within 0.1 %), 44 unsupported (every side plate and bracket:
+they must be held until their screws are in), 3 corner tiles (tile-0-10, 1-10, 2-10) tip about 14 deg because the
+plan places them before two of their four supports, 9 not run (feet and parts on the floor: no floor friction source),
+37 sub-assembly moves not run. Found and fixed: mjcf_scene.quat() turned half-turned parts the wrong way (3 parts).
+
+**mj-11 MuJoCo worlds as Polari objects, rendered by jinja-script** (Dustin 2026-12-22: "we should be capable of
+rendering mujoco configurations ... using ... jinja2 templating and jinjascript ... dynamically loading the custom
+jinjascript rendered world configurations for mujoco, and having polari native objects that can be used to define and
+derive them"). Built from what exists, nothing parallel:
+- **jinja-script, tag schema** (Isle-Mesh embed-jinja; Polari port in suite `pol-build/`): the source of truth is an
+  ANNOTATED WORKING MJCF file, itself valid MJCF (MuJoCo ignores comments), carrying its logic in comments:
+  `<!-- jinja-start -->` ... `<!-- jinja-end -->`, logic lines `<!-- # {% for b in bodies %} -->`, author notes
+  `<!-- ## variation: ... -->` stripped. The framework gets a Python port of the tag-schema processor (it cannot call
+  the suite's bash), checked BYTE-FOR-BYTE against `pol-build/embed-jinja-file-processor.sh` on the same files; the
+  render uses pol-build / cmod's Jinja2 settings (StrictUndefined: a missing context key fails by name).
+- **Templates are data, loaded at run time**: annotated MJCF files under `modules/mech/templates/mujoco/`, each named
+  by an `EngineModelTemplate` row (engine_kind `multibody`, engine `mujoco`) with its typed parameter slots in
+  MJCF's own sections (practitioners know them): compiler/option, asset, worldbody, contact, actuator, sensor. A new
+  world kind = a new annotated file + a template row; no code change. The template's sha256 is checked on load.
+- **`MultibodyModelDefinition`** (beside FEM / DFT / MD / Meso definitions; `model_execution.find_model` learns it):
+  a configured world. Its section JSON is DERIVED from Polari rows (an assembly's geometry, a step's presence, the
+  material model's friction via `interaction()`, knobs with their basis) or written by hand; bindings as the others.
+  Execution: capability gate (mujoco importable, or the mj-1 worker) -> derive -> render -> MuJoCo -> result on the
+  row (`last_result_json`), with provenance: template sha, context sha, rendered MJCF sha, jinja2 and mujoco versions.
+- **Parity first**: mjcf_scene.build_scene becomes "derive the context + render `assembly_scene.xml`"; its output
+  must match the current builder's on every scene (the selftests' and the three-way shelf's 64) as canonical XML
+  before the hand-built string is retired.
+- **Built 2026-12-22** (framework, local commits): polariFiles.jinja_script (byte parity with pol-build's processor;
+  sandboxed mode for templates that arrive through data); mjcf_scene renders assembly_scene.xml (canonical-XML parity
+  on all 64 shelf scenes); the multibody family (Dustin chose the core family): MultibodyModelDefinition, engines
+  multibody.mjcf-render / multibody.mujoco-world with two EngineModelTemplate rows, templates only from the
+  framework's templates/mujoco/ folders; mech's world_definition and a world row on every settle job. The free-fall
+  gate found that xpos lags qpos by one step after mj_step: fixed in the engine and in step_settle.
+- **mj-12 (Dustin 2026-12-22): runs re-rendered through Polari's 3D views.** One RECORDING, many routes.
+  - Recording: the multibody engine samples the run at the view rate (`run.record_fps`, default the session fps):
+    per frame time + each recorded body's position (m) and quaternion (w >= 0), compact on the result, persisted as
+    a SimulationRun plus `MultibodyBodySimState` rows (run, body, step, time, px py pz qw qx qy qz): the waxprint /
+    pendulum pattern, so simSpace's snapshot + scrubber replay it with no new route.
+  - Views reuse mech's render rows instead of new ones: a `RenderSession` (mode realtime | record | playback,
+    `motion_source='simulation'`, `simulation_ref` = the run) with its `RenderCamera` rows, plus a camera SCHEDULE
+    (`camera_schedule_json`: [{t0_s, t1_s, camera}]): one camera for the whole run, a chosen camera per time range,
+    or none (the viewer's own camera, switchable while stepping).
+  - Routes, each reading the same recording and schedule:
+    1. simSpace3D (browser, three.js): replay with the scrubber; realtime = step-at-a-time through the simulation
+       step API, re-fetching the snapshot. Needs: compile_3d to emit rotation for bound rows (quaternion), and in the
+       frontend an STL loader (Mesh3DDefinition source 'stl', the MJCF's own assets = the CAD meshes), the quaternion
+       path, the camera list and schedule, interpolation between frames.
+    2. Blender, offline (mech animation, 'assembly-render-job/1'): the recording + schedule become the job's frames
+       (camera per frame, body pos + quaternion), MP4 + stills; Workbench now, textured (EEVEE / Cycles with
+       Material3D rows) as a fidelity level.
+    3. MuJoCo's own offscreen renderer: cameras written into the MJCF template, per-frame images (needs EGL/OSMesa
+       in the worker; later).
+  - Order: recording -> SimState rows + simSpace binding (backend) -> Blender adapter + schedule -> frontend items.
+  - **Built 2026-12-22 (framework, local):** engine `record_fps` -> `recording` (+ each body's extent);
+    `MultibodyBodySimState` + `multibody_views.persist_recording` + the `multibody-worlds` scene and binding;
+    compile_3d emits bound rotation (quaternion or Euler fields -> the viewer's Euler XYZ, plus the quaternion) and
+    the binding's `frame: 'z-up'`; `RenderSession.camera_schedule_json`; `mech.custom.animation.multibody_job`
+    (recording + world + session cameras/schedule -> assembly-render-job/1, half-open camera ranges, stills at each
+    switch, one lens per job). Pure selftests: views 12/12, Blender job 13/13.
+  - **Built 2026-12-23 (framework, local): the realtime route.** `mujoco_engine.World` (one stepping path for the
+    recorded run and the live one, so live frame k = recorded frame k); `materialsScience.multibody_live`:
+    multibody-live-start / -step / -stop analyses in bounded batches (Polari has no background runner) writing the
+    same rows frame by frame for the viewer's LIVE mode; a world lost to a restart is rebuilt and replayed and goes
+    on only if it reproduces the stored frame exactly. Container selftests: live 14/14, multibody 9/9 (recording).
+  - **Still open:** frontend: STL loader for
+    the MJCF assets, the camera list + schedule in the viewer, interpolation between frames; a Blender run of a
+    multibody job on the isle (cad-engines), textured fidelity level; MuJoCo's own offscreen renderer.
+- Later: show a world in the simSpace3D viewer (Mesh3DDefinition from the same STLs); SimulationRun / design-space
+  rows for sweeps of a world's knobs.
+
 **mj-5 tipping and jamming** (`mech-step-tip`, `mech-step-jam`), each only after its native closed form exists and
 agrees on the shared cases.
 
