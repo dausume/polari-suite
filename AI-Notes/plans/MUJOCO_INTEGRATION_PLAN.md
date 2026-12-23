@@ -161,6 +161,35 @@ derive them"). Built from what exists, nothing parallel:
   multibody.mjcf-render / multibody.mujoco-world with two EngineModelTemplate rows, templates only from the
   framework's templates/mujoco/ folders; mech's world_definition and a world row on every settle job. The free-fall
   gate found that xpos lags qpos by one step after mj_step: fixed in the engine and in step_settle.
+- **mj-12 (Dustin 2026-12-22): runs re-rendered through Polari's 3D views.** One RECORDING, many routes.
+  - Recording: the multibody engine samples the run at the view rate (`run.record_fps`, default the session fps):
+    per frame time + each recorded body's position (m) and quaternion (w >= 0), compact on the result, persisted as
+    a SimulationRun plus `MultibodyBodySimState` rows (run, body, step, time, px py pz qw qx qy qz): the waxprint /
+    pendulum pattern, so simSpace's snapshot + scrubber replay it with no new route.
+  - Views reuse mech's render rows instead of new ones: a `RenderSession` (mode realtime | record | playback,
+    `motion_source='simulation'`, `simulation_ref` = the run) with its `RenderCamera` rows, plus a camera SCHEDULE
+    (`camera_schedule_json`: [{t0_s, t1_s, camera}]): one camera for the whole run, a chosen camera per time range,
+    or none (the viewer's own camera, switchable while stepping).
+  - Routes, each reading the same recording and schedule:
+    1. simSpace3D (browser, three.js): replay with the scrubber; realtime = step-at-a-time through the simulation
+       step API, re-fetching the snapshot. Needs: compile_3d to emit rotation for bound rows (quaternion), and in the
+       frontend an STL loader (Mesh3DDefinition source 'stl', the MJCF's own assets = the CAD meshes), the quaternion
+       path, the camera list and schedule, interpolation between frames.
+    2. Blender, offline (mech animation, 'assembly-render-job/1'): the recording + schedule become the job's frames
+       (camera per frame, body pos + quaternion), MP4 + stills; Workbench now, textured (EEVEE / Cycles with
+       Material3D rows) as a fidelity level.
+    3. MuJoCo's own offscreen renderer: cameras written into the MJCF template, per-frame images (needs EGL/OSMesa
+       in the worker; later).
+  - Order: recording -> SimState rows + simSpace binding (backend) -> Blender adapter + schedule -> frontend items.
+  - **Built 2026-12-22 (framework, local):** engine `record_fps` -> `recording` (+ each body's extent);
+    `MultibodyBodySimState` + `multibody_views.persist_recording` + the `multibody-worlds` scene and binding;
+    compile_3d emits bound rotation (quaternion or Euler fields -> the viewer's Euler XYZ, plus the quaternion) and
+    the binding's `frame: 'z-up'`; `RenderSession.camera_schedule_json`; `mech.custom.animation.multibody_job`
+    (recording + world + session cameras/schedule -> assembly-render-job/1, half-open camera ranges, stills at each
+    switch, one lens per job). Pure selftests: views 12/12, Blender job 13/13.
+  - **Still open:** realtime route (a step-at-a-time runner on the simulation step API); frontend: STL loader for
+    the MJCF assets, the camera list + schedule in the viewer, interpolation between frames; a Blender run of a
+    multibody job on the isle (cad-engines), textured fidelity level; MuJoCo's own offscreen renderer.
 - Later: show a world in the simSpace3D viewer (Mesh3DDefinition from the same STLs); SimulationRun / design-space
   rows for sweeps of a world's knobs.
 
