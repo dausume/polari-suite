@@ -1,0 +1,119 @@
+# AI capacity, AI units and training plans (aic)
+
+Started 2026-12-27 from the user's asks. The aim: know what this isle can train and run alone and clustered, what
+renting or buying more would add, all in the same units. Use PyTorch on whatever GPU a device has.
+
+State: everything below is BUILT on local branches and NOT pushed. It needs a release (110+) carrying the analyses
+before the live core answers.
+
+| Repo | Branch | Note |
+|---|---|---|
+| framework | `pol/ai-capacity` | worktree fw-109 |
+| polari-cli | `pol/resources-accelerators` | |
+| polari-torch-tools | `pol/torch-backends` | |
+
+## The user's rules (2026-12-27 / 28)
+
+- "Core AI maximum" (one computer alone) and "cluster equivalent" (devices together) are different capabilities,
+  never one summed number. Training, fine-tuning and running are judged apart, each with its own clustering.
+- Units are deterministic and coherent across CPU, GPU and ASIC, and stated in parameters:
+  - ATU = 1e18 parameter-tokens trained.
+  - AFTU = 1e18 base-parameter-tokens of QLoRA fine-tuning. The user named this unit.
+  - AIU = 1e15 parameter-tokens decoded at int4.
+- CUDA and ROCm at the same memory are different speeds. Achieved efficiency is per backend and stack: tuned or
+  stock, published or prior, and an ASIC must state its own.
+- Durations:
+  - Over 24 h, read in days.
+  - Training to a stated size or budget: over 7 days read in weeks, and over 5 weeks in "months continuous".
+- Plans carry a 1.2x buffer on the bare minimum.
+- Every verdict is on two axes:
+  - FEASIBLE: at all, given any time. Can it hold the model?
+  - PRACTICAL: within practical_days (default 14) and the limits. For running, at least min_tokens_per_s.
+  - Example: 100M on old clustered computers is feasible but impractical.
+- Fine-tuning is a third tracked verdict.
+- The memory ladder has rungs at 6, 8, 12, 16, 24, 32, 48, 64 and 96 GB.
+
+## Built
+
+| Step | What | Where |
+|---|---|---|
+| aic-1/2 | NodeComputeReading; core AI maximum and cluster equivalent for training (replicated / sharded) and running (replicas / pipeline / tensor parallel) | custom/ai_capacity.py |
+| accel | which PyTorch backend a device can run (cu130, cu126, rocm, xpu, cpu); one torch-engines image per backend | backends.json, `pol resources accelerators` |
+| aic-4 | ComputeOffer rows with sources; rent or buy against a need | custom/compute_offers.py, `pol resources compare` |
+| aic-5 | ATU / AIU (+ AFTU), STACKS efficiencies (cited) | custom/ai_units.py |
+| aic-6 | TrainingPlan rows: TRAIN / FINE-TUNE / RUN verdicts, buffer, cost, limits | custom/training_plan.py, `pol resources train-plan` |
+| aic-7 | the memory ladder; a cited card on every rung | `pol resources rungs` |
+| clusters | `--count N --link-gbps G` (N copies) and `--on cluster:offer:a*2,offer:b,benchmark:box` (different members) | training_plan.members_efficiency |
+| aic-8 | torch-engines POST /benchmark; AcceleratorBenchmark rows; plans `--on benchmark:<node>` with MEASURED rates | torch_benchmark.py, custom/benchmarks.py, `pol resources benchmark` |
+| tiers | the standard self-hosted tiers as TrainingPlan rows (tier-*) | compute_offers_seed.SEED_TRAINING_PLANS |
+
+Cluster cost model (the same collectives as ai-capacity, no overlap assumed):
+
+- **Data parallel** when every member holds the model. A ring all-reduce of the fp32 gradients, 2(n-1)/n x 4P
+  bytes a member, once per optimiser step of 0.5M tokens. The batch is split by speed.
+- **Sharded (ZeRO-3)** otherwise, with equal shards, so it holds n x the smallest member. Each micro-batch of
+  16K tokens a member costs 3 x 2P x (n-1)/n bytes.
+- The link runs at 0.9 of its rate.
+
+Corrections made 2026-12-28, from NVIDIA's whitepapers:
+
+- Dense BF16 with FP32 accumulate is 512 FLOP/SM/clock on GeForce and 1024 on RTX PRO.
+
+| Card | Was | Now | Note |
+|---|---|---|---|
+| RTX 3090 | 35.6 | 71.2 | 35.6 is its FP32 / TF32 rate |
+| RTX 5060 Ti | 23.7 | 47.4 | |
+| RTX PRO 4000 SFF and the GEX45 built on it | 47.9 | ~96.3 | derived as 770 AI TOPS / 8 |
+
+Proved live 2026-12-27: the CPU image on pol-core, capped at 2 CPUs and 3 GB.
+
+| Measurement | Result | Prior it replaces |
+|---|---|---|
+| matmul | 0.146 TFLOP/s | |
+| training step | 0.555 of the matmul | 0.5 |
+| fine-tune | 1.7 AFTU per ATU | 1.5 |
+
+GPU images are not built yet: no device here has a usable GPU.
+
+## The standard tiers (seeded as plans; verdicts come from the estimate)
+
+| Tier | Where | Train from scratch | Notes |
+|---|---|---|---|
+| 1M, 10M | any computer, or a few clustered | practical | |
+| 100M | a few normal computers clustered | feasible, impractical (~1.4 months) | |
+| 100M | one GPU of 6 GB+ | practical (~1-3 days) | |
+| 500M | one 24 GB card | practical at 30 days (~2 weeks on a used 3090) | 12 GB+ holds it |
+| 1B | one 32 GB+ card | ~4 weeks (Radeon AI PRO R9700, $1,299) | or rent (~4 days on one MI325X) |
+| 1B | a home cluster of consumer cards | not practical | the network eats the step |
+| 7B+ | one 24 GB card | infeasible to train | FINE-TUNE practically (QLoRA) |
+
+## Cross-vendor training (the user's question: CUDA + ROCm + Intel + CPU on one model)
+
+Feasible, with limits:
+
+- **Collectives.** NCCL (NVIDIA) and RCCL (AMD) do not interoperate, and oneCCL (Intel) is separate again. A job
+  spanning vendors uses torch.distributed's **gloo** backend: gradients copied to host memory, all-reduced over
+  TCP, copied back. Every member runs the same model code and dtype (bf16 where every backend has it, else fp32).
+- **Data parallel only, in practice.** Sharding across vendors (FSDP over gloo) is possible but pays the host
+  copies on every gather. The plan treats a cross-vendor cluster with the same collective volumes. Gloo's host
+  copies make the real figure worse, by an amount not yet measured.
+- **Make the network matter less.** Local SGD / DiLoCo-style training syncs every H steps instead of every step
+  (ai-capacity's `sync_every` knob already models this for the isle). It cuts the traffic by H at some cost in
+  convergence (Lin et al. 2020, "Don't use large mini-batches, use local SGD"; Douillard et al. 2023, DiLoCo). On
+  home Ethernet this is the way a mixed cluster earns its keep.
+- **Batch split by speed.** Members take micro-batches in proportion to their measured rate (an AcceleratorBenchmark
+  row each), so the slow card does not stall the fast one. The plan already assumes this.
+
+Next steps, all owed:
+
+1. A gloo all-reduce probe in the torch worker: `POST /benchmark {"collective": ...}` between two workers, so cross-vendor link efficiency is
+   measured, not assumed.
+2. `sync_every` (local SGD) in training plans, as in ai-capacity.
+3. A worked example once a second machine has a GPU.
+
+## Owed / open
+
+- GPU images (cu130 / rocm / xpu) built and benchmarked live when a GPU device exists.
+- aic-3: MuJoCo simulation-throughput rows (isle's proposed shape). Waiting on the user.
+- Host boxes priced, so "needs a host" cards get a full cost (research 2026-12-28).
+- Release 110 carries all of this; then `pol resources compute --record` and `benchmark --record` on each device.
