@@ -46,6 +46,10 @@ before the live core answers.
 | clusters | `--count N --link-gbps G` (N copies) and `--on cluster:offer:a*2,offer:b,benchmark:box` (different members) | training_plan.members_efficiency |
 | aic-8 | torch-engines POST /benchmark; AcceleratorBenchmark rows; plans `--on benchmark:<node>` with MEASURED rates | torch_benchmark.py, custom/benchmarks.py, `pol resources benchmark` |
 | tiers | the standard self-hosted tiers as TrainingPlan rows (tier-*) | compute_offers_seed.SEED_TRAINING_PLANS |
+| local SGD | `--sync-every H`: a sync every H steps, the network / H (convergence cost said, not priced) | plans and ladder |
+| collective | torch worker POST /collective: a gloo all-reduce between workers, bus bandwidth (off unless TORCH_ALLOW_COLLECTIVE=1); plans take `--link-efficiency` | torch_benchmark.collective |
+| hosts | refurbished Lenovo P520 $424.95 (900 W, 295 W a card) for the cards that need a host; an AM5 build (~$770, estimate) for Arc (Resizable BAR); the ladder names the cheapest added cost per rung | compute_offers_seed |
+| hours caution | a need in hours says an hour of a slow card is not an hour of a fast one, and names the cheapest per ATU | compute_offers.compare |
 
 Cluster cost model (the same collectives as ai-capacity, no overlap assumed):
 
@@ -72,6 +76,9 @@ Proved live 2026-12-27: the CPU image on pol-core, capped at 2 CPUs and 3 GB.
 | matmul | 0.146 TFLOP/s | |
 | training step | 0.555 of the matmul | 0.5 |
 | fine-tune | 1.7 AFTU per ATU | 1.5 |
+
+The gloo all-reduce probe ran live the same night. Two workers on one host (1 CPU each) reached 10.0 Gb/s of bus
+bandwidth over the Docker bridge. That is gloo's own ceiling, not a NIC's.
 
 GPU images are not built yet: no device here has a usable GPU.
 
@@ -106,14 +113,19 @@ Feasible, with limits:
 
 Next steps, all owed:
 
-1. A gloo all-reduce probe in the torch worker: `POST /benchmark {"collective": ...}` between two workers, so cross-vendor link efficiency is
-   measured, not assumed.
-2. `sync_every` (local SGD) in training plans, as in ai-capacity.
-3. A worked example once a second machine has a GPU.
+1. Done: the gloo probe (`POST /collective`) and `--link-efficiency`.
+2. Done: `--sync-every` in plans and the ladder.
+3. Owed: a worked example once a second machine has a GPU. Run /collective across two real machines over the real
+   link.
 
 ## Owed / open
 
 - GPU images (cu130 / rocm / xpu) built and benchmarked live when a GPU device exists.
 - aic-3: MuJoCo simulation-throughput rows (isle's proposed shape). Waiting on the user.
-- Host boxes priced, so "needs a host" cards get a full cost (research 2026-12-28).
+- Hosts for 575-600 W cards (RTX 5090, PRO 6000) are unpriced: a 1000-1200 W ATX build.
+- The 10 GbE parts are cited but not yet in the cost model:
+  - used ConnectX-3 NIC, about $26
+  - MikroTik CRS305, $122.95 (plus DACs, unpriced)
+  - QNAP QSW-2104-2T, $119
+- Release 108 / 109 are waiting on the user (the isle is on 107).
 - Release 110 carries all of this; then `pol resources compute --record` and `benchmark --record` on each device.
