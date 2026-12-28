@@ -50,6 +50,9 @@ before the live core answers.
 | collective | torch worker POST /collective: a gloo all-reduce between workers, bus bandwidth (off unless TORCH_ALLOW_COLLECTIVE=1); plans take `--link-efficiency` | torch_benchmark.collective |
 | hosts | refurbished Lenovo P520 $424.95 (900 W, 295 W a card) for the cards that need a host; an AM5 build (~$770, estimate) for Arc (Resizable BAR); the ladder names the cheapest added cost per rung | compute_offers_seed |
 | hours caution | a need in hours says an hour of a slow card is not an hour of a fast one, and names the cheapest per ATU | compute_offers.compare |
+| graded practical | practical (within practical_days) / practical-slow (to slow_factor x it, default 2) / impractical; the user's max_days / max_usd stay hard | training_plan._judge |
+| trade-off | a plan not plainly practical: the same job on every offer at 1/2/4 copies; the time-cost frontier (to own: bought only; rentals apart, nothing kept), what dominates it, the cheapest practical and what it saves; `--usd-per-day` weighs cost against days | training_plan.trade_offs |
+| network tiers | 2.5 / 5 / 10 / 20 (bonded) / 25 / 40 / 50 / 100 Gb/s priced: card + cable each, direct for two, the smallest switch for more (asking prices 2026-12-28, unconfirmed) | training_plan.NETWORK_TIERS |
 
 Cluster cost model (the same collectives as ai-capacity, no overlap assumed):
 
@@ -129,3 +132,25 @@ Next steps, all owed:
   - QNAP QSW-2104-2T, $119
 - Release 108 / 109 are waiting on the user (the isle is on 107).
 - Release 110 carries all of this; then `pol resources compute --record` and `benchmark --record` on each device.
+
+## The user's ruling, 2026-12-28: practical weighs cost and time
+
+The user's words: "being just over the 2 week cap should not make it impractical suddenly when it is half the cost, we
+should be weighing factors like cost and time". As built:
+- Practicality is graded, not a cliff.
+- The time-cost frontier is shown, not one weight chosen for the user.
+- A day rate weighs cost against days only when the user gives one.
+- Rentals are compared apart from owned options: a rental is cheaper for one job and leaves nothing behind.
+
+At 1B from scratch on 4 cards (estimates):
+
+| Link | 4x R9700, sync every 8 steps | 4x 3090, sync every 8 steps |
+|---|---|---|
+| 1 Gb/s | 1.54 weeks | 2.59 weeks |
+| 10 Gb/s | 1.09 weeks | 2.14 weeks |
+| 25 Gb/s | 1.06 weeks | 2.11 weeks |
+
+Past 10 Gb/s, faster links buy hours, not days. Also at four machines:
+- the 10 Gb/s network ($283, SFP+) is cheaper than the 5 Gb/s one ($292);
+- 25 Gb/s costs about $1,017 (the switch).
+
