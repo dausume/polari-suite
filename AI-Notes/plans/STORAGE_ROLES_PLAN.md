@@ -1184,3 +1184,39 @@ three commands of the definition's readme (install, `slot bind`, install). All o
   first install.
 - The mount for the wrapped apps (9.3) needs the filer reachable from the machine itself. This release keeps it
   inside the container, so step 3 has to open it to the machine's loopback, as a named choice.
+
+## Swap as a storage role (st-swap) - PLAN ONLY, 2026-12-29
+
+**The user, verbatim:** "This is something we will want to add in the capability to create for resource management in
+the isle cli and the isle app" - "so normal users will feel comfortable adding swap" - "we should be restricting
+enabling external swap to only ssd and disallowing hdd however, because it would quickly destroy hdd and/or cause
+errors to my understanding, we should have a guard to protect against that" - and, on fstab: "we need to be very
+careful with fstab and a single mistake can cause serious repeating crashes".
+
+**What happened on pol-core (by hand, 2026-12-28/29):** a 16 GB swap file on pol-ssd, turned on at boot by a systemd
+unit (`pol-ssd-swap.service`, `RequiresMountsFor=/mnt/pol-ssd`), **not** an fstab line: a bad fstab line can stop every
+boot; a failed unit only fails itself. That is the pattern the isle verb writes.
+
+**Shape (R8: the isle owns every write; Polari only reads and plans):**
+- `isle storage swap list` (read-only): active swap, each candidate partition and whether it may hold swap, and why.
+- `sudo isle storage swap add --partition P --size N` -> a swap file on a partition whose role list includes `swap`,
+  a systemd unit as above (never fstab), journaled like `units-apply`; `remove` stops the unit, `swapoff`, deletes
+  the file and the unit. Both are planned actions the Isle App can offer one click at a time.
+- The Isle App shows it in plain words: "Add 16 GB of overflow memory on <drive> (SSD)" and what it is for.
+
+**The guard (refuses; nothing written):**
+- **Spinning disks (HDD) refused.** Linux reports it (`/sys/block/<dev>/queue/rotational` = 1, `lsblk -o ROTA`).
+  Correction to the reasoning, for the record: an HDD is not worn out by swap the way flash is; it is so slow at the
+  small random reads swap does that the machine stalls (thrashing) and services time out - which looks like errors
+  and crashes. Either way the answer is the same: no swap on an HDD.
+- **Flash sticks and SD cards refused** (removable flag `RM`=1, `mmcblk*`, USB mass-storage sticks): these are the ones
+  swap really does wear out quickly.
+- **SSD allowed**, internal or USB-attached. A USB SSD gets a warning: never unplug it while swap is on it (stop the
+  unit first), or programs whose memory sits there crash.
+- **When unsure, refuse.** Some USB bridges misreport `rotational`; a drive whose report and model disagree, or whose
+  rotation rate (`smartctl -i`) says it spins, is refused.
+- pol-core today: sda (SSD), sdd pol-ssd (SSD, USB) may hold swap; sdb pol-archive and sdc pol-dock (HDD) may not.
+
+**Open (the user's call):** whether an explicit override knob exists for an HDD at all (the request says disallow; the
+knobs rule says every capability gets a knob - so far: none); the default size (suggestion: RAM-sized, capped by the
+partition's free space); whether the old 2 GB `/swapfile` on the system SSD stays.
