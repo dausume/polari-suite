@@ -154,3 +154,37 @@ Past 10 Gb/s, faster links buy hours, not days. Also at four machines:
 - the 10 Gb/s network ($283, SFP+) is cheaper than the 5 Gb/s one ($292);
 - 25 Gb/s costs about $1,017 (the switch).
 
+## Measured: the first two-machine gloo probe, 2026-12-28 (pol-core ↔ isle-core over WiFi)
+
+Both workers ran `--network host`, 2 CPUs / 2 GB each, niced. They were stopped afterwards; the image stays on
+isle-core.
+
+| What | Result |
+|---|---|
+| Rate WiFi reports, isle-core (2.4 GHz MCS7, the slower side) | 72 Mb/s |
+| Rate WiFi reports, pol-core | 390 Mb/s |
+| Plain TCP, pol-core → isle-core | 41.5 Mb/s |
+| Plain TCP, isle-core → pol-core | 30.1 Mb/s |
+| gloo all-reduce, 8 MB, 5 runs | 18–19 Mb/s bus bandwidth |
+
+What it shows:
+- The cross-machine path works.
+- WiFi is half-duplex and shared: an all-reduce sends both ways at once, so it gets about half of one-way TCP.
+- That is about 0.26 of the rate WiFi reports. The plan's default of 0.9 is a full-duplex wired assumption.
+- For WiFi, plan with `--link-efficiency 0.26`.
+- Owed: a wired probe once two machines share a cable or switch.
+
+
+## aic-9 as built, 2026-12-28/29: the training-plans screen
+
+- Page `resources/training` (DisplayDefinition `resources-training`, seeded from `resources_page.py`): the plans table
+  (click one; Evaluate runs `resources-run-training-plan-evaluate`), a "Save a plan" door-form, What it comes to,
+  The trade-off, a time-against-cost dot graph (GraphDefinition `resources-training-trade-off`) and Every option.
+- Evaluate writes one `TrainingPlanEvaluation` and one `TrainingPlanOption` per trade-off option (older ones of that
+  plan marked `is_current=False`). Selftest 24/24; training_plan 117/117.
+- Tested live (backend gated to `POLARI_MODULES=resources` on sqlite, boots in ~2 min; the full module set took 30+
+  min in the polServer tree insert - owed): Evaluate on `example-1b-four-used-3090s` gave practical-slow, 2.14 weeks,
+  $8,659, dominated to own by 2x R9700, 38 options.
+- The graph was empty live: `named-graph-panel` without a `dataPath` (a fallback no seeded page had used) passed the
+  CRUDE envelope whole. Every class-backed read now goes through one parser (`crude-rows.ts`, moved from
+  `embeddedGraph`); a real-renderer spec draws one dot per row. Dashboard + graph specs 318/318.

@@ -34,6 +34,20 @@ writable bind mount must use one of those two patterns. Also: PSC's cache is
 it), and the PSC backend test stack is self-contained (own MariaDB/KeyDB/MinIO,
 stubbed Keycloak). See README §7.
 
+## Space on pol-core — you are NOT out of disk; clean up after every build
+
+pol-core has ~2.6 TB: `/` is only the 117 GB system SSD, but Docker's data
+lives on `/mnt/pol-archive` (458 GB), Claude's temp dir on `/mnt/pol-dock`
+(1.8 TB), and `/mnt/pol-ssd` (229 GB) is free. Run **`pol tidy --space`**
+before concluding anything is full. A build that dies is almost always
+**memory** (15.5 GB RAM shared with VS Code, Chrome and the dev stack; swap
+is small) or a Node `--max-old-space-size` cap you set — not disk. After any
+image build, `ng test`/`ng build` in a scratch worktree, or release candidate,
+run **`pol tidy`** (`pol build image` runs it itself): it removes dangling
+images, release candidates beyond the newest 3, exited swarm tasks, stale
+build cache and scratch `.angular/cache` — never volumes, data, or anything a
+container uses. Don't let old builds pile up even though there is room.
+
 ## Plans & working docs
 
 All AI-arc working documents live in **`AI-Notes/`** (restructured
