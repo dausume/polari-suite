@@ -1205,18 +1205,24 @@ boot; a failed unit only fails itself. That is the pattern the isle verb writes.
 - The Isle App shows it in plain words: "Add 16 GB of overflow memory on <drive> (SSD)" and what it is for.
 
 **The guard (refuses; nothing written):**
-- **Spinning disks (HDD) refused.** Linux reports it (`/sys/block/<dev>/queue/rotational` = 1, `lsblk -o ROTA`).
-  Correction to the reasoning, for the record: an HDD is not worn out by swap the way flash is; it is so slow at the
-  small random reads swap does that the machine stalls (thrashing) and services time out - which looks like errors
-  and crashes. Either way the answer is the same: no swap on an HDD.
+- **Spinning disks (HDD) refused by default; allowed only by an explicit setting.** Linux reports it
+  (`/sys/block/<dev>/queue/rotational` = 1, `lsblk -o ROTA`). Correction to the reasoning, for the record: an HDD is
+  not worn out by swap the way flash is; it is so slow at the small random reads swap does that the machine stalls
+  (thrashing) and services time out - which looks like errors and crashes. The user's ruling, 2026-12-29 (verbatim):
+  "explicit settings instead" - so an HDD is not forbidden outright: `isle storage swap add ... --allow-hdd` (CLI)
+  or a separate, off-by-default "Allow a spinning disk (slow)" choice (Isle App) lets it through, after a plain
+  warning that the machine will crawl if it leans on this swap. Without the setting, the add is refused and nothing
+  is written. The setting applies to that one add only; it is never remembered.
 - **Flash sticks and SD cards refused** (removable flag `RM`=1, `mmcblk*`, USB mass-storage sticks): these are the ones
   swap really does wear out quickly.
 - **SSD allowed**, internal or USB-attached. A USB SSD gets a warning: never unplug it while swap is on it (stop the
   unit first), or programs whose memory sits there crash.
-- **When unsure, refuse.** Some USB bridges misreport `rotational`; a drive whose report and model disagree, or whose
-  rotation rate (`smartctl -i`) says it spins, is refused.
+- **When unsure, treat it as an HDD.** Some USB bridges misreport `rotational`; a drive whose report and model
+  disagree, or whose rotation rate (`smartctl -i`) says it spins, is refused unless the HDD setting is given.
 - pol-core today: sda (SSD), sdd pol-ssd (SSD, USB) may hold swap; sdb pol-archive and sdc pol-dock (HDD) may not.
 
-**Open (the user's call):** whether an explicit override knob exists for an HDD at all (the request says disallow; the
-knobs rule says every capability gets a knob - so far: none); the default size (suggestion: RAM-sized, capped by the
+**Answered 2026-12-29:** HDD = refused by default, explicit setting to allow (above).
+
+**Open (the user's call):** whether flash sticks and SD cards get the same kind of explicit setting (so far: always
+refused); the default size (suggestion: RAM-sized, capped by the
 partition's free space); whether the old 2 GB `/swapfile` on the system SSD stays.
